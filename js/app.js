@@ -26,7 +26,7 @@ const state = {
   workout: loadWorkout(),
   animPlaying: true,
   animSpeed: 1,
-  animXRay: true,
+  animXRay: false,
   animVectors: true,
   animCam: 'threequarter'
 };
@@ -146,7 +146,7 @@ function mountBodyStages() {
   // 1. Mount 2D Dual SVG Silhouettes
   dom.frontHost.innerHTML = createBodySvg('front');
   dom.backHost.innerHTML = createBodySvg('back');
-  dom.stageMeta.textContent = `${MUSCLE_LIST.length} Sub-Muscles • ${EXERCISE_LIST.length} Gym Exercises`;
+  dom.stageMeta.innerHTML = `${MUSCLE_LIST.length} Muscles • ${EXERCISE_LIST.length} Lifts • <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">BodyParts3D (CC BY 4.0)</a>`;
 
   document.querySelectorAll('.muscle-region').forEach((el) => {
     const muscleId = el.dataset.muscle;
@@ -213,6 +213,17 @@ function mountBodyStages() {
     const active = !e.currentTarget.classList.contains('active');
     e.currentTarget.classList.toggle('active', active);
     bodyAtlas3D?.setSkeletonVisible(active);
+  });
+
+  // Smooth Inertial Zoom Dock Controls
+  document.getElementById('btn-zoom-in')?.addEventListener('click', () => bodyAtlas3D?.zoomBy(0.76));
+  document.getElementById('btn-zoom-out')?.addEventListener('click', () => bodyAtlas3D?.zoomBy(1.30));
+  document.getElementById('btn-zoom-reset')?.addEventListener('click', () => {
+    document.getElementById('btn-body-spin')?.classList.remove('active');
+    document.querySelectorAll('[data-body-cam]:not(#btn-body-spin)').forEach((b) => {
+      b.classList.toggle('active', b.dataset.bodyCam === 'front');
+    });
+    bodyAtlas3D?.resetZoom();
   });
 }
 
@@ -427,7 +438,7 @@ function ensurePersistent3DPlayer() {
         <button class="studio-chip" data-anim-cam="orbit">↻ Orbit</button>
       </div>
       <div class="anim-sub-group" role="group" aria-label="3D Overlays">
-        <button class="studio-chip active" id="btn-anim-xray" title="Toggle X-Ray Glass Skin & Internal Skeleton">X-Ray</button>
+        <button class="studio-chip" id="btn-anim-xray" title="Toggle Deep Glow Contrast">Deep Glow</button>
         <button class="studio-chip active" id="btn-anim-vectors" title="Toggle 3D Strength Path & Force Vectors">Vectors</button>
       </div>
     </div>
@@ -590,8 +601,10 @@ function setMode(mode) {
 function setBodyView(view) {
   state.bodyView = view;
   dom.silhouetteStage.dataset.view = view;
-  document.querySelectorAll('.pill-btn[data-view]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.view === view);
+  document.querySelectorAll('[data-view]').forEach((btn) => {
+    if (btn.classList.contains('seg-btn') || btn.classList.contains('pill-btn')) {
+      btn.classList.toggle('active', btn.dataset.view === view);
+    }
   });
 }
 
@@ -1137,7 +1150,7 @@ function init() {
     });
   });
 
-  document.querySelectorAll('.pill-btn[data-view]').forEach((btn) => {
+  document.querySelectorAll('.seg-btn[data-view], .pill-btn[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => setBodyView(btn.dataset.view));
   });
 

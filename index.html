@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINETIC ATLAS 3D — Interactive EMG Muscle & Biomechanics Studio</title>
+  <title>KINETIC ATLAS — 3D Biomechanics & EMG Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Shared Persistent SVG Gradients & Glow Filters (for 2D Atlas fallback/toggle) -->
+  <!-- Persistent SVG Gradients & Filters for 2D Atlas Mode -->
   <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
     <defs>
       <linearGradient id="grad-heat-low" x1="0" y1="0" x2="1" y2="1">
@@ -35,139 +35,118 @@
       </linearGradient>
       <filter id="muscle-glow" x="-28%" y="-28%" width="156%" height="156%">
         <feGaussianBlur stdDeviation="2.6" result="blur" />
-        <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
+        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
       <filter id="muscle-glow-strong" x="-35%" y="-35%" width="170%" height="170%">
         <feGaussianBlur stdDeviation="4.2" result="blur" />
-        <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
+        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
     </defs>
   </svg>
 
   <div class="app-shell">
-    <!-- Top Studio Header -->
+    <!-- Floating Spatial Command Bar -->
     <header class="top-bar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-            <rect x="2" y="2" width="24" height="24" rx="7" stroke="currentColor" stroke-width="2" opacity="0.35"/>
-            <path d="M14 6.5V21.5M9.5 11.5L14 7L18.5 11.5M8.5 16.5C10.5 14.5 17.5 14.5 19.5 16.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.6" opacity="0.35"/>
+            <path d="M14 6.5V21.5M9.5 11.5L14 7L18.5 11.5M8.5 16.5C10.5 14.5 17.5 14.5 19.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="brand-text">
           <span class="brand-title">KINETIC ATLAS <span class="badge-3d">3D</span></span>
-          <span class="brand-sub">3D BIOMECHANICS • EMG LAB</span>
+          <span class="brand-sub">BIOMECHANICS &amp; EMG LAB</span>
         </div>
       </div>
 
-      <nav class="mode-switch" role="tablist" aria-label="App Mode">
+      <nav class="mode-switch" role="tablist" aria-label="Workspace Mode">
         <button class="mode-btn active" id="mode-explore" role="tab" aria-selected="true" data-mode="explore">
-          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="10" cy="4.5" r="2.2"/>
-            <path d="M5.5 9.2L10 8.2L14.5 9.2M10 8.2V13.5M10 13.5L7.5 18M10 13.5L12.5 18" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          Explore Muscles
+          3D Muscle Atlas
         </button>
         <button class="mode-btn" id="mode-workout" role="tab" aria-selected="false" data-mode="workout">
-          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="3" y="4" width="14" height="12" rx="2.5"/>
-            <path d="M7 8.5H13M7 11.8H11" stroke-linecap="round"/>
-          </svg>
-          Workout Builder
+          Workout Lab
           <span class="badge-count" id="workout-count-badge">0</span>
         </button>
       </nav>
 
       <div class="header-actions">
         <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="9" cy="9" r="5.5"/>
-            <path d="M13.5 13.5L17 17" stroke-linecap="round"/>
+          <svg class="search-icon" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/>
           </svg>
-          <input type="text" id="global-search" class="search-input" placeholder="Search muscles or exercises…" autocomplete="off" />
+          <input type="text" id="global-search" class="search-input" placeholder="Search muscles or lifts…" autocomplete="off" />
           <div class="search-results hidden" id="search-results"></div>
         </div>
 
-        <div class="accent-picker" role="group" aria-label="Highlight Color">
-          <button class="accent-dot active" data-accent="cyan" title="Electric Cyan" aria-label="Electric Cyan"></button>
-          <button class="accent-dot" data-accent="emerald" title="Bioluminescent Emerald" aria-label="Bioluminescent Emerald"></button>
+        <div class="accent-picker" role="group" aria-label="Studio Accent">
+          <button class="accent-dot active" data-accent="cyan" title="Glacial Cyan" aria-label="Glacial Cyan"></button>
+          <button class="accent-dot" data-accent="emerald" title="Bio Emerald" aria-label="Bio Emerald"></button>
           <button class="accent-dot" data-accent="violet" title="Electric Violet" aria-label="Electric Violet"></button>
           <button class="accent-dot" data-accent="rose" title="Plasma Rose" aria-label="Plasma Rose"></button>
         </div>
 
         <button class="btn-ghost" id="btn-emg-guide" title="EMG % MVIC vs. Hypertrophy Guide">
-          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="10" cy="10" r="7.5"/>
-            <path d="M10 9.2V13.8M10 6.5H10.01" stroke-linecap="round"/>
-          </svg>
-          <span>EMG Guide</span>
+          <span>EMG Science</span>
         </button>
       </div>
     </header>
 
-    <!-- Main Split Studio -->
+    <!-- Full-Bleed Widescreen Spatial Studio -->
     <main class="studio-grid">
-      <!-- Left: Interactive 3D & 2D Anatomical Body Map -->
-      <section class="body-stage-panel" aria-label="Interactive 3D Human Muscle Map">
-        <div class="stage-toolbar">
-          <div class="stage-status" id="stage-status">
+      <!-- Left: Unframed Full-Bleed 3D Sculpted Muscular Anatomy Chamber -->
+      <section class="body-stage-panel" aria-label="Interactive 3D Muscular Human Model">
+        <div class="stage-floating-top">
+          <div class="stage-status-pill" id="stage-status">
             <span class="status-dot"></span>
-            <span class="status-text" id="stage-status-text">Drag to rotate 360° • Click any muscle</span>
+            <span class="status-text" id="stage-status-text">30° Incline Dumbbell Press • 5 muscles active</span>
           </div>
 
-          <div class="stage-controls">
-            <div class="pill-group" aria-label="Render Mode">
-              <button class="pill-btn active" id="btn-stage-3d" data-stage-dim="3d">3D Model</button>
-              <button class="pill-btn" id="btn-stage-2d" data-stage-dim="2d">2D Atlas</button>
+          <div class="stage-top-controls">
+            <div class="glass-seg" id="heatmap-toggle-group">
+              <button class="seg-btn active" id="btn-heatmap-on" data-heatmap="on">Heatmap</button>
+              <button class="seg-btn" id="btn-heatmap-off" data-heatmap="off">Isolate</button>
             </div>
-            <div class="pill-group" id="heatmap-toggle-group">
-              <button class="pill-btn active" id="btn-heatmap-on" data-heatmap="on">Heatmap</button>
-              <button class="pill-btn" id="btn-heatmap-off" data-heatmap="off">Isolate</button>
+            <div class="glass-seg" aria-label="Render Mode">
+              <button class="seg-btn active" id="btn-stage-3d" data-stage-dim="3d">3D</button>
+              <button class="seg-btn" id="btn-stage-2d" data-stage-dim="2d">2D</button>
             </div>
-            <div class="pill-group hidden" id="view-2d-group" aria-label="2D Body View">
-              <button class="pill-btn active" data-view="both">Both</button>
-              <button class="pill-btn" data-view="front">Front</button>
-              <button class="pill-btn" data-view="back">Back</button>
+            <div class="glass-seg hidden" id="view-2d-group" aria-label="2D Body View">
+              <button class="seg-btn active" data-view="both">Both</button>
+              <button class="seg-btn" data-view="front">Front</button>
+              <button class="seg-btn" data-view="back">Back</button>
             </div>
           </div>
         </div>
 
-        <!-- Stage Viewport (Hosts 3D WebGL Atlas + 2D Dual SVG Atlas) -->
+        <!-- Viewport Host -->
         <div class="silhouette-stage" id="silhouette-stage" data-view="both" data-dim="3d">
-          <!-- Interactive 3D Body Canvas -->
+          <!-- Interactive 3D Real Muscular Body Canvas -->
           <div class="body-3d-wrap" id="body-3d-wrap">
             <canvas class="body-3d-canvas" id="body-3d-canvas"></canvas>
 
-            <!-- HD Medical 3D Model Status Pill -->
             <div class="hd-status-pill" id="hd-status-pill">
               <span class="hd-dot"></span>
-              <span id="hd-status-text">Loading Medical 3D Anatomy…</span>
+              <span id="hd-status-text">Loading HD 3D Muscle Anatomy…</span>
             </div>
 
-            <!-- Floating 3D Camera & X-Ray Layer Controls -->
-            <div class="cam-hud" role="group" aria-label="3D Camera & Layer Controls">
+            <!-- Floating Glass 3D Camera, Layer & Smooth Zoom Dock -->
+            <div class="cam-hud" role="group" aria-label="3D Studio Controls">
               <button class="cam-chip active" data-body-cam="front">Front</button>
               <button class="cam-chip" data-body-cam="threequarter">3/4</button>
               <button class="cam-chip" data-body-cam="back">Back</button>
-              <button class="cam-chip" data-body-cam="spin" id="btn-body-spin" title="Toggle slow studio turntable">↻ Spin</button>
+              <button class="cam-chip" data-body-cam="spin" id="btn-body-spin" title="Turntable spin">↻</button>
               <span class="cam-sep"></span>
-              <button class="cam-chip active" id="btn-body-xray" title="Toggle Translucent X-Ray Skin">X-Ray</button>
-              <button class="cam-chip active" id="btn-body-skel" title="Toggle Internal 3D Skeleton">Bones</button>
-            </div>
-
-            <div class="orbit-hint">
-              Drag to orbit 360° • Click any internal 3D muscle •
-              <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">BodyParts3D (CC BY 4.0)</a>
+              <button class="cam-chip active" id="btn-body-xray" title="Toggle Translucent X-Ray Skin">Glass</button>
+              <button class="cam-chip" id="btn-body-skel" title="Toggle Internal 3D Skeleton">Bones</button>
+              <span class="cam-sep"></span>
+              <button class="cam-chip" id="btn-zoom-out" title="Smooth Zoom Out">−</button>
+              <button class="cam-chip" id="btn-zoom-in" title="Smooth Zoom In">+</button>
+              <button class="cam-chip" id="btn-zoom-reset" title="Reset Camera & Zoom">⟲</button>
             </div>
           </div>
 
-          <!-- 2D Dual-Silhouette Atlas (Toggleable) -->
+          <!-- 2D Dual-Silhouette Atlas -->
           <div class="figure-card view-2d-only" id="figure-front-wrap">
             <div class="figure-label">ANTERIOR • FRONT</div>
             <div class="figure-svg-host" id="front-svg-host"></div>
@@ -188,29 +167,31 @@
           </div>
         </div>
 
-        <!-- Legend Footer -->
+        <!-- Minimal Floating Footer Strip -->
         <div class="stage-footer">
           <div class="heatmap-legend" id="heatmap-legend">
-            <span class="legend-title" id="legend-title">ACTIVATION (% MVIC)</span>
+            <span class="legend-title" id="legend-title">EMG (% MVIC)</span>
             <div class="legend-scale">
-              <span class="legend-chip"><i class="swatch swatch-0"></i>Inactive</span>
+              <span class="legend-chip"><i class="swatch swatch-0"></i>Rest</span>
               <span class="legend-chip"><i class="swatch swatch-low"></i>25–49%</span>
               <span class="legend-chip"><i class="swatch swatch-mid"></i>50–74%</span>
               <span class="legend-chip"><i class="swatch swatch-high"></i>75–100%+</span>
             </div>
           </div>
-          <div class="stage-meta" id="stage-meta">31 Sub-Muscles • 81 Gym Exercises</div>
+          <div class="stage-meta" id="stage-meta">
+            31 Muscles • 81 Lifts • <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">BodyParts3D (CC BY 4.0)</a>
+          </div>
         </div>
       </section>
 
-      <!-- Right: Dynamic Inspector / 3D Video Exercise Studio / Workout Builder -->
-      <section class="inspector-panel" id="inspector-panel" aria-label="Muscle and Exercise Inspector">
+      <!-- Right: Floating Spatial Glass Biomechanics Cinema Drawer -->
+      <section class="inspector-panel" id="inspector-panel" aria-label="3D Exercise Studio and Muscle Telemetry">
         <!-- Populated dynamically by js/app.js -->
       </section>
     </main>
   </div>
 
-  <!-- EMG vs Hypertrophy Explainer Modal -->
+  <!-- EMG vs Hypertrophy Methodology Modal -->
   <div class="modal-backdrop hidden" id="emg-modal" role="dialog" aria-modal="true" aria-labelledby="emg-modal-title">
     <div class="modal-card">
       <div class="modal-header">
@@ -230,15 +211,15 @@
             <div class="explainer-badge">METRIC 01</div>
             <h3>Peak EMG (% MVIC)</h3>
             <p>
-              <strong>Surface Electromyography (sEMG)</strong> measures the electrical neural drive reaching a muscle during an exercise, normalized against its <strong>Maximum Voluntary Isometric Contraction (MVIC)</strong>.
+              <strong>Surface Electromyography (sEMG)</strong> measures electrical neural drive reaching a muscle, normalized to its <strong>Maximum Voluntary Isometric Contraction (MVIC)</strong>.
             </p>
             <ul class="explainer-list">
               <li><strong>85–100% MVIC:</strong> Elite primary target recruitment</li>
-              <li><strong>55–84% MVIC:</strong> Strong synergist / secondary recruitment</li>
-              <li><strong>25–54% MVIC:</strong> Stabilizer or assisting involvement</li>
+              <li><strong>55–84% MVIC:</strong> Strong synergist recruitment</li>
+              <li><strong>25–54% MVIC:</strong> Stabilizer / assisting involvement</li>
             </ul>
             <p class="explainer-note">
-              Values reflect peer-reviewed gym EMG benchmarks (Boeckh-Behrens &amp; Buskies, ACE studies, Contreras et al., Schoenfeld et al.) normalized to a 0–100% scale.
+              Benchmarked from peer-reviewed EMG literature (Boeckh-Behrens &amp; Buskies, ACE studies, Contreras &amp; Schoenfeld et al.).
             </p>
           </div>
 
@@ -246,24 +227,23 @@
             <div class="explainer-badge">METRIC 02</div>
             <h3>Hypertrophy Stimulus (0–100)</h3>
             <p>
-              Peak EMG alone doesn't capture the full muscle-growth picture. Modern hypertrophy research shows <strong>stretch-mediated mechanical tension</strong>, <strong>stability</strong>, and <strong>progressive overloadability</strong> are equally decisive.
+              Combines peak EMG with <strong>stretch-mediated mechanical tension</strong>, <strong>braced stability</strong>, and <strong>progressive overload potential</strong>.
             </p>
             <ul class="explainer-list">
-              <li><strong>Loaded Stretch:</strong> Exercises loading the muscle at long muscle lengths (e.g., Seated Leg Curl, Incline DB Curl, Overhead Cable Extension) trigger superior hypertrophy even when peak EMG matches shorter-length moves.</li>
-              <li><strong>Resistance Profile:</strong> Cables and cam machines keep tension uniform throughout the entire range of motion.</li>
-              <li><strong>Stability:</strong> Braced setups let you recruit high-threshold motor units without balance limiting output.</li>
+              <li><strong>Loaded Stretch:</strong> Exercises loading long muscle lengths (Seated Leg Curl, Incline DB Curl, Overhead Cable Extension) drive superior growth.</li>
+              <li><strong>Resistance Curve:</strong> Cables &amp; cam machines preserve tension through the entire arc.</li>
+              <li><strong>Stability:</strong> Braced setups maximize high-threshold motor-unit recruitment.</li>
             </ul>
           </div>
         </div>
 
         <div class="explainer-takeaway">
-          <strong>3D Strength Vectors Guide:</strong> In the 3D exercise video player, the <strong>glowing trajectory ribbon</strong> traces the load path, the <strong>downward / cable vector arrow</strong> shows external resistance direction, and the <strong>drive vector arrow</strong> shows concentric muscular force direction while target muscles pulse &amp; flex in proportion to live tension.
+          <strong>3D Strength Vectors:</strong> The glowing <strong>Strength-Path ribbon</strong> traces the load trajectory in 3D space, the <strong>Drive arrow</strong> points along concentric muscular force, and the <strong>Load arrow</strong> shows gravity, cable pull, or sled resistance while subsurface muscles ignite with real-time tension.
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/app.js"></script>

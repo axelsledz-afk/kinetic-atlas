@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ANIM_SPECS } from './animSpecs.js';
 import { createAthleticMaleRig } from './humanRig3d.js';
+import { loadRealMuscularAthlete3D } from './realAthlete3d.js';
 
 const DEG = Math.PI / 180;
 const FLOOR_2D = 208;
@@ -462,6 +463,7 @@ function evaluatePose3D(spec, p) {
     const isFly = eqType === 'front-dual-mid-cable' || eqType === 'front-dual-low-cable';
     const isRearFly = eqType === 'front-pec-deck' || eqType === 'front-dual-cross-cable';
     const isWoodchop = eqType === 'front-woodchop-cable';
+    const isBehindBackLat = eqType === 'front-side-cable';
 
     const armZ = isPallof ? lerp(0.14, 0.44, p)
       : isFly ? lerp(0.06, 0.34, p)
@@ -469,6 +471,8 @@ function evaluatePose3D(spec, p) {
       : isWoodchop ? 0.24
       : 0.08;
     const elbowZ = isPallof ? lerp(0.06, 0.22, p) : armZ * 0.6;
+    const rHandZ = isBehindBackLat ? lerp(-0.14, -0.08, p) : armZ;
+    const rElbowZ = isBehindBackLat ? lerp(-0.08, -0.05, p) : elbowZ;
     const seatKneeZ = isSeated ? 0.32 : 0.02;
     const seatAnkleZ = isSeated ? 0.32 : 0.0;
 
@@ -477,14 +481,13 @@ function evaluatePose3D(spec, p) {
     const shoulderCenter = frontTo3D(ch2, 0);
     const neckBase = frontTo3D(nk2, 0);
     const headTop = frontTo3D(hd2, 0);
-    const lShoulder = frontTo3D(rSh2, 0); // rSh2 has larger 2D x -> negative 3D x; wait: frontTo3D flips x -> (210-x)*S!
     // Check: lSh2.x < 210 -> (210 - lSh2.x)*S > 0 (+X = character LEFT!). rSh2.x > 210 -> -X (character RIGHT!)
     const posLSh = frontTo3D(lSh2, 0);
     const posRSh = frontTo3D(rSh2, 0);
-    const posLEl = frontTo3D(lEl2, elbowZ);
-    const posREl = frontTo3D(rEl2, elbowZ);
-    const posLHd = frontTo3D(lHd2, armZ);
-    const posRHd = frontTo3D(rHd2, armZ);
+    const posLEl = frontTo3D(lEl2, isBehindBackLat ? 0.02 : elbowZ);
+    const posREl = frontTo3D(rEl2, rElbowZ);
+    const posLHd = frontTo3D(lHd2, isBehindBackLat ? 0.04 : armZ);
+    const posRHd = frontTo3D(rHd2, rHandZ);
 
     const posLHip = frontTo3D(lHip2, 0);
     const posRHip = frontTo3D(rHip2, 0);
@@ -504,7 +507,8 @@ function evaluatePose3D(spec, p) {
       loadPoint = posLHd.clone().add(posRHd).multiplyScalar(0.5);
       resDir = new THREE.Vector3(0, -1, 0);
     } else if (eqType === 'front-side-cable') {
-      const anc = frontTo3D({ x: 98, y: 134 }, -0.05);
+      // Behind-the-Back Cable Lateral Raise: wrist-height pulley positioned cleanly behind the athlete!
+      const anc = frontTo3D({ x: 96, y: 146 }, -0.24);
       loadPoint = posRHd.clone();
       resDir = anc.clone().sub(posRHd).normalize();
       cablePts.push([anc, posRHd]);
@@ -827,9 +831,10 @@ function createEquipmentStudio() {
       if (eqType.includes('cable')) {
         const dual = eqType.includes('dual');
         const xs = dual ? [-1.36, 1.36] : [eqType.includes('single') || eqType.includes('adduct') ? -1.28 : 1.15];
+        const cz = eqType === 'front-side-cable' ? -0.24 : 0;
         for (const cx of xs) {
-          box(0.11, 2.05, 0.14, steelMat, cx, 1.02, 0);
-          box(0.28, 0.06, 0.36, steelMat, cx, 0.03, 0);
+          box(0.11, 2.05, 0.14, steelMat, cx, 1.02, cz);
+          box(0.28, 0.06, 0.36, steelMat, cx, 0.03, cz);
         }
       }
       if (eqType === 'front-lean-post-db' || eqType === 'front-ankle-cable-abduct' || eqType === 'front-ankle-cable-adduct') {
@@ -1067,7 +1072,7 @@ export class ExerciseAnimator3D {
     this.peakEmg = 93;
     this.activations = {};
     this.spec = ANIM_SPECS['press-incline-db'];
-    this.xrayMode = true;
+    this.xrayMode = false; // Sculpted muscular athlete skin by default; X-Ray Boost toggles deeper glowing contrast!
     this.showVectors = true;
     this.camPreset = 'threequarter';
     this.autoOrbit = false;
@@ -1077,9 +1082,26 @@ export class ExerciseAnimator3D {
     this.elapsed = 0;
     this.lastLabel = '';
     this.lastEmgStr = '';
+    this.realRig = null;
+    this.targetDistance = 3.15;
 
     this.initScene();
+    this.loadRealAthlete();
     this.start();
+  }
+
+  async loadRealAthlete() {
+    try {
+      const real = await loadRealMuscularAthlete3D();
+      this.realRig = real;
+      this.realRig.setXRayMode(this.xrayMode);
+      this.scene.add(real.root);
+      // Seamlessly hide placeholder rig once the real HD rigged muscular 3D man is ready!
+      this.rig.root.visible = false;
+      this.renderCurrent();
+    } catch (err) {
+      console.warn('Real 3D athlete load failed; keeping fallback rig:', err);
+    }
   }
 
   initScene() {
@@ -1109,9 +1131,8 @@ export class ExerciseAnimator3D {
     this.controls = new OrbitControls(this.camera, this.canvasEl);
     this.controls.target.set(0, 0.94, 0);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.08;
-    this.controls.minDistance = 1.35;
-    this.controls.maxDistance = 4.8;
+    this.controls.dampingFactor = 0.065;
+    this.controls.enableZoom = false; // Custom silky inertial zoom below!
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.update();
 
@@ -1119,11 +1140,25 @@ export class ExerciseAnimator3D {
       this.camLerp = null;
     });
 
-    // Studio Cinema Lighting
-    this.scene.add(new THREE.HemisphereLight('#cfe3ff', '#0b1120', 0.9));
+    this.canvasEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.camLerp = null;
+      let delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 28;
+      else if (e.deltaMode === 2) delta *= 240;
+      const clamped = Math.max(-90, Math.min(90, delta));
+      this.targetDistance = THREE.MathUtils.clamp(
+        this.targetDistance * Math.exp(clamped * 0.0022),
+        1.15,
+        4.6
+      );
+    }, { passive: false });
 
-    const key = new THREE.DirectionalLight('#ffffff', 1.85);
-    key.position.set(2.4, 4.2, 2.8);
+    // Sculptural Cinema Studio Lighting (dramatically reveals real muscle definition!)
+    this.scene.add(new THREE.HemisphereLight('#d7e6fc', '#080c16', 0.78));
+
+    const key = new THREE.DirectionalLight('#ffffff', 2.35);
+    key.position.set(2.6, 4.0, 2.8);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.left = -2.2;
@@ -1133,13 +1168,13 @@ export class ExerciseAnimator3D {
     key.shadow.bias = -0.0005;
     this.scene.add(key);
 
-    this.accentRim = new THREE.DirectionalLight('#22d3ee', 1.4);
-    this.accentRim.position.set(-2.4, 2.2, -2.6);
+    this.accentRim = new THREE.DirectionalLight('#22d3ee', 1.75);
+    this.accentRim.position.set(-2.5, 2.2, -2.5);
     this.scene.add(this.accentRim);
 
-    const fill = new THREE.DirectionalLight('#93c5fd', 0.65);
-    fill.position.set(-2.0, 1.6, 2.2);
-    this.scene.add(fill);
+    const rakeFill = new THREE.DirectionalLight('#bae6fd', 0.95);
+    rakeFill.position.set(-2.4, 1.8, 2.0);
+    this.scene.add(rakeFill);
 
     // Matte Dark Studio Gym Floor + Subtle Architectural Grid
     const floor = new THREE.Mesh(
@@ -1248,12 +1283,12 @@ export class ExerciseAnimator3D {
 
     let pos;
     if (preset === 'side') {
-      pos = isFront ? new THREE.Vector3(2.85, 1.24, 0.5) : new THREE.Vector3(0.05, 1.22, 2.95);
+      pos = isFront ? new THREE.Vector3(3.05, 1.28, 0.5) : new THREE.Vector3(0.05, 1.26, 3.15);
     } else if (preset === 'front') {
-      pos = isFront ? new THREE.Vector3(0.05, 1.22, 3.05) : new THREE.Vector3(2.75, 1.24, 0.4);
+      pos = isFront ? new THREE.Vector3(0.05, 1.26, 3.25) : new THREE.Vector3(2.95, 1.28, 0.4);
     } else {
       // 'threequarter' or 'orbit' cinema angle with generous headroom for overhead vectors!
-      pos = isFront ? new THREE.Vector3(1.28, 1.42, 2.78) : new THREE.Vector3(1.62, 1.48, 2.58);
+      pos = isFront ? new THREE.Vector3(1.38, 1.46, 2.98) : new THREE.Vector3(1.75, 1.54, 2.80);
     }
 
     if (smooth) {
@@ -1268,6 +1303,7 @@ export class ExerciseAnimator3D {
   setXRayMode(flag) {
     this.xrayMode = flag;
     this.rig.setXRayMode(flag);
+    this.realRig?.setXRayMode(flag);
     this.renderCurrent();
   }
 
@@ -1305,17 +1341,37 @@ export class ExerciseAnimator3D {
     this.pathMat.color.set(theme.bright);
     this.driveArrow.material.color.set(theme.high);
 
-    // 1. Evaluate 3D pose & apply to sculpted X-Ray male rig
+    // 1. Evaluate 3D pose & apply to REAL rigged muscular 3D athlete (or fallback during initial load)
     const frame3D = evaluatePose3D(this.spec, p);
-    this.rig.applyPose(frame3D.pose);
+    const eqTypeNow = this.spec.equip?.type || '';
+    const isRightUnilateral =
+      eqTypeNow === 'front-side-cable' ||
+      eqTypeNow === 'front-lean-post-db' ||
+      eqTypeNow === 'front-single-high-cable' ||
+      eqTypeNow === 'front-ankle-cable-abduct' ||
+      eqTypeNow === 'front-ankle-cable-adduct' ||
+      eqTypeNow === 'front-woodchop-cable' ||
+      this.spec.label?.includes('BEHIND-BODY');
 
-    // 2. Update real-time internal glowing muscles & physical contraction bulge!
-    this.rig.updateMuscleHighlights({
-      levels: this.activations,
-      tensionWave: glow,
-      elapsed: this.elapsed,
-      themeColors: theme
-    });
+    if (this.realRig) {
+      this.realRig.applyPose(frame3D.pose);
+      this.realRig.updateMuscleHighlights({
+        levels: this.activations,
+        tensionWave: glow,
+        elapsed: this.elapsed,
+        themeColors: theme,
+        xrayBoost: this.xrayMode ? 1.0 : 0.0,
+        sideMask: isRightUnilateral ? -1 : 0
+      });
+    } else {
+      this.rig.applyPose(frame3D.pose);
+      this.rig.updateMuscleHighlights({
+        levels: this.activations,
+        tensionWave: glow,
+        elapsed: this.elapsed,
+        themeColors: theme
+      });
+    }
 
     // 3. Update 3D Gym Equipment
     this.equipStudio.updateDynamic(frame3D, theme);
@@ -1385,11 +1441,22 @@ export class ExerciseAnimator3D {
         this.camLerp.t = Math.min(1, this.camLerp.t + dt * 2.6);
         const k = 1 - Math.pow(1 - this.camLerp.t, 3);
         this.camera.position.lerpVectors(this.camLerp.start, this.camLerp.end, k);
+        this.targetDistance = this.camera.position.distanceTo(this.controls.target);
         if (this.camLerp.t >= 1) this.camLerp = null;
-      } else if (this.autoOrbit) {
+      } else {
+        if (this.autoOrbit) {
+          const offset = this.camera.position.clone().sub(this.controls.target);
+          offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.45);
+          this.camera.position.copy(offset).add(this.controls.target);
+        }
+        // Silky critically-damped exponential zoom in the 3D exercise cinema too!
         const offset = this.camera.position.clone().sub(this.controls.target);
-        offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.45);
-        this.camera.position.copy(offset).add(this.controls.target);
+        const curDist = offset.length();
+        const nextDist = THREE.MathUtils.lerp(curDist, this.targetDistance, 1 - Math.exp(-9.5 * dt));
+        if (Math.abs(nextDist - curDist) > 0.0004) {
+          offset.setLength(nextDist);
+          this.camera.position.copy(this.controls.target).add(offset);
+        }
       }
 
       this.renderCurrent();

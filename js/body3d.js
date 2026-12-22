@@ -146,7 +146,7 @@ export class BodyAtlas3D {
     this.active = true;
     this.autoSpin = false;
     this.xraySkin = true;
-    this.showSkeleton = true;
+    this.showSkeleton = false; // Clean sculpted muscle definition by default (toggleable via Bones!)
     this.hoveredId = null;
     this.selectedId = 'upper-chest';
     this.levels = {};
@@ -154,6 +154,12 @@ export class BodyAtlas3D {
     this.pointerDownPos = null;
     this.rafId = null;
     this.clock = new THREE.Clock();
+
+    // Silky Critically-Damped Inertial Zoom State
+    this.targetDistance = 3.22;
+    this.minDistance = 0.72;
+    this.maxDistance = 4.2;
+    this.targetY = 0.90;
 
     this.hdLoaded = false;
     this.hdRoot = null;
@@ -174,8 +180,8 @@ export class BodyAtlas3D {
     const w = Math.max(280, this.canvas.clientWidth || 460);
     const h = Math.max(320, this.canvas.clientHeight || 580);
 
-    this.camera = new THREE.PerspectiveCamera(33, w / h, 0.1, 25);
-    this.camera.position.set(0.28, 1.02, 3.38);
+    this.camera = new THREE.PerspectiveCamera(32, w / h, 0.08, 25);
+    this.camera.position.set(0.30, 1.00, 3.22);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
@@ -188,39 +194,40 @@ export class BodyAtlas3D {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.18;
+    this.renderer.toneMappingExposure = 1.24;
 
     this.controls = new OrbitControls(this.camera, this.canvas);
-    this.controls.target.set(0, 0.88, 0);
+    this.controls.target.set(0, 0.90, 0);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.075;
-    this.controls.enablePan = false;
-    this.controls.minDistance = 1.45;
-    this.controls.maxDistance = 4.2;
-    this.controls.minPolarAngle = 0.25;
-    this.controls.maxPolarAngle = 2.35;
+    this.controls.dampingFactor = 0.065;
+    this.controls.enablePan = true;
+    this.controls.screenSpacePanning = true;
+    this.controls.enableZoom = false; // Handled by our silky exponential inertial zoom below!
+    this.controls.minPolarAngle = 0.22;
+    this.controls.maxPolarAngle = 2.45;
     this.controls.update();
 
-    // Cinematic Studio Three-Point + Bioluminescent Rim Lighting
-    this.scene.add(new THREE.HemisphereLight('#dce9fa', '#0a101d', 0.92));
+    // Dramatic Sculptural Studio Lighting (emphasizes real anatomical muscle definition!)
+    this.scene.add(new THREE.HemisphereLight('#d7e6fc', '#070b14', 0.72));
 
-    const key = new THREE.DirectionalLight('#ffffff', 1.85);
-    key.position.set(2.2, 3.6, 3.2);
+    const key = new THREE.DirectionalLight('#ffffff', 2.25);
+    key.position.set(2.5, 3.4, 2.8);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.bias = -0.0004;
     this.scene.add(key);
 
-    const fill = new THREE.DirectionalLight('#93c5fd', 0.72);
-    fill.position.set(-2.6, 2.0, 2.0);
-    this.scene.add(fill);
+    // Grazing side-raking light that carves out every ab block, pec line, and quad sweep!
+    const rake = new THREE.DirectionalLight('#bae6fd', 1.15);
+    rake.position.set(-3.2, 1.9, 1.4);
+    this.scene.add(rake);
 
-    this.rimLight = new THREE.DirectionalLight('#22d3ee', 1.35);
-    this.rimLight.position.set(-1.6, 2.2, -3.0);
+    this.rimLight = new THREE.DirectionalLight('#22d3ee', 1.65);
+    this.rimLight.position.set(-1.6, 2.4, -3.0);
     this.scene.add(this.rimLight);
 
-    const backRim = new THREE.DirectionalLight('#e2e8f0', 0.85);
-    backRim.position.set(1.8, 2.0, -2.6);
+    const backRim = new THREE.DirectionalLight('#f1f5f9', 1.05);
+    backRim.position.set(2.0, 2.2, -2.6);
     this.scene.add(backRim);
 
     // Dark Studio Pedestal + Glowing Holographic Accent Ring
@@ -439,13 +446,13 @@ export class BodyAtlas3D {
           let entry = byMedId.get(medId);
           if (!entry) {
             const mat = new THREE.MeshPhysicalMaterial({
-              color: new THREE.Color('#8396b2'),
+              color: new THREE.Color('#95a7c2'),
               emissive: new THREE.Color('#000000'),
               emissiveIntensity: 0,
-              roughness: 0.40,
-              metalness: 0.08,
-              clearcoat: 0.28,
-              clearcoatRoughness: 0.32
+              roughness: 0.34,
+              metalness: 0.14,
+              clearcoat: 0.38,
+              clearcoatRoughness: 0.28
             });
             entry = { medId, appIds, meshes: [], material: mat, box: new THREE.Box3() };
             byMedId.set(medId, entry);
@@ -551,6 +558,59 @@ export class BodyAtlas3D {
         if (hitId) this.onSelectMuscle?.(hitId);
       }
     });
+
+    // Butter-Smooth Inertial Wheel & Trackpad Pinch Zoom (zero choppiness!)
+    this.canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.camLerp = null;
+      // Normalize trackpad pixel deltas vs discrete mouse-wheel line deltas
+      let delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 28;
+      else if (e.deltaMode === 2) delta *= 240;
+      const clamped = Math.max(-90, Math.min(90, delta));
+      const factor = Math.exp(clamped * 0.0022);
+      this.targetDistance = THREE.MathUtils.clamp(
+        this.targetDistance * factor,
+        this.minDistance,
+        this.maxDistance
+      );
+    }, { passive: false });
+
+    // Smooth 2-finger touch pinch zoom on mobile
+    let lastPinchDist = null;
+    this.canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (lastPinchDist !== null) {
+          const ratio = lastPinchDist / Math.max(10, d);
+          this.targetDistance = THREE.MathUtils.clamp(
+            this.targetDistance * ratio,
+            this.minDistance,
+            this.maxDistance
+          );
+        }
+        lastPinchDist = d;
+      }
+    }, { passive: true });
+    this.canvas.addEventListener('touchend', () => { lastPinchDist = null; });
+  }
+
+  zoomBy(factor) {
+    this.camLerp = null;
+    this.targetDistance = THREE.MathUtils.clamp(
+      this.targetDistance * factor,
+      this.minDistance,
+      this.maxDistance
+    );
+  }
+
+  resetZoom() {
+    this.targetDistance = 3.22;
+    this.targetY = 0.90;
+    this.focusView('front');
   }
 
   setXRaySkin(flag) {
@@ -602,7 +662,7 @@ export class BodyAtlas3D {
     const cMid = new THREE.Color(theme.mid);
     const cHigh = new THREE.Color(theme.high);
     const cBright = new THREE.Color(theme.bright);
-    const cBase = new THREE.Color('#8396b2');
+    const cBase = new THREE.Color('#95a7c2');
     const cBlack = new THREE.Color('#000000');
 
     for (const entry of this.hdMuscleEntries) {
@@ -634,12 +694,11 @@ export class BodyAtlas3D {
 
   focusView(preset) {
     this.autoSpin = false;
-    const dist = this.camera.position.distanceTo(this.controls.target);
-    const r = Math.max(3.15, Math.min(3.65, dist));
+    const r = Math.max(1.8, Math.min(3.5, this.targetDistance));
     let targetPos;
-    if (preset === 'back') targetPos = new THREE.Vector3(0.08, 1.02, -r);
-    else if (preset === 'threequarter') targetPos = new THREE.Vector3(r * 0.54, 1.06, r * 0.84);
-    else targetPos = new THREE.Vector3(0.08, 1.02, r);
+    if (preset === 'back') targetPos = new THREE.Vector3(0.08, 1.00, -r);
+    else if (preset === 'threequarter') targetPos = new THREE.Vector3(r * 0.54, 1.04, r * 0.84);
+    else targetPos = new THREE.Vector3(0.10, 1.00, r);
 
     this.camLerp = { start: this.camera.position.clone(), end: targetPos, t: 0 };
   }
@@ -689,11 +748,27 @@ export class BodyAtlas3D {
           sSph.theta + dTheta * k
         );
         this.camera.position.setFromSpherical(cur).add(this.controls.target);
+        this.targetDistance = cur.radius;
         if (this.camLerp.t >= 1) this.camLerp = null;
-      } else if (this.autoSpin) {
+      } else {
+        if (this.autoSpin) {
+          const offset = this.camera.position.clone().sub(this.controls.target);
+          offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.48);
+          this.camera.position.copy(offset).add(this.controls.target);
+        }
+        // Critically-damped exponential zoom interpolation (butter-smooth 60-120fps!)
         const offset = this.camera.position.clone().sub(this.controls.target);
-        offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.52);
-        this.camera.position.copy(offset).add(this.controls.target);
+        const curDist = offset.length();
+        const smoothAlpha = 1 - Math.exp(-9.5 * dt);
+        const nextDist = THREE.MathUtils.lerp(curDist, this.targetDistance, smoothAlpha);
+        if (Math.abs(nextDist - curDist) > 0.0004) {
+          offset.setLength(nextDist);
+          this.camera.position.copy(this.controls.target).add(offset);
+        }
+        // Keep pan target cleanly inside athlete height bounds
+        this.controls.target.x = THREE.MathUtils.clamp(this.controls.target.x, -0.45, 0.45);
+        this.controls.target.y = THREE.MathUtils.clamp(this.controls.target.y, 0.25, 1.58);
+        this.controls.target.z = THREE.MathUtils.clamp(this.controls.target.z, -0.45, 0.45);
       }
 
       this.controls.update();

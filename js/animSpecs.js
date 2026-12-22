@@ -176,8 +176,8 @@ export const ANIM_SPECS = {
     label: 'FRONT VIEW • WRIST-HEIGHT CABLE',
     muscles: ['delts'],
     equip: { type: 'front-side-cable' },
-    start: { cx: 216, cy: 132, lean: 0, lUArm: 98, lFArm: 94, rUArm: 108, rFArm: 112 },
-    end:   { cx: 216, cy: 132, lean: 0, lUArm: 98, lFArm: 94, rUArm: -4, rFArm: -8 }
+    start: { cx: 216, cy: 132, lean: 0, lUArm: 108, lFArm: 102, rUArm: 104, rFArm: 108 },
+    end:   { cx: 216, cy: 132, lean: 0, lUArm: 108, lFArm: 102, rUArm: -4, rFArm: -8 }
   },
   'lateral-raise-db': {
     mode: 'front',
@@ -475,8 +475,8 @@ export const ANIM_SPECS = {
     muscles: ['lower-back', 'hamstrings', 'glutes'],
     equip: { type: 'barbell-back' },
     footX: 204,
-    start: { shin: -84, thigh: -112, torso: -12, uArm: 42, fArm: -128 },
-    end:   { shin: -90, thigh: -90, torso: -88, uArm: 74, fArm: -110 }
+    start: { shin: -84, thigh: -112, torso: -12, uArm: 104, fArm: -96 },
+    end:   { shin: -90, thigh: -90, torso: -88, uArm: 112, fArm: -98 }
   },
   'crunch-cable-kneeling': {
     mode: 'core-side',
@@ -623,8 +623,8 @@ export const ANIM_SPECS = {
     muscles: ['quads', 'glutes', 'lower-back'],
     equip: { type: 'barbell-back' },
     footX: 204,
-    start: { shin: -64, thigh: -176, torso: -54, uArm: 36, fArm: -120 },
-    end:   { shin: -90, thigh: -90,  torso: -88, uArm: 72, fArm: -108 }
+    start: { shin: -64, thigh: -176, torso: -54, uArm: 122, fArm: -102 },
+    end:   { shin: -90, thigh: -90,  torso: -88, uArm: 118, fArm: -100 }
   },
   'leg-press': {
     mode: 'machine-leg',
