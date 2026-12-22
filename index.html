@@ -3,14 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINETIC ATLAS — Interactive EMG Muscle & Exercise Studio</title>
+  <title>KINETIC ATLAS 3D — Interactive EMG Muscle & Biomechanics Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Shared Persistent SVG Gradients & Glow Filters (always mounted, zero duplicate IDs) -->
+  <!-- Shared Persistent SVG Gradients & Glow Filters (for 2D Atlas fallback/toggle) -->
   <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
     <defs>
       <linearGradient id="grad-heat-low" x1="0" y1="0" x2="1" y2="1">
@@ -41,6 +49,7 @@
       </filter>
     </defs>
   </svg>
+
   <div class="app-shell">
     <!-- Top Studio Header -->
     <header class="top-bar">
@@ -52,8 +61,8 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-title">KINETIC ATLAS</span>
-          <span class="brand-sub">EMG BIOMECHANICS • FULL GYM</span>
+          <span class="brand-title">KINETIC ATLAS <span class="badge-3d">3D</span></span>
+          <span class="brand-sub">3D BIOMECHANICS • EMG LAB</span>
         </div>
       </div>
 
@@ -104,24 +113,24 @@
 
     <!-- Main Split Studio -->
     <main class="studio-grid">
-      <!-- Left: Interactive Anatomical Body Map -->
-      <section class="body-stage-panel" aria-label="Interactive Human Muscle Map">
+      <!-- Left: Interactive 3D & 2D Anatomical Body Map -->
+      <section class="body-stage-panel" aria-label="Interactive 3D Human Muscle Map">
         <div class="stage-toolbar">
           <div class="stage-status" id="stage-status">
             <span class="status-dot"></span>
-            <span class="status-text" id="stage-status-text">Select any muscle to inspect top gym exercises</span>
+            <span class="status-text" id="stage-status-text">Drag to rotate 360° • Click any muscle</span>
           </div>
 
           <div class="stage-controls">
-            <div class="pill-group" id="heatmap-toggle-group">
-              <button class="pill-btn active" id="btn-heatmap-on" data-heatmap="on" title="Light up primary & secondary muscles for the active exercise">
-                Heatmap
-              </button>
-              <button class="pill-btn" id="btn-heatmap-off" data-heatmap="off" title="Highlight only the clicked muscle">
-                Isolate
-              </button>
+            <div class="pill-group" aria-label="Render Mode">
+              <button class="pill-btn active" id="btn-stage-3d" data-stage-dim="3d">3D Model</button>
+              <button class="pill-btn" id="btn-stage-2d" data-stage-dim="2d">2D Atlas</button>
             </div>
-            <div class="pill-group" aria-label="Body View">
+            <div class="pill-group" id="heatmap-toggle-group">
+              <button class="pill-btn active" id="btn-heatmap-on" data-heatmap="on">Heatmap</button>
+              <button class="pill-btn" id="btn-heatmap-off" data-heatmap="off">Isolate</button>
+            </div>
+            <div class="pill-group hidden" id="view-2d-group" aria-label="2D Body View">
               <button class="pill-btn active" data-view="both">Both</button>
               <button class="pill-btn" data-view="front">Front</button>
               <button class="pill-btn" data-view="back">Back</button>
@@ -129,13 +138,41 @@
           </div>
         </div>
 
-        <!-- SVG Canvas Area -->
-        <div class="silhouette-stage" id="silhouette-stage" data-view="both">
-          <div class="figure-card" id="figure-front-wrap">
+        <!-- Stage Viewport (Hosts 3D WebGL Atlas + 2D Dual SVG Atlas) -->
+        <div class="silhouette-stage" id="silhouette-stage" data-view="both" data-dim="3d">
+          <!-- Interactive 3D Body Canvas -->
+          <div class="body-3d-wrap" id="body-3d-wrap">
+            <canvas class="body-3d-canvas" id="body-3d-canvas"></canvas>
+
+            <!-- HD Medical 3D Model Status Pill -->
+            <div class="hd-status-pill" id="hd-status-pill">
+              <span class="hd-dot"></span>
+              <span id="hd-status-text">Loading Medical 3D Anatomy…</span>
+            </div>
+
+            <!-- Floating 3D Camera & X-Ray Layer Controls -->
+            <div class="cam-hud" role="group" aria-label="3D Camera & Layer Controls">
+              <button class="cam-chip active" data-body-cam="front">Front</button>
+              <button class="cam-chip" data-body-cam="threequarter">3/4</button>
+              <button class="cam-chip" data-body-cam="back">Back</button>
+              <button class="cam-chip" data-body-cam="spin" id="btn-body-spin" title="Toggle slow studio turntable">↻ Spin</button>
+              <span class="cam-sep"></span>
+              <button class="cam-chip active" id="btn-body-xray" title="Toggle Translucent X-Ray Skin">X-Ray</button>
+              <button class="cam-chip active" id="btn-body-skel" title="Toggle Internal 3D Skeleton">Bones</button>
+            </div>
+
+            <div class="orbit-hint">
+              Drag to orbit 360° • Click any internal 3D muscle •
+              <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">BodyParts3D (CC BY 4.0)</a>
+            </div>
+          </div>
+
+          <!-- 2D Dual-Silhouette Atlas (Toggleable) -->
+          <div class="figure-card view-2d-only" id="figure-front-wrap">
             <div class="figure-label">ANTERIOR • FRONT</div>
             <div class="figure-svg-host" id="front-svg-host"></div>
           </div>
-          <div class="figure-card" id="figure-back-wrap">
+          <div class="figure-card view-2d-only" id="figure-back-wrap">
             <div class="figure-label">POSTERIOR • BACK</div>
             <div class="figure-svg-host" id="back-svg-host"></div>
           </div>
@@ -166,7 +203,7 @@
         </div>
       </section>
 
-      <!-- Right: Dynamic Inspector / Workout Studio -->
+      <!-- Right: Dynamic Inspector / 3D Video Exercise Studio / Workout Builder -->
       <section class="inspector-panel" id="inspector-panel" aria-label="Muscle and Exercise Inspector">
         <!-- Populated dynamically by js/app.js -->
       </section>
@@ -201,7 +238,7 @@
               <li><strong>25–54% MVIC:</strong> Stabilizer or assisting involvement</li>
             </ul>
             <p class="explainer-note">
-              Values reflect peer-reviewed gym EMG benchmarks (Boeckh-Behrens &amp; Buskies, ACE studies, Contreras et al., Schoenfeld et al.) normalized to a 0–100% scale for clear cross-exercise comparison.
+              Values reflect peer-reviewed gym EMG benchmarks (Boeckh-Behrens &amp; Buskies, ACE studies, Contreras et al., Schoenfeld et al.) normalized to a 0–100% scale.
             </p>
           </div>
 
@@ -214,13 +251,13 @@
             <ul class="explainer-list">
               <li><strong>Loaded Stretch:</strong> Exercises loading the muscle at long muscle lengths (e.g., Seated Leg Curl, Incline DB Curl, Overhead Cable Extension) trigger superior hypertrophy even when peak EMG matches shorter-length moves.</li>
               <li><strong>Resistance Profile:</strong> Cables and cam machines keep tension uniform throughout the entire range of motion.</li>
-              <li><strong>Stability:</strong> Braced setups (chest-supported rows, preacher curls, hack squats) let you recruit high-threshold motor units without balance limiting output.</li>
+              <li><strong>Stability:</strong> Braced setups let you recruit high-threshold motor units without balance limiting output.</li>
             </ul>
           </div>
         </div>
 
         <div class="explainer-takeaway">
-          <strong>How to use both numbers in Kinetic Atlas:</strong> Use <strong>EMG % MVIC</strong> to confirm the target sub-muscle is truly doing the heavy lifting (and check the body heatmap for secondary spillover), and use the <strong>Hypertrophy Stimulus</strong> + <strong>Biomechanics Note</strong> to pick exercises with high stretch tension and easy progressive overload.
+          <strong>3D Strength Vectors Guide:</strong> In the 3D exercise video player, the <strong>glowing trajectory ribbon</strong> traces the load path, the <strong>downward / cable vector arrow</strong> shows external resistance direction, and the <strong>drive vector arrow</strong> shows concentric muscular force direction while target muscles pulse &amp; flex in proportion to live tension.
         </div>
       </div>
     </div>

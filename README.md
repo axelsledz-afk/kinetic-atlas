@@ -1,21 +1,30 @@
-# KINETIC ATLAS — Interactive EMG Muscle & Commercial-Gym Exercise Studio
+# KINETIC ATLAS 3D — Interactive 3D X-Ray EMG Muscle & Biomechanics Studio
 
-An interactive anatomical muscle atlas and commercial-gym exercise studio built with pure HTML5, CSS3, SVG, and modular ES6 JavaScript — zero build tools or external runtime dependencies required.
+An interactive **3D WebGL (Three.js)** anatomical muscle atlas and commercial-gym exercise studio built with pure HTML5, CSS3, ES6 modules, and custom GLSL shaders — zero build step required.
 
 **Live App (GitHub Pages):** https://axelsledz-afk.github.io/kinetic-atlas/
 
 ## Features
 
-- **31 Clickable High-Detail Sub-Muscles (Front & Back)**: Bilaterally symmetrical anatomical SVG silhouettes covering granular splits including Upper/Mid/Lower Traps, Front/Side/Rear Delts, Upper & Mid/Lower Chest, Long/Short Head Biceps, Long/Lateral Head Triceps, Forearm Flexors/Extensors, Upper/Lower Abs, Obliques, Hip Flexors, Lats, Lower Back, Glute Max/Medius, Outer/Center/Inner (VMO) Quads, Adductors, Outer/Inner Hamstrings, Gastrocnemius/Soleus Calves, and Tibialis Anterior.
-- **81 Commercial-Gym Exercises with EMG & Hypertrophy Data**: Every sub-muscle surfaces its top 3 barbell, dumbbell, cable, and machine exercises with **Peak EMG (% MVIC)** benchmarks, **Hypertrophy Stimulus (0–100)** scores, target sets/reps/tempo/rest, biomechanics & stretch-tension notes, key form cues, and common mistakes.
-- **60fps Articulated Exercise Animations**: Custom procedural biomechanical vector animations for all 81 exercises with dark-steel commercial gym equipment, contraction-synced pulsing active muscles, live phase & EMG telemetry, Play/Pause, scrubbable timeline, and `0.5× / 1× / 1.5×` speed controls.
-- **Exercise-to-Body Heatmap**: Selecting or hovering any exercise dynamically illuminates all primary and secondary muscles recruited across both front and back views scaled by `% MVIC`.
-- **Workout Builder & Coverage Gap Detector**: Add exercises or load starter Push / Pull / Leg / Full Body templates to see total effective direct & secondary sets mapped onto the body silhouette, identify untrained coverage gaps, and export your session plan.
-- **EMG % MVIC vs. Hypertrophy Guide & Zero-Orange Accent Themes**: Built-in sports-science explainer modal plus one-click accent theme switching (**Electric Cyan**, **Bioluminescent Emerald**, **Electric Violet**, and **Plasma Rose**).
+- **Real Open-Source Medical 3D Male X-Ray Anatomy (Left Stage)**:
+  - Translucent **GLSL Fresnel X-Ray Glass Skin** + **28-bone internal 3D skeleton** + **177 separated medical-grade 3D skeletal muscles** glowing from the inside!
+  - Full 360° damped orbit & zoom, `Front / 3/4 / Back / Spin` presets, `X-Ray` & `Bones` layer toggles, clickable bilateral picking across 31 sub-muscle splits, plus an instant **`3D Model` / `2D Atlas`** toggle.
+- **Cinematic 3D X-Ray Exercise Video Player (Right Stage — All 81 Gym Exercises)**:
+  - Realistic 3D X-Ray male athlete with internal 3D skeleton and **custom GLSL animated muscle-fiber tension shaders** that glow from inside and subtly flex/pump in sync with real-time `% MVIC × contraction`.
+  - Real 3D commercial gym equipment (barbells with plates, hex dumbbells, leather benches, cable towers with taut cables, 45° Hack Squat & Leg Press sleds, Leg Curl/Extension rollers, Dip Bars, Pull-Up Rack).
+  - **3D Strength-Path & Force Vectors** (`Vectors` toggle): glowing 3D trajectory ribbon (`TubeGeometry`), kinetic pulse orb, active **Drive Force Vector**, and external **Load Resistance Vector** (gravity / cable / sled rail).
+  - Live 360° drag-to-orbit camera (`3/4 Cinema / Side / Front / Orbit`), `X-Ray` toggle, Play/Pause, phase scrubber, and `0.5× / 1× / 1.5×` playback speed.
+- **81 Commercial-Gym Exercises, EMG % MVIC & Hypertrophy Data**: Top 3 ranked gym exercises per sub-muscle with EMG % MVIC, Hypertrophy Stimulus (0–100), target rep ranges/tempo/rest, biomechanics notes, key form cues, and common mistakes.
+- **Workout Builder & Coverage Gap Detector**: Build sessions or load Push / Pull / Leg / Full Body templates to see whole-body 3D effective-set coverage and 1-click gap fixes.
+- **Zero-Orange Accent Switcher**: Electric Cyan (default), Bioluminescent Emerald, Electric Violet, and Plasma Rose synced across all 3D lights, glowing muscles, force vectors, and UI.
+
+## 3D Anatomy Attribution
+
+- **Anatomy:** BodyParts3D © The Database Center for Life Science (DBCLS), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Male X-Ray Skin & Skeleton GLB:** Adapted from [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) (CC BY 4.0).
+- **177 Individual Skeletal Muscle Meshes GLB:** [organui/muscles-3d](https://github.com/organui/muscles-3d) (BodyParts3D).
 
 ## Run Locally
-
-No dependencies or build step needed — serve with any static HTTP server:
 
 ```bash
 python3 -m http.server 8765

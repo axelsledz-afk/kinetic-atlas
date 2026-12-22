@@ -1,38 +1,48 @@
 /**
- * KINETIC ATLAS — Main Application Controller
- * Coordinates interactive Front/Back SVG silhouettes, Exercise-to-Body EMG Heatmap,
- * 60fps Articulated Exercise Animator, Search, Accent Themes, and Workout Builder.
+ * KINETIC ATLAS 3D — Main Application Controller
+ * Coordinates Open-Source Medical 3D X-Ray Body Atlas + 2D Dual SVG Atlas,
+ * Persistent 3D Cinematic Exercise Video Player (with internal glowing muscles & 3D strength vectors),
+ * Search, Accent Themes, EMG Guide, and Workout Coverage Builder.
  */
 
 import { MUSCLES, MUSCLE_LIST, MUSCLE_IDS } from './muscles.js';
 import { EXERCISES, EXERCISE_LIST, WORKOUT_TEMPLATES } from './exercises.js';
 import { createBodySvg } from './bodySvg.js';
-import { ExerciseAnimator } from './animator.js';
+import { BodyAtlas3D } from './body3d.js';
+import { ExerciseAnimator3D } from './animator3d.js';
 
 const STORAGE_KEY_WORKOUT = 'kinetic_atlas_workout_v1';
 const STORAGE_KEY_ACCENT = 'kinetic_atlas_accent_v1';
 
-// Application State
 const state = {
   mode: 'explore', // 'explore' | 'workout'
+  stageDim: '3d', // '3d' | '2d'
   selectedMuscleId: 'upper-chest',
   selectedExerciseId: 'incline-db-press',
-  previewExerciseId: null, // hover preview on top-3 tabs
+  previewExerciseId: null,
   heatmapEnabled: true,
-  bodyView: 'both', // 'both' | 'front' | 'back'
+  bodyView: 'both',
   hoveredMuscleId: null,
-  workout: loadWorkout(), // [{ id: exerciseId, sets: number }]
+  workout: loadWorkout(),
   animPlaying: true,
-  animSpeed: 1
+  animSpeed: 1,
+  animXRay: true,
+  animVectors: true,
+  animCam: 'threequarter'
 };
 
-let animator = null;
+let bodyAtlas3D = null;
+let animator3D = null;
+let persistentPlayerEl = null;
 let toastTimer = null;
 
-// DOM References
 const dom = {
   frontHost: document.getElementById('front-svg-host'),
   backHost: document.getElementById('back-svg-host'),
+  body3dCanvas: document.getElementById('body-3d-canvas'),
+  hdStatusPill: document.getElementById('hd-status-pill'),
+  hdStatusText: document.getElementById('hd-status-text'),
+  view2dGroup: document.getElementById('view-2d-group'),
   silhouetteStage: document.getElementById('silhouette-stage'),
   inspectorPanel: document.getElementById('inspector-panel'),
   stageStatusText: document.getElementById('stage-status-text'),
@@ -84,9 +94,7 @@ function showToast(msg) {
 // ============================================================================
 function computeWorkoutCoverage() {
   const muscleSets = {};
-  MUSCLE_IDS.forEach((id) => {
-    muscleSets[id] = 0;
-  });
+  MUSCLE_IDS.forEach((id) => { muscleSets[id] = 0; });
 
   let totalSets = 0;
   const regionVolume = {
@@ -132,44 +140,90 @@ function computeWorkoutCoverage() {
 }
 
 // ============================================================================
-// Body Map Rendering & Heatmap Sync
+// Body Atlas Initialization (3D Open-Source Medical + 2D Dual SVG)
 // ============================================================================
-function mountBodySvgs() {
+function mountBodyStages() {
+  // 1. Mount 2D Dual SVG Silhouettes
   dom.frontHost.innerHTML = createBodySvg('front');
   dom.backHost.innerHTML = createBodySvg('back');
   dom.stageMeta.textContent = `${MUSCLE_LIST.length} Sub-Muscles • ${EXERCISE_LIST.length} Gym Exercises`;
 
-  const regions = document.querySelectorAll('.muscle-region');
-  regions.forEach((el) => {
+  document.querySelectorAll('.muscle-region').forEach((el) => {
     const muscleId = el.dataset.muscle;
     const muscle = MUSCLES[muscleId];
-    if (muscle) {
-      el.setAttribute('aria-label', `${muscle.name} (${muscle.latin})`);
-    }
+    if (muscle) el.setAttribute('aria-label', `${muscle.name} (${muscle.latin})`);
 
-    el.addEventListener('click', () => {
-      selectMuscle(muscleId);
-    });
-
+    el.addEventListener('click', () => selectMuscle(muscleId));
     el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         selectMuscle(muscleId);
       }
     });
+    el.addEventListener('mouseenter', (e) => setHoveredMuscle(muscleId, e));
+    el.addEventListener('mousemove', (e) => positionTooltip(e));
+    el.addEventListener('mouseleave', () => clearHoveredMuscle());
+  });
 
-    el.addEventListener('mouseenter', (e) => {
-      setHoveredMuscle(muscleId, e);
+  // 2. Mount 360° Interactive Open-Source 3D Medical Male Atlas
+  try {
+    bodyAtlas3D = new BodyAtlas3D({
+      canvas: dom.body3dCanvas,
+      onSelectMuscle: (mId) => selectMuscle(mId),
+      onHoverMuscle: (mId, e) => setHoveredMuscle(mId, e),
+      onLeaveMuscle: () => clearHoveredMuscle(),
+      onStatusChange: (status) => {
+        if (status === 'ready') {
+          dom.hdStatusText.textContent = 'HD 3D Medical Anatomy • 177 Muscles';
+        } else if (status === 'fallback') {
+          dom.hdStatusText.textContent = '3D X-Ray Biomechanics Rig';
+        }
+      }
     });
+  } catch (err) {
+    console.warn('WebGL unavailable, falling back to 2D Atlas:', err);
+    setStageDim('2d');
+  }
 
-    el.addEventListener('mousemove', (e) => {
-      positionTooltip(e);
-    });
-
-    el.addEventListener('mouseleave', () => {
-      clearHoveredMuscle();
+  // 3D Camera & Layer HUD buttons
+  document.querySelectorAll('[data-body-cam]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.bodyCam;
+      if (mode === 'spin') {
+        const nextSpin = !btn.classList.contains('active');
+        btn.classList.toggle('active', nextSpin);
+        bodyAtlas3D?.setAutoSpin(nextSpin);
+        return;
+      }
+      document.getElementById('btn-body-spin')?.classList.remove('active');
+      document.querySelectorAll('[data-body-cam]:not(#btn-body-spin)').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      bodyAtlas3D?.focusView(mode);
     });
   });
+
+  document.getElementById('btn-body-xray')?.addEventListener('click', (e) => {
+    const active = !e.currentTarget.classList.contains('active');
+    e.currentTarget.classList.toggle('active', active);
+    bodyAtlas3D?.setXRaySkin(active);
+  });
+
+  document.getElementById('btn-body-skel')?.addEventListener('click', (e) => {
+    const active = !e.currentTarget.classList.contains('active');
+    e.currentTarget.classList.toggle('active', active);
+    bodyAtlas3D?.setSkeletonVisible(active);
+  });
+}
+
+function setStageDim(dim) {
+  state.stageDim = dim;
+  dom.silhouetteStage.dataset.dim = dim;
+  document.querySelectorAll('[data-stage-dim]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.stageDim === dim);
+  });
+  dom.view2dGroup.classList.toggle('hidden', dim === '3d');
+  bodyAtlas3D?.setActive(dim === '3d');
 }
 
 function setHoveredMuscle(muscleId, event) {
@@ -215,15 +269,12 @@ function positionTooltip(event) {
   let x = event.clientX - stageRect.left;
   let y = event.clientY - stageRect.top;
 
-  // Flip tooltip left if close to right edge of stage
-  const tipWidth = 200;
-  if (x + tipWidth + 20 > stageRect.width) {
+  if (x + 220 > stageRect.width) {
     dom.tooltip.style.transform = 'translate(calc(-100% - 14px), -50%)';
   } else {
     dom.tooltip.style.transform = 'translate(14px, -50%)';
   }
   y = Math.max(42, Math.min(stageRect.height - 42, y));
-
   dom.tooltip.style.left = `${x}px`;
   dom.tooltip.style.top = `${y}px`;
 }
@@ -244,12 +295,14 @@ function updateBodyHeatmap() {
     el.classList.remove('heat-low', 'heat-mid', 'heat-high', 'is-selected', 'heat-dim');
   });
 
+  const levels3D = {};
+
   if (state.mode === 'workout') {
     const cov = computeWorkoutCoverage();
     dom.heatmapToggleGroup.classList.add('hidden');
     dom.stageStatusText.textContent = state.workout.length
-      ? `Workout Coverage • ${cov.coveredCount}/${MUSCLE_LIST.length} sub-muscles stimulated (${cov.totalSets} total sets)`
-      : 'Workout Coverage • Add exercises or pick a starter template';
+      ? `Workout Coverage • ${cov.coveredCount}/${MUSCLE_LIST.length} sub-muscles (${cov.totalSets} sets)`
+      : 'Workout Coverage • Add exercises or pick a template';
 
     dom.legendTitle.textContent = 'EFFECTIVE SETS';
     const chips = dom.heatmapLegend.querySelectorAll('.legend-chip');
@@ -261,11 +314,13 @@ function updateBodyHeatmap() {
     }
 
     regions.forEach((el) => {
-      const eff = cov.muscleSets[el.dataset.muscle] || 0;
-      if (eff >= 6) el.classList.add('heat-high');
-      else if (eff >= 3) el.classList.add('heat-mid');
-      else if (eff >= 0.9) el.classList.add('heat-low');
+      const mId = el.dataset.muscle;
+      const eff = cov.muscleSets[mId] || 0;
+      if (eff >= 6) { el.classList.add('heat-high'); levels3D[mId] = 0.95; }
+      else if (eff >= 3) { el.classList.add('heat-mid'); levels3D[mId] = 0.64; }
+      else if (eff >= 0.9) { el.classList.add('heat-low'); levels3D[mId] = 0.36; }
     });
+    bodyAtlas3D?.setHeatmap(levels3D, null);
     return;
   }
 
@@ -288,6 +343,10 @@ function updateBodyHeatmap() {
     const hitCount = Object.keys(ex.activations).length;
     dom.stageStatusText.textContent = `${ex.name} • ${hitCount} muscle${hitCount === 1 ? '' : 's'} active`;
 
+    for (const [mId, pct] of Object.entries(ex.activations)) {
+      levels3D[mId] = Math.min(1, pct / 100);
+    }
+
     regions.forEach((el) => {
       const mId = el.dataset.muscle;
       const pct = ex.activations[mId] || 0;
@@ -295,53 +354,217 @@ function updateBodyHeatmap() {
       else if (pct >= 50) el.classList.add('heat-mid');
       else if (pct >= 25) el.classList.add('heat-low');
       else el.classList.add('heat-dim');
-
-      if (mId === state.selectedMuscleId) {
-        el.classList.add('is-selected');
-      }
+      if (mId === state.selectedMuscleId) el.classList.add('is-selected');
     });
+
+    bodyAtlas3D?.setHeatmap(levels3D, state.selectedMuscleId);
   } else {
     dom.stageStatusText.textContent = muscle
       ? `Isolated: ${muscle.name} (${muscle.latin})`
       : 'Select any muscle on the body';
 
+    levels3D[state.selectedMuscleId] = 1.0;
     regions.forEach((el) => {
-      if (el.dataset.muscle === state.selectedMuscleId) {
-        el.classList.add('heat-high', 'is-selected');
-      } else {
-        el.classList.add('heat-dim');
-      }
+      if (el.dataset.muscle === state.selectedMuscleId) el.classList.add('heat-high', 'is-selected');
+      else el.classList.add('heat-dim');
     });
+    bodyAtlas3D?.setHeatmap(levels3D, state.selectedMuscleId);
   }
+}
+
+// ============================================================================
+// Persistent 3D Exercise Video Player Shell (Zero WebGL Recreations!)
+// ============================================================================
+function ensurePersistent3DPlayer() {
+  if (persistentPlayerEl) return persistentPlayerEl;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'animation-studio';
+  wrap.innerHTML = `
+    <div class="anim-header">
+      <div class="anim-title-wrap">
+        <div class="anim-ex-title" id="anim-ex-title">30° Incline Dumbbell Press</div>
+        <div class="anim-ex-sub" id="anim-ex-sub">30° Incline Bench + Dumbbells • Push</div>
+      </div>
+      <button class="btn-workout-add" id="btn-toggle-workout">+ Add to Workout</button>
+    </div>
+
+    <div class="anim-canvas-wrap">
+      <div class="anim-overlay-top">
+        <div class="phase-badge">
+          <span class="phase-dot"></span>
+          <span id="anim-phase-label">CONCENTRIC • DRIVE</span>
+        </div>
+        <div class="live-telemetry-stack">
+          <div class="live-emg-meter">
+            <span class="live-emg-label">LIVE EMG</span>
+            <span class="live-emg-val" id="anim-live-emg">93%</span>
+          </div>
+          <div class="tension-pill">
+            <span>TENSION</span>
+            <div class="tension-bar"><div class="tension-bar-fill" id="anim-tension-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <canvas class="anim-canvas" id="anim-3d-canvas" role="img" aria-label="3D Exercise Biomechanics Demonstration"></canvas>
+
+      <div class="anim-overlay-bottom">
+        <span class="anim-view-badge" id="anim-view-label">3D STUDIO • DRAG TO ORBIT</span>
+        <div class="vector-legend-pill" id="vector-legend-pill">
+          <span class="v-item"><i class="v-dot path"></i>Strength Path</span>
+          <span class="v-item"><i class="v-dot drive"></i>Drive</span>
+          <span class="v-item"><i class="v-dot load"></i>Load</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="anim-subtoolbar">
+      <div class="anim-sub-group" role="group" aria-label="3D Camera Presets">
+        <button class="studio-chip active" data-anim-cam="threequarter">3/4 Cinema</button>
+        <button class="studio-chip" data-anim-cam="side">Side</button>
+        <button class="studio-chip" data-anim-cam="front">Front</button>
+        <button class="studio-chip" data-anim-cam="orbit">↻ Orbit</button>
+      </div>
+      <div class="anim-sub-group" role="group" aria-label="3D Overlays">
+        <button class="studio-chip active" id="btn-anim-xray" title="Toggle X-Ray Glass Skin & Internal Skeleton">X-Ray</button>
+        <button class="studio-chip active" id="btn-anim-vectors" title="Toggle 3D Strength Path & Force Vectors">Vectors</button>
+      </div>
+    </div>
+
+    <div class="anim-controls">
+      <button class="ctrl-play" id="btn-anim-play" aria-label="Play or Pause Animation" title="Play / Pause">
+        ${pauseIcon()}
+      </button>
+      <input type="range" class="phase-scrubber" id="anim-scrubber" min="0" max="99" value="55" aria-label="Scrub exercise phase" />
+      <div class="speed-group" role="group" aria-label="Animation Speed">
+        <button class="speed-btn" data-speed="0.5">0.5×</button>
+        <button class="speed-btn active" data-speed="1">1×</button>
+        <button class="speed-btn" data-speed="1.5">1.5×</button>
+      </div>
+    </div>
+  `;
+
+  persistentPlayerEl = wrap;
+
+  // Wire persistent interactive controls once
+  wrap.querySelector('#btn-toggle-workout').addEventListener('click', () => {
+    toggleExerciseInWorkout(state.selectedExerciseId);
+  });
+
+  const playBtn = wrap.querySelector('#btn-anim-play');
+  playBtn.addEventListener('click', () => {
+    state.animPlaying = !state.animPlaying;
+    animator3D?.setPlaying(state.animPlaying);
+    playBtn.innerHTML = state.animPlaying ? pauseIcon() : playIcon();
+  });
+
+  wrap.querySelector('#anim-scrubber').addEventListener('input', (e) => {
+    state.animPlaying = false;
+    animator3D?.setPlaying(false);
+    playBtn.innerHTML = playIcon();
+    animator3D?.scrubTo(Number(e.target.value) / 100);
+  });
+
+  wrap.querySelectorAll('.speed-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.animSpeed = Number(btn.dataset.speed);
+      animator3D?.setSpeed(state.animSpeed);
+      wrap.querySelectorAll('.speed-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.speed) === state.animSpeed);
+      });
+    });
+  });
+
+  wrap.querySelectorAll('[data-anim-cam]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.animCam = btn.dataset.animCam;
+      wrap.querySelectorAll('[data-anim-cam]').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      animator3D?.setCameraPreset(state.animCam, true);
+    });
+  });
+
+  wrap.querySelector('#btn-anim-xray').addEventListener('click', (e) => {
+    state.animXRay = !state.animXRay;
+    e.currentTarget.classList.toggle('active', state.animXRay);
+    animator3D?.setXRayMode(state.animXRay);
+  });
+
+  wrap.querySelector('#btn-anim-vectors').addEventListener('click', (e) => {
+    state.animVectors = !state.animVectors;
+    e.currentTarget.classList.toggle('active', state.animVectors);
+    wrap.querySelector('#vector-legend-pill').classList.toggle('hidden', !state.animVectors);
+    animator3D?.setShowVectors(state.animVectors);
+  });
+
+  return wrap;
+}
+
+function syncPersistentPlayer(ex, primaryEmg) {
+  const wrap = ensurePersistent3DPlayer();
+  const inWorkout = state.workout.some((i) => i.id === ex.id);
+
+  wrap.querySelector('#anim-ex-title').textContent = ex.name;
+  wrap.querySelector('#anim-ex-sub').textContent = `${ex.equipment} • ${ex.category}`;
+  const addBtn = wrap.querySelector('#btn-toggle-workout');
+  addBtn.classList.toggle('added', inWorkout);
+  addBtn.textContent = inWorkout ? '✓ In Workout' : '+ Add to Workout';
+
+  if (!animator3D) {
+    animator3D = new ExerciseAnimator3D({
+      canvasEl: wrap.querySelector('#anim-3d-canvas'),
+      phaseEl: wrap.querySelector('#anim-phase-label'),
+      emgValEl: wrap.querySelector('#anim-live-emg'),
+      tensionValEl: wrap.querySelector('#anim-tension-fill'),
+      scrubberEl: wrap.querySelector('#anim-scrubber'),
+      viewLabelEl: wrap.querySelector('#anim-view-label')
+    });
+  } else {
+    animator3D.setPausedLoop(false);
+    animator3D.handleResize();
+  }
+
+  animator3D.setPlaying(state.animPlaying);
+  animator3D.setSpeed(state.animSpeed);
+  animator3D.setXRayMode(state.animXRay);
+  animator3D.setShowVectors(state.animVectors);
+  animator3D.setExercise(ex.anim, primaryEmg, ex.activations);
 }
 
 // ============================================================================
 // State Selection Actions
 // ============================================================================
-function selectMuscle(muscleId, preferredExerciseId = null) {
+function selectMuscle(muscleId, preferredExerciseId = null, autoFocusCamera = false) {
   const muscle = MUSCLES[muscleId];
   if (!muscle) return;
 
   state.mode = 'explore';
   state.selectedMuscleId = muscleId;
   state.previewExerciseId = null;
+  state.selectedExerciseId = (preferredExerciseId && EXERCISES[preferredExerciseId])
+    ? preferredExerciseId
+    : muscle.topExercises[0];
 
-  if (preferredExerciseId && EXERCISES[preferredExerciseId]) {
-    state.selectedExerciseId = preferredExerciseId;
-  } else {
-    state.selectedExerciseId = muscle.topExercises[0];
-  }
-
-  // If user is zoomed into single view that doesn't show this muscle, switch to show it
   if (state.bodyView !== 'both' && !muscle.views.includes(state.bodyView)) {
     setBodyView(muscle.views[0]);
+  }
+
+  // Smoothly spin 3D Atlas to face back/front when jumping via search or gap chips
+  if (autoFocusCamera && bodyAtlas3D && state.stageDim === '3d') {
+    const face = muscle.views.includes('back') && !muscle.views.includes('front') ? 'back' : 'front';
+    bodyAtlas3D.focusView(face);
+    document.getElementById('btn-body-spin')?.classList.remove('active');
+    document.querySelectorAll('[data-body-cam]:not(#btn-body-spin)').forEach((b) => {
+      b.classList.toggle('active', b.dataset.bodyCam === face);
+    });
   }
 
   syncModeTabs();
   renderInspector();
   updateBodyHeatmap();
 
-  // On stacked mobile layouts, gently scroll the newly selected muscle inspector into view
   if (window.innerWidth <= 1100 && preferredExerciseId !== '__init__') {
     dom.inspectorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -358,26 +581,17 @@ function selectExercise(exerciseId) {
 function setMode(mode) {
   state.mode = mode;
   state.previewExerciseId = null;
-  if (mode === 'workout' && animator) {
-    animator.stop();
-  }
+  if (mode === 'workout') animator3D?.setPausedLoop(true);
   syncModeTabs();
   renderInspector();
   updateBodyHeatmap();
-
-  // On stacked mobile layouts, gently scroll the newly selected muscle inspector into view
-  if (window.innerWidth <= 1100 && preferredExerciseId !== '__init__') {
-    dom.inspectorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }
 
 function setBodyView(view) {
   state.bodyView = view;
   dom.silhouetteStage.dataset.view = view;
-  document.querySelectorAll('[data-view]').forEach((btn) => {
-    if (btn.classList.contains('pill-btn')) {
-      btn.classList.toggle('active', btn.dataset.view === view);
-    }
+  document.querySelectorAll('.pill-btn[data-view]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === view);
   });
 }
 
@@ -415,6 +629,11 @@ function toggleExerciseInWorkout(exerciseId) {
 // Inspector Renderer (Explore Mode vs Workout Builder Mode)
 // ============================================================================
 function renderInspector() {
+  // Detach persistent 3D player cleanly BEFORE clearing innerHTML so WebGL context never dies!
+  if (persistentPlayerEl && persistentPlayerEl.parentNode) {
+    persistentPlayerEl.parentNode.removeChild(persistentPlayerEl);
+  }
+
   if (state.mode === 'workout') {
     renderWorkoutBuilder();
     return;
@@ -426,9 +645,7 @@ function renderExploreInspector() {
   const muscle = MUSCLES[state.selectedMuscleId];
   const ex = EXERCISES[state.selectedExerciseId] || EXERCISES[muscle.topExercises[0]];
   const primaryEmg = ex.activations[muscle.id] ?? Math.max(...Object.values(ex.activations));
-  const inWorkout = state.workout.some((i) => i.id === ex.id);
 
-  // Build Top 3 Exercise Tabs
   const top3Html = muscle.topExercises.map((exId, idx) => {
     const item = EXERCISES[exId];
     const emg = item.activations[muscle.id] ?? Math.max(...Object.values(item.activations));
@@ -445,7 +662,6 @@ function renderExploreInspector() {
     `;
   }).join('');
 
-  // Sorted Activation Breakdown Rows
   const activationEntries = Object.entries(ex.activations)
     .filter(([mId]) => MUSCLES[mId])
     .sort((a, b) => b[1] - a[1]);
@@ -469,7 +685,6 @@ function renderExploreInspector() {
   }).join('');
 
   dom.inspectorPanel.innerHTML = `
-    <!-- Muscle Header -->
     <div class="muscle-header">
       <div class="muscle-meta-row">
         <span class="region-pill">${muscle.region}</span>
@@ -482,56 +697,12 @@ function renderExploreInspector() {
       <p class="muscle-desc">${muscle.summary}</p>
     </div>
 
-    <!-- Top 3 Commercial Gym Exercises -->
     <div class="exercise-tabs" role="tablist" aria-label="Top 3 Exercises for ${muscle.name}">
       ${top3Html}
     </div>
 
-    <!-- Animated Exercise Player -->
-    <div class="animation-studio">
-      <div class="anim-header">
-        <div class="anim-title-wrap">
-          <div class="anim-ex-title">${ex.name}</div>
-          <div class="anim-ex-sub">
-            <span>${ex.equipment}</span>
-            <span>•</span>
-            <span>${ex.category}</span>
-          </div>
-        </div>
-        <button class="btn-workout-add ${inWorkout ? 'added' : ''}" id="btn-toggle-workout">
-          ${inWorkout ? '✓ In Workout' : '+ Add to Workout'}
-        </button>
-      </div>
+    <div id="player-3d-slot"></div>
 
-      <div class="anim-canvas-wrap">
-        <div class="anim-overlay-top">
-          <div class="phase-badge">
-            <span class="phase-dot"></span>
-            <span id="anim-phase-label">CONCENTRIC • DRIVE</span>
-          </div>
-          <div class="live-emg-meter">
-            <span class="live-emg-label">LIVE EMG</span>
-            <span class="live-emg-val" id="anim-live-emg">${primaryEmg}%</span>
-          </div>
-        </div>
-        <canvas class="anim-canvas" id="anim-canvas" role="img" aria-label="Animated demonstration of ${ex.name}"></canvas>
-        <span class="anim-view-badge" id="anim-view-label">SIDE VIEW</span>
-      </div>
-
-      <div class="anim-controls">
-        <button class="ctrl-play" id="btn-anim-play" aria-label="Play or Pause Animation" title="Play / Pause">
-          ${state.animPlaying ? pauseIcon() : playIcon()}
-        </button>
-        <input type="range" class="phase-scrubber" id="anim-scrubber" min="0" max="99" value="55" aria-label="Scrub exercise phase" />
-        <div class="speed-group" role="group" aria-label="Animation Speed">
-          <button class="speed-btn ${state.animSpeed === 0.5 ? 'active' : ''}" data-speed="0.5">0.5×</button>
-          <button class="speed-btn ${state.animSpeed === 1 ? 'active' : ''}" data-speed="1">1×</button>
-          <button class="speed-btn ${state.animSpeed === 1.5 ? 'active' : ''}" data-speed="1.5">1.5×</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- EMG, Hypertrophy & Target Prescription Telemetry -->
     <div class="metrics-grid">
       <div class="metric-card">
         <div class="metric-top">
@@ -563,12 +734,10 @@ function renderExploreInspector() {
       </div>
     </div>
 
-    <!-- Biomechanics & Hypertrophy Science Note -->
     <div class="bio-note">
       <strong>Biomechanics &amp; Stimulus:</strong> ${ex.biomechanics}
     </div>
 
-    <!-- Exercise-to-Body Activation Breakdown -->
     <div class="section-card">
       <div class="section-head">
         <span class="section-title">Muscle Activation Map (% MVIC)</span>
@@ -579,7 +748,6 @@ function renderExploreInspector() {
       </div>
     </div>
 
-    <!-- Form Cues & Common Mistakes -->
     <div class="coaching-grid">
       <div class="section-card">
         <div class="section-head">
@@ -601,7 +769,12 @@ function renderExploreInspector() {
     </div>
   `;
 
-  // Wire Exercise Tabs (click + hover heatmap preview)
+  // Re-attach the persistent 3D Video Player cleanly into its slot!
+  const slot = document.getElementById('player-3d-slot');
+  slot.replaceWith(ensurePersistent3DPlayer());
+  syncPersistentPlayer(ex, primaryEmg);
+
+  // Wire Exercise Tabs
   dom.inspectorPanel.querySelectorAll('.ex-tab').forEach((tab) => {
     const id = tab.dataset.exId;
     tab.addEventListener('click', () => selectExercise(id));
@@ -615,77 +788,25 @@ function renderExploreInspector() {
     });
   });
 
-  // Wire Add/Remove Workout
-  document.getElementById('btn-toggle-workout')?.addEventListener('click', () => {
-    toggleExerciseInWorkout(ex.id);
-  });
-
-  // Wire EMG Modal Triggers
   dom.inspectorPanel.querySelectorAll('[data-open-emg]').forEach((btn) => {
     btn.addEventListener('click', openEmgModal);
   });
 
-  // Wire Activation Breakdown Row Hover & Click
   dom.inspectorPanel.querySelectorAll('.act-row').forEach((row) => {
     const targetMuscle = row.dataset.jumpMuscle;
     row.addEventListener('mouseenter', () => {
-      document.querySelectorAll(`.muscle-region[data-muscle="${targetMuscle}"]`).forEach((el) => {
-        el.classList.add('is-hovered');
-      });
+      document.querySelectorAll(`.muscle-region[data-muscle="${targetMuscle}"]`).forEach((el) => el.classList.add('is-hovered'));
+      bodyAtlas3D?.setExternalHover(targetMuscle);
     });
     row.addEventListener('mouseleave', () => {
-      document.querySelectorAll(`.muscle-region[data-muscle="${targetMuscle}"]`).forEach((el) => {
-        el.classList.remove('is-hovered');
-      });
+      document.querySelectorAll(`.muscle-region[data-muscle="${targetMuscle}"]`).forEach((el) => el.classList.remove('is-hovered'));
+      bodyAtlas3D?.setExternalHover(null);
     });
-    row.addEventListener('click', () => {
-      selectMuscle(targetMuscle);
-    });
+    row.addEventListener('click', () => selectMuscle(targetMuscle, null, true));
   });
 
-  // Wire Mobile Back-to-Map button
   document.getElementById('btn-mobile-back-map')?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  // Start / Sync 60fps Retina Canvas Animator
-  if (animator) animator.stop();
-  animator = new ExerciseAnimator({
-    canvasEl: document.getElementById('anim-canvas'),
-    phaseEl: document.getElementById('anim-phase-label'),
-    emgValEl: document.getElementById('anim-live-emg'),
-    scrubberEl: document.getElementById('anim-scrubber'),
-    viewLabelEl: document.getElementById('anim-view-label')
-  });
-  animator.setPlaying(state.animPlaying);
-  animator.setSpeed(state.animSpeed);
-  animator.setExercise(ex.anim, primaryEmg);
-  animator.start();
-
-  // Playback Controls
-  const playBtn = document.getElementById('btn-anim-play');
-  playBtn?.addEventListener('click', () => {
-    state.animPlaying = !state.animPlaying;
-    animator.setPlaying(state.animPlaying);
-    playBtn.innerHTML = state.animPlaying ? pauseIcon() : playIcon();
-  });
-
-  const scrubber = document.getElementById('anim-scrubber');
-  scrubber?.addEventListener('input', (e) => {
-    state.animPlaying = false;
-    animator.setPlaying(false);
-    playBtn.innerHTML = playIcon();
-    animator.scrubTo(Number(e.target.value) / 100);
-  });
-
-  dom.inspectorPanel.querySelectorAll('.speed-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.animSpeed = Number(btn.dataset.speed);
-      animator.setSpeed(state.animSpeed);
-      dom.inspectorPanel.querySelectorAll('.speed-btn').forEach((b) => {
-        b.classList.toggle('active', Number(b.dataset.speed) === state.animSpeed);
-      });
-    });
   });
 }
 
@@ -735,7 +856,7 @@ function renderWorkoutBuilder() {
     : `
       <div class="empty-state">
         <h3>No exercises in your session yet</h3>
-        <p>Click any muscle on the body map to add its top EMG exercises, or load a ready-made commercial gym template above to preview whole-body coverage.</p>
+        <p>Click any muscle on the 3D body to add its top EMG exercises, or load a ready-made commercial gym template above to preview whole-body 3D coverage.</p>
       </div>
     `;
 
@@ -784,7 +905,7 @@ function renderWorkoutBuilder() {
     <div class="section-card">
       <div class="section-head">
         <span class="section-title">Your Exercises (${state.workout.length})</span>
-        <span class="section-hint">Click any name to view animation</span>
+        <span class="section-hint">Click any name to open 3D video</span>
       </div>
       <div class="workout-items">
         ${itemsHtml}
@@ -811,7 +932,6 @@ function renderWorkoutBuilder() {
     </div>
   `;
 
-  // Wire Templates
   dom.inspectorPanel.querySelectorAll('[data-template]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tpl = WORKOUT_TEMPLATES[btn.dataset.template];
@@ -825,42 +945,29 @@ function renderWorkoutBuilder() {
     });
   });
 
-  // Wire Set Steppers
   dom.inspectorPanel.querySelectorAll('[data-set-delta]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.exId;
-      const delta = Number(btn.dataset.setDelta);
-      const item = state.workout.find((w) => w.id === id);
+      const item = state.workout.find((w) => w.id === btn.dataset.exId);
       if (!item) return;
-      item.sets = Math.max(1, Math.min(10, item.sets + delta));
+      item.sets = Math.max(1, Math.min(10, item.sets + Number(btn.dataset.setDelta)));
       saveWorkout();
       renderInspector();
       updateBodyHeatmap();
     });
   });
 
-  // Wire Remove
   dom.inspectorPanel.querySelectorAll('[data-remove-ex]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      toggleExerciseInWorkout(btn.dataset.removeEx);
-    });
+    btn.addEventListener('click', () => toggleExerciseInWorkout(btn.dataset.removeEx));
   });
 
-  // Wire Jump to Exercise Animation
   dom.inspectorPanel.querySelectorAll('[data-inspect-ex]').forEach((el) => {
-    el.addEventListener('click', () => {
-      selectMuscle(el.dataset.inspectMuscle, el.dataset.inspectEx);
-    });
+    el.addEventListener('click', () => selectMuscle(el.dataset.inspectMuscle, el.dataset.inspectEx, true));
   });
 
-  // Wire Gap Chips
   dom.inspectorPanel.querySelectorAll('[data-gap-muscle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      selectMuscle(btn.dataset.gapMuscle);
-    });
+    btn.addEventListener('click', () => selectMuscle(btn.dataset.gapMuscle, null, true));
   });
 
-  // Wire Copy & Clear
   document.getElementById('btn-copy-workout')?.addEventListener('click', copyWorkoutPlan);
   document.getElementById('btn-clear-workout')?.addEventListener('click', () => {
     if (!state.workout.length) return;
@@ -880,7 +987,7 @@ function copyWorkoutPlan() {
   }
   const cov = computeWorkoutCoverage();
   const lines = [
-    `KINETIC ATLAS — Gym Workout Plan (${cov.totalSets} Sets • ~${cov.estMinutes} min • ${cov.coveredCount}/${MUSCLE_LIST.length} muscles)`,
+    `KINETIC ATLAS 3D — Gym Workout Plan (${cov.totalSets} Sets • ~${cov.estMinutes} min • ${cov.coveredCount}/${MUSCLE_LIST.length} muscles)`,
     '--------------------------------------------------',
     ...state.workout.map((item, idx) => {
       const ex = EXERCISES[item.id];
@@ -946,7 +1053,7 @@ function initSearch() {
 
     dom.searchResults.querySelectorAll('[data-search-muscle]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectMuscle(btn.dataset.searchMuscle);
+        selectMuscle(btn.dataset.searchMuscle, null, true);
         dom.searchInput.value = '';
         dom.searchResults.classList.add('hidden');
       });
@@ -954,7 +1061,7 @@ function initSearch() {
 
     dom.searchResults.querySelectorAll('[data-search-ex]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectMuscle(btn.dataset.searchPrimary, btn.dataset.searchEx);
+        selectMuscle(btn.dataset.searchPrimary, btn.dataset.searchEx, true);
         dom.searchInput.value = '';
         dom.searchResults.classList.add('hidden');
       });
@@ -975,11 +1082,7 @@ function initAccentPicker() {
   document.querySelectorAll('.accent-dot').forEach((btn) => {
     btn.addEventListener('click', () => {
       applyAccent(btn.dataset.accent);
-      try {
-        localStorage.setItem(STORAGE_KEY_ACCENT, btn.dataset.accent);
-      } catch {
-        // ignore
-      }
+      try { localStorage.setItem(STORAGE_KEY_ACCENT, btn.dataset.accent); } catch {}
     });
   });
 }
@@ -990,7 +1093,8 @@ function applyAccent(accent) {
   document.querySelectorAll('.accent-dot').forEach((dot) => {
     dot.classList.toggle('active', dot.dataset.accent === valid);
   });
-  if (animator) animator.renderCurrent();
+  bodyAtlas3D?.syncTheme();
+  animator3D?.syncTheme();
 }
 
 function openEmgModal() {
@@ -1013,50 +1117,38 @@ function pauseIcon() {
 // Bootstrap
 // ============================================================================
 function init() {
-  mountBodySvgs();
+  mountBodyStages();
   initAccentPicker();
   initSearch();
 
-  // Mode Toggle
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => setMode(btn.dataset.mode));
   });
 
-  // Heatmap vs Isolate Toggle
+  document.querySelectorAll('[data-stage-dim]').forEach((btn) => {
+    btn.addEventListener('click', () => setStageDim(btn.dataset.stageDim));
+  });
+
   document.querySelectorAll('[data-heatmap]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.heatmapEnabled = btn.dataset.heatmap === 'on';
-      document.querySelectorAll('[data-heatmap]').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
+      document.querySelectorAll('[data-heatmap]').forEach((b) => b.classList.toggle('active', b === btn));
       updateBodyHeatmap();
     });
   });
 
-  // Body View Toggle (Both / Front / Back)
   document.querySelectorAll('.pill-btn[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => setBodyView(btn.dataset.view));
   });
 
-  // EMG Guide Modal
   document.getElementById('btn-emg-guide')?.addEventListener('click', openEmgModal);
   document.getElementById('btn-close-emg')?.addEventListener('click', closeEmgModal);
-  dom.emgModal.addEventListener('click', (e) => {
-    if (e.target === dom.emgModal) closeEmgModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeEmgModal();
-  });
+  dom.emgModal.addEventListener('click', (e) => { if (e.target === dom.emgModal) closeEmgModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeEmgModal(); });
 
-  // Initial Render
   syncModeTabs();
   renderInspector();
   updateBodyHeatmap();
-
-  // On stacked mobile layouts, gently scroll the newly selected muscle inspector into view
-  if (window.innerWidth <= 1100 && preferredExerciseId !== '__init__') {
-    dom.inspectorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }
 
 init();
