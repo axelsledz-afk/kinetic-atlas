@@ -434,9 +434,10 @@ button {
 .body-stage-panel {
   display: flex;
   flex-direction: column;
-  background: var(--bg-panel);
+  background: linear-gradient(180deg, rgba(16, 22, 34, 0.96), rgba(11, 15, 24, 0.98));
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 22px 50px rgba(0, 0, 0, 0.36);
   overflow: hidden;
   position: relative;
 }
@@ -586,7 +587,11 @@ button {
   stroke: rgba(243, 246, 251, 0.72);
   stroke-width: 0.9;
   outline: none;
-  transition: fill 0.22s ease, opacity 0.22s ease, filter 0.22s ease, stroke 0.22s ease;
+  transition:
+    fill 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 0.2s ease,
+    stroke-width 0.2s ease;
 }
 
 .muscle-region:focus {
@@ -614,7 +619,7 @@ button {
 
 .muscle-region.heat-mid {
   fill: url(#grad-heat-mid);
-  stroke: rgba(255, 255, 255, 0.7);
+  stroke: rgba(255, 255, 255, 0.72);
   stroke-width: 1.15;
 }
 
@@ -627,8 +632,14 @@ button {
 
 .muscle-region.is-selected {
   stroke: #ffffff;
-  stroke-width: 1.85;
+  stroke-width: 1.9;
   filter: url(#muscle-glow-strong);
+  animation: muscle-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes muscle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
 }
 
 .muscle-region.heat-dim {
@@ -640,14 +651,15 @@ button {
   position: absolute;
   pointer-events: none;
   z-index: 30;
-  background: rgba(13, 18, 30, 0.94);
-  backdrop-filter: blur(12px);
+  background: rgba(11, 16, 27, 0.94);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--accent-border);
-  border-radius: 10px;
-  padding: 8px 11px;
-  min-width: 165px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 16px var(--accent-soft);
+  border-radius: 11px;
+  padding: 9px 12px;
+  min-width: 170px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58), 0 0 18px var(--accent-soft);
   transform: translate(14px, -50%);
+  transition: left 0.06s linear, top 0.06s linear, opacity 0.14s ease;
 }
 
 .tooltip-top {
@@ -755,18 +767,36 @@ button {
 .inspector-panel {
   display: flex;
   flex-direction: column;
-  background: var(--bg-panel);
+  background: linear-gradient(180deg, rgba(16, 22, 34, 0.96), rgba(11, 15, 24, 0.98));
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 22px 50px rgba(0, 0, 0, 0.36);
   overflow-y: auto;
-  padding: 16px 18px 24px;
+  padding: 18px 20px 26px;
   gap: 14px;
+  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
 }
 
 .inspector-panel > * {
   flex-shrink: 0;
+  animation: card-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-back-map {
+  display: none;
 }
 
 .inspector-panel::-webkit-scrollbar {
@@ -846,24 +876,26 @@ button {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 10px 11px;
+  padding: 11px 12px;
   border-radius: var(--radius-md);
-  background: var(--bg-card);
+  background: linear-gradient(180deg, rgba(24, 33, 49, 0.8), rgba(17, 23, 35, 0.9));
   border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   text-align: left;
-  transition: all 0.17s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, box-shadow 0.2s ease;
   position: relative;
 }
 
 .ex-tab:hover {
-  background: var(--bg-card-hover);
+  background: linear-gradient(180deg, rgba(30, 41, 61, 0.9), rgba(20, 28, 42, 0.96));
   border-color: var(--border-strong);
+  transform: translateY(-2px);
 }
 
 .ex-tab.active {
-  background: linear-gradient(180deg, var(--accent-soft), rgba(19, 26, 39, 0.95));
+  background: linear-gradient(180deg, var(--accent-soft), rgba(17, 24, 38, 0.96));
   border-color: var(--accent-border);
-  box-shadow: 0 0 20px -4px var(--accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px -6px var(--accent-soft);
 }
 
 .ex-tab-top {
@@ -914,14 +946,15 @@ button {
 
 /* Animation Studio Player */
 .animation-studio {
-  background: #090d16;
+  background: #080c15;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 34px rgba(0, 0, 0, 0.34);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  min-height: 318px;
+  min-height: 326px;
 }
 
 .anim-header {
@@ -929,9 +962,9 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--border-subtle);
-  background: rgba(19, 26, 39, 0.65);
+  background: rgba(18, 25, 39, 0.8);
 }
 
 .anim-title-wrap {
@@ -959,45 +992,60 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 7px 13px;
   border-radius: 9px;
   font-size: 12px;
   font-weight: 700;
   background: var(--accent);
   color: #05111a;
-  transition: all 0.16s;
+  box-shadow: 0 4px 16px -4px var(--accent-glow);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
   flex-shrink: 0;
 }
 
 .btn-workout-add:hover {
   filter: brightness(1.1);
   transform: translateY(-1px);
+  box-shadow: 0 8px 22px -4px var(--accent-glow);
 }
 
 .btn-workout-add.added {
   background: rgba(16, 185, 129, 0.16);
   color: #34d399;
   border: 1px solid rgba(52, 211, 153, 0.42);
+  box-shadow: none;
 }
 
 .anim-canvas-wrap {
   position: relative;
-  height: 236px;
-  background:
-    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    radial-gradient(ellipse 70% 60% at 50% 55%, var(--accent-soft), transparent 72%);
-  background-size: 24px 24px, 24px 24px, 100% 100%;
+  height: 244px;
+  background: #070b13;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-.anim-svg {
+.anim-canvas {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.anim-view-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  background: rgba(9, 13, 22, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  padding: 3px 7px;
+  border-radius: 5px;
 }
 
 .anim-overlay-top {
@@ -1207,6 +1255,20 @@ button {
   height: 100%;
   border-radius: 99px;
   background: linear-gradient(90deg, var(--accent-deep), var(--accent-bright));
+  transform-origin: left center;
+  animation: bar-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.act-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transform-origin: left center;
+  animation: bar-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .metric-sub {
@@ -1784,12 +1846,26 @@ button {
   .studio-grid {
     grid-template-columns: 1fr;
     overflow: visible;
+    padding: 12px 14px 20px;
   }
   .body-stage-panel {
-    min-height: 580px;
+    min-height: 500px;
+    height: 62vh;
   }
   .inspector-panel {
     overflow: visible;
+  }
+  .mobile-back-map {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
   }
   .search-wrap {
     width: 170px;
@@ -1799,10 +1875,39 @@ button {
 @media (max-width: 720px) {
   .top-bar {
     flex-wrap: wrap;
+    gap: 10px;
     padding: 10px 12px;
   }
-  .exercise-tabs,
-  .metrics-grid,
+  .brand-sub {
+    display: none;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .body-stage-panel {
+    min-height: 430px;
+    height: 56vh;
+  }
+  .stage-toolbar {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .stage-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 9px 12px;
+  }
+  .exercise-tabs {
+    grid-template-columns: 1fr;
+  }
+  .metrics-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics-grid .metric-card:last-child {
+    grid-column: 1 / -1;
+  }
   .coaching-grid,
   .explainer-grid {
     grid-template-columns: 1fr;
@@ -1810,8 +1915,12 @@ button {
   .workout-stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .act-row {
+    grid-template-columns: 132px 1fr 44px;
+  }
   .search-wrap {
-    width: 100%;
-    order: 4;
+    flex: 1;
+    width: auto;
+    min-width: 120px;
   }
 }

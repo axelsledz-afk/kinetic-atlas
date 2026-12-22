@@ -340,6 +340,11 @@ function selectMuscle(muscleId, preferredExerciseId = null) {
   syncModeTabs();
   renderInspector();
   updateBodyHeatmap();
+
+  // On stacked mobile layouts, gently scroll the newly selected muscle inspector into view
+  if (window.innerWidth <= 1100 && preferredExerciseId !== '__init__') {
+    dom.inspectorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function selectExercise(exerciseId) {
@@ -359,6 +364,11 @@ function setMode(mode) {
   syncModeTabs();
   renderInspector();
   updateBodyHeatmap();
+
+  // On stacked mobile layouts, gently scroll the newly selected muscle inspector into view
+  if (window.innerWidth <= 1100 && preferredExerciseId !== '__init__') {
+    dom.inspectorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function setBodyView(view) {
@@ -464,6 +474,7 @@ function renderExploreInspector() {
       <div class="muscle-meta-row">
         <span class="region-pill">${muscle.region}</span>
         <span class="muscle-latin-tag">${muscle.latin}</span>
+        <button class="mobile-back-map" id="btn-mobile-back-map">↑ Body Map</button>
       </div>
       <div class="muscle-title-row">
         <h1 class="muscle-title">${muscle.name}</h1>
@@ -503,7 +514,8 @@ function renderExploreInspector() {
             <span class="live-emg-val" id="anim-live-emg">${primaryEmg}%</span>
           </div>
         </div>
-        <svg class="anim-svg" id="anim-svg" viewBox="32 8 356 212" xmlns="http://www.w3.org/2000/svg" aria-label="Animated demonstration of ${ex.name}"></svg>
+        <canvas class="anim-canvas" id="anim-canvas" role="img" aria-label="Animated demonstration of ${ex.name}"></canvas>
+        <span class="anim-view-badge" id="anim-view-label">SIDE VIEW</span>
       </div>
 
       <div class="anim-controls">
@@ -631,13 +643,19 @@ function renderExploreInspector() {
     });
   });
 
-  // Start / Sync 60fps Articulated Animator
+  // Wire Mobile Back-to-Map button
+  document.getElementById('btn-mobile-back-map')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Start / Sync 60fps Retina Canvas Animator
   if (animator) animator.stop();
   animator = new ExerciseAnimator({
-    svgEl: document.getElementById('anim-svg'),
+    canvasEl: document.getElementById('anim-canvas'),
     phaseEl: document.getElementById('anim-phase-label'),
     emgValEl: document.getElementById('anim-live-emg'),
-    scrubberEl: document.getElementById('anim-scrubber')
+    scrubberEl: document.getElementById('anim-scrubber'),
+    viewLabelEl: document.getElementById('anim-view-label')
   });
   animator.setPlaying(state.animPlaying);
   animator.setSpeed(state.animSpeed);
@@ -972,6 +990,7 @@ function applyAccent(accent) {
   document.querySelectorAll('.accent-dot').forEach((dot) => {
     dot.classList.toggle('active', dot.dataset.accent === valid);
   });
+  if (animator) animator.renderCurrent();
 }
 
 function openEmgModal() {
@@ -1033,6 +1052,11 @@ function init() {
   syncModeTabs();
   renderInspector();
   updateBodyHeatmap();
+
+  // On stacked mobile layouts, gently scroll the newly selected muscle inspector into view
+  if (window.innerWidth <= 1100 && preferredExerciseId !== '__init__') {
+    dom.inspectorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 init();
