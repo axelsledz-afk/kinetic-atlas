@@ -1,34 +1,64 @@
-# KINETIC ATLAS 3D — Interactive 3D X-Ray EMG Muscle & Biomechanics Studio
+# Kinetic Atlas
 
-An interactive **3D WebGL (Three.js)** anatomical muscle atlas and commercial-gym exercise studio built with pure HTML5, CSS3, ES6 modules, and custom GLSL shaders — zero build step required.
+An interactive 3D muscle atlas for the gym. Tap a muscle on the body, see which exercises load it most, and watch each exercise move with the working muscles lighting up red.
 
-**Live App (GitHub Pages):** https://axelsledz-afk.github.io/kinetic-atlas/
+**Live:** https://axelsledz-afk.github.io/kinetic-atlas/
 
-## Features
+- **35 muscles, 200 exercises.** Every muscle has a top 3 that opens to a top 10. Small muscles with few real options, such as the calves and neck, have a shorter list.
+- **Red means tension.** The redder and brighter a muscle, the more tension on it at that moment of the rep.
+- **Watch, turn, zoom.** Play or scrub the rep, turn the figure, or zoom in on the muscle to see it stretch and shorten.
+- **Forces and posture, on or off.** Forces show the load, the lever arm and the line of pull. Posture shows numbered cues on the body.
+- **Workout builder.** Collect exercises and see on the body which muscles you covered.
+- **Works on a phone**, with touch, and keeps working without 3D when a device does not support it.
 
-- **Real Open-Source Medical 3D Male X-Ray Anatomy (Left Stage)**:
-  - Translucent **GLSL Fresnel X-Ray Glass Skin** + **28-bone internal 3D skeleton** + **177 separated medical-grade 3D skeletal muscles** glowing from the inside!
-  - Full 360° damped orbit + **silky inertial exponential zoom** (trackpad/wheel/pinch + `− / + / ⟲` controls), `Front / 3/4 / Back / ↻` presets, `Glass` & `Bones` layer toggles, clickable bilateral picking across 31 sub-muscle splits, plus an instant **`3D` / `2D`** toggle.
-- **Cinematic 3D Exercise Video Player (Right Stage — All 81 Gym Exercises)**:
-  - Real rigged **CC0 MakeHuman/MPFB athletic male 3D model** (`base_body.glb` + athletic compression briefs + training shoes) with **custom GLSL bind-pose subsurface muscle-activation & fiber-tension shaders** that glow vividly in sync with real-time `% MVIC × contraction` (including unilateral working-side focus).
-  - Real 3D commercial gym equipment (barbells with plates, hex dumbbells, leather benches, cable towers with taut cables, 45° Hack Squat & Leg Press sleds, Leg Curl/Extension rollers, Dip Bars, Pull-Up Rack).
-  - **3D Strength-Path & Force Vectors** (`Vectors` toggle): glowing 3D trajectory ribbon (`TubeGeometry`), kinetic pulse orb, active **Drive Force Vector**, and external **Load Resistance Vector** (gravity / cable / sled rail).
-  - Live 360° drag-to-orbit camera (`3/4 Cinema / Side / Front / Orbit`), `X-Ray` toggle, Play/Pause, phase scrubber, and `0.5× / 1× / 1.5×` playback speed.
-- **81 Commercial-Gym Exercises, EMG % MVIC & Hypertrophy Data**: Top 3 ranked gym exercises per sub-muscle with EMG % MVIC, Hypertrophy Stimulus (0–100), target rep ranges/tempo/rest, biomechanics notes, key form cues, and common mistakes.
-- **Workout Builder & Coverage Gap Detector**: Build sessions or load Push / Pull / Leg / Full Body templates to see whole-body 3D effective-set coverage and 1-click gap fixes.
-- **Zero-Orange Accent Switcher**: Electric Cyan (default), Bioluminescent Emerald, Electric Violet, and Plasma Rose synced across all 3D lights, glowing muscles, force vectors, and UI.
+## Run it
 
-## 3D Anatomy Attribution
-
-- **Anatomy:** BodyParts3D © The Database Center for Life Science (DBCLS), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **Male X-Ray Skin & Skeleton GLB:** Adapted from [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) (CC BY 4.0).
-- **177 Individual Skeletal Muscle Meshes GLB:** [organui/muscles-3d](https://github.com/organui/muscles-3d) (BodyParts3D).
-- **Rigged Muscular 3D Male Athlete GLBs:** MakeHuman / MPFB athletic character assets (`base_body.glb`, `clothing_briefs.glb`, `clothing_shoes.glb`) via [kblood/CharacterCreator](https://github.com/kblood/CharacterCreator) ([CC0 1.0 Public Domain](https://creativecommons.org/publicdomain/zero/1.0/)).
-
-## Run Locally
+No build step and nothing to install, but the page has to come from a web server; opening `index.html` as a file does not work.
 
 ```bash
 python3 -m http.server 8765
 ```
 
-Then open http://127.0.0.1:8765/ in your browser.
+Then open http://127.0.0.1:8765/.
+
+## What the scores mean
+
+The tension score (0–100) compares exercises **for one muscle**. It is an informed ranking, not a measurement. It is based on, in this order:
+
+1. training studies that measured muscle growth,
+2. muscle activity (EMG) studies,
+3. mechanics: how long the lever is, and where in the movement the muscle is loaded, with extra credit for load in a stretched position.
+
+The studies behind a ranking are listed under each muscle and in `js/data/sources.js`. Differences of a few points are not meaningful: pick what feels good and can be loaded safely.
+
+The tension you see during a rep is calculated live from the posture of the figure and the direction of the load.
+
+## How it is built
+
+Plain HTML, CSS and ES modules with [three.js](https://threejs.org).
+
+| Path | What it does |
+| --- | --- |
+| `js/app.js` | Pages, navigation, controls |
+| `js/ui/` | Panels, lists and the tension curve |
+| `js/workout.js` | The workout, saved in the browser |
+| `js/data/push.js`, `pull.js`, `legs.js`, `core.js` | The exercises: movement, scores, texts |
+| `js/data/exercises.js` | Rankings, camera angles, similar exercises |
+| `js/data/muscles.js`, `sources.js` | Muscles and studies |
+| `js/engine/moves-*.js` | The movements |
+| `js/engine/kit.js`, `gym.js` | Benches, racks, cables and machines |
+| `js/engine/rig.js` | The skeleton: joints, reach, limits |
+| `js/engine/body.js` | The anatomical model and the muscle shading |
+| `js/engine/tension.js` | Tension per muscle during the rep |
+| `js/engine/stage.js`, `player.js`, `overlay.js` | Camera and light, playback, forces and posture |
+| `assets/body-hi.bin`, `body-lo.bin` | The anatomical model, for large screens and for phones |
+
+**Add an exercise:** copy an `X(...)` line in one of the four exercise files, choose a movement from `js/engine/moves-*.js`, and give it scores. It then appears in the rankings, the search and the workout builder.
+
+## Credits
+
+- **Anatomical model:** adapted from [Écorché](https://github.com/Charleeh/ecorche), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. The adapted files in `assets/` carry the same CC BY-SA 4.0 licence; see `assets/LICENSE-model.md`.
+- **three.js** and **meshoptimizer:** MIT, licences in `vendor/`.
+- **Gym equipment:** made for this project, not copied from any brand.
+
+For information only, not medical advice.

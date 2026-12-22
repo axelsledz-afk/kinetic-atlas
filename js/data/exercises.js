@@ -1,0 +1,151 @@
+/**
+ * Exercise library.
+ *
+ * SCORE is the heart of the site: per muscle, every relevant exercise with a
+ * tension score from 0 to 100. The score is a judgement, not a measurement: it
+ * weighs muscle-growth trials first, then EMG comparisons, then mechanics
+ * (loaded stretch, stability, how easily you can add weight).
+ */
+import push from './push.js';
+import pull from './pull.js';
+import legs from './legs.js';
+import core from './core.js';
+import { MUSCLE_IDS } from './muscles.js';
+
+const SCORE = {
+  'upper-chest': 'incline-db-press:95 incline-barbell-press:94 smith-incline-press:92 machine-incline-press:90 low-to-high-cable-fly:86 incline-db-fly:82 decline-push-up:75 landmine-press:70 flat-db-bench-press:68 barbell-bench-press:67 pec-deck:62',
+  'mid-lower-chest': 'barbell-bench-press:95 flat-db-bench-press:94 machine-chest-press:92 pec-deck:91 seated-cable-fly:89 weighted-chest-dip:88 cable-crossover:87 decline-bench-press:86 deficit-push-up:83 db-fly:79 push-up:77',
+  'front-delts': 'seated-db-ohp:94 standing-barbell-ohp:93 machine-shoulder-press:92 smith-shoulder-press:91 arnold-press:88 handstand-push-up:84 push-press:82 cable-front-raise:80 db-front-raise:78 incline-barbell-press:76 landmine-press:74',
+  'side-delts': 'cable-lateral-raise:94 db-lateral-raise:93 machine-lateral-raise:92 leaning-lateral-raise:90 cable-upright-row:80 seated-db-ohp:70 machine-shoulder-press:68 arnold-press:67 standing-barbell-ohp:64 smith-shoulder-press:62 cable-face-pull:50',
+  'rear-delts': 'reverse-pec-deck:95 cable-rear-delt-fly:92 bent-over-reverse-fly:87 cable-face-pull:84 seated-cable-row-wide:77 chest-supported-row:75 inverted-row:70 barbell-row:68 pendlay-row:66 t-bar-row:60 db-row:60',
+  'rotator-cuff': 'side-lying-external-rotation:93 cable-external-rotation:91 cable-internal-rotation:84 cable-face-pull:82 incline-y-raise:76 reverse-pec-deck:74 bent-over-reverse-fly:70 inverted-row:62',
+  'upper-traps': 'barbell-shrug:95 dumbbell-shrug:94 farmers-walk:82 cable-upright-row:80 rack-pull:77 conventional-deadlift:75 sumo-deadlift:70 db-lateral-raise:62 push-press:62 handstand-push-up:61 standing-barbell-ohp:60',
+  'mid-traps': 'chest-supported-row:94 seated-cable-row-wide:92 barbell-row:91 machine-row:88 pendlay-row:87 inverted-row:86 t-bar-row:85 cable-face-pull:84 seated-cable-row:83 reverse-pec-deck:80 bent-over-reverse-fly:78 db-row:76 incline-y-raise:76',
+  'lower-traps': 'incline-y-raise:94 cable-face-pull:80 barbell-row:77 high-cable-row:76 chest-supported-row:72 pull-up:71 pendlay-row:70 seated-cable-row-wide:68 inverted-row:66 wide-lat-pulldown:64 machine-high-row:64',
+  'lats': 'pull-up:95 neutral-lat-pulldown:94 chin-up:93 wide-lat-pulldown:92 single-arm-cable-pulldown:90 assisted-pull-up:89 reverse-grip-pulldown:88 machine-high-row:85 db-row:84 seated-cable-row:84 straight-arm-pulldown:83 barbell-row:80 t-bar-row:79 db-pullover:74',
+  'lower-back': 'back-extension-45:93 conventional-deadlift:92 barbell-good-morning:89 barbell-rdl:88 rack-pull:86 stiff-leg-deadlift:85 barbell-row:78 high-bar-back-squat:72 kettlebell-swing:66 superman:64 bird-dog:48',
+  'biceps-long': 'incline-db-curl:94 bayesian-cable-curl:93 barbell-curl:91 ez-bar-curl:90 cable-curl:88 db-curl:88 concentration-curl:86 machine-preacher-curl:83 preacher-curl:83 db-hammer-curl:80 chin-up:78 spider-curl:78',
+  'biceps-short': 'preacher-curl:94 machine-preacher-curl:93 concentration-curl:92 spider-curl:90 barbell-curl:89 ez-bar-curl:88 cable-curl:88 db-curl:86 incline-db-curl:84 bayesian-cable-curl:84 chin-up:78 db-hammer-curl:70',
+  'brachialis': 'db-hammer-curl:93 cable-hammer-curl:92 reverse-ez-curl:89 cable-reverse-curl:88 cross-body-hammer-curl:88 preacher-curl:84 machine-preacher-curl:83 spider-curl:80 chin-up:78 ez-bar-curl:76 pull-up:72',
+  'triceps-long': 'overhead-cable-ext:96 seated-db-overhead-ext:93 incline-skull-crusher:90 skull-crusher:85 rope-pushdown:78 machine-triceps-ext:78 cable-triceps-pushdown:76 diamond-push-up:74 triceps-kickback:73 weighted-triceps-dip:68',
+  'triceps-lateral': 'cable-triceps-pushdown:93 weighted-triceps-dip:92 diamond-push-up:91 rope-pushdown:90 close-grip-bench:89 machine-triceps-ext:88 overhead-cable-ext:88 skull-crusher:87 triceps-kickback:85 bench-dip:80',
+  'forearms': 'barbell-wrist-curl:94 db-wrist-curl:91 farmers-walk:88 dead-hang:85 suitcase-carry:82 conventional-deadlift:78 rack-pull:78 sumo-deadlift:72 pull-up:66 db-hammer-curl:62',
+  'forearm-extensors': 'reverse-wrist-curl:94 reverse-ez-curl:85 cable-reverse-curl:84 farmers-walk:66 suitcase-carry:64 db-hammer-curl:62 cable-hammer-curl:60 cross-body-hammer-curl:58',
+  'upper-abs': 'kneeling-cable-crunch:94 machine-crunch:92 weighted-decline-crunch:91 ab-wheel-rollout:90 hanging-leg-raise:84 decline-sit-up:84 v-up:82 bicycle-crunch:80 incline-reverse-crunch:76 crunch:74 plank:62',
+  'lower-abs': 'hanging-leg-raise:94 incline-reverse-crunch:93 cable-reverse-crunch:91 ab-wheel-rollout:89 captains-chair-raise:86 hanging-oblique-raise:86 v-up:82 kneeling-cable-crunch:80 l-sit:78 dead-bug:66 mountain-climber:64 plank:60',
+  'obliques': 'cable-woodchopper:92 hanging-oblique-raise:90 torso-rotation-machine:89 side-plank:87 low-high-woodchop:86 bicycle-crunch:84 side-bend:84 cable-pallof-press:80 russian-twist:80 suitcase-carry:76 ab-wheel-rollout:74 copenhagen-plank:66',
+  'serratus': 'push-up-plus:94 landmine-press:84 handstand-push-up:82 standing-barbell-ohp:80 seated-db-ohp:78 arnold-press:75 decline-push-up:74 push-up:72 db-pullover:60 ab-wheel-rollout:60',
+  'hip-flexors': 'cable-knee-drive:94 hanging-leg-raise:90 seated-hip-flexor-lift:89 l-sit:86 captains-chair-raise:84 hanging-oblique-raise:82 v-up:77 decline-sit-up:73 mountain-climber:70 bicycle-crunch:66',
+  'glute-max': 'barbell-hip-thrust:95 high-bar-back-squat:92 bulgarian-split-squat:91 step-up:89 single-leg-hip-thrust:88 db-lunge:87 smith-squat:85 barbell-rdl:85 glute-machine:84 cable-glute-kickback:83 conventional-deadlift:82 sumo-deadlift:82 leg-press:80',
+  'glute-med': 'machine-hip-abduction:91 cable-hip-abduction:91 side-lying-hip-abduction:89 side-plank:81 single-leg-rdl:80 bulgarian-split-squat:76 step-up:75 single-leg-hip-thrust:72 db-lunge:71 suitcase-carry:58',
+  'quads-outer': 'hack-squat:94 high-bar-back-squat:93 leg-press:92 leg-extension:91 barbell-front-squat:91 smith-squat:90 bulgarian-split-squat:87 sissy-squat-machine:84 db-lunge:82 goblet-squat:79',
+  'quads-center': 'leg-extension:95 reverse-nordic:89 sissy-squat-machine:88 l-sit:64 cable-knee-drive:58 hack-squat:55 leg-press:54 bulgarian-split-squat:54 high-bar-back-squat:52 barbell-front-squat:52',
+  'quads-inner': 'hack-squat:93 leg-extension:92 high-bar-back-squat:91 barbell-front-squat:91 leg-press:90 smith-squat:88 bulgarian-split-squat:86 sissy-squat-machine:85 db-lunge:81 goblet-squat:78',
+  'adductors': 'machine-hip-adduction:94 copenhagen-plank:92 cable-hip-adduction:88 high-bar-back-squat:85 sumo-db-squat:83 sumo-deadlift:81 leg-press:74 bulgarian-split-squat:73 hack-squat:72 db-lunge:70',
+  'hamstrings-outer': 'seated-leg-curl:94 barbell-rdl:91 stiff-leg-deadlift:89 lying-leg-curl:88 nordic-curl:86 barbell-good-morning:84 single-leg-rdl:82 back-extension-45:80 slider-leg-curl:74 kettlebell-swing:72 conventional-deadlift:70',
+  'hamstrings-inner': 'seated-leg-curl:95 nordic-curl:91 lying-leg-curl:90 barbell-rdl:88 stiff-leg-deadlift:87 barbell-good-morning:83 single-leg-rdl:81 back-extension-45:80 slider-leg-curl:77 kettlebell-swing:72',
+  'calves-gastroc': 'standing-calf-raise:95 smith-calf-raise:93 leg-press-calf-raise:92 single-leg-calf-raise:89 bent-knee-calf-raise:44 seated-calf-raise:38',
+  'calves-soleus': 'seated-calf-raise:92 standing-calf-raise:90 bent-knee-calf-raise:89 smith-calf-raise:88 leg-press-calf-raise:86 single-leg-calf-raise:84',
+  'tibialis': 'tib-bar-raise:93 cable-dorsiflexion:92 standing-tib-raise:85',
+  'neck': 'neck-extension:92 neck-curl:91 barbell-shrug:46 dumbbell-shrug:46 farmers-walk:40',
+};
+
+/** Camera per exercise: [angle, height]. 0 = front, 90 = from the figure's left, 180 = back. */
+const VIEW = {};
+const view = (yaw, pitch, ids) => ids.split(' ').forEach((id) => { VIEW[id] = [yaw, pitch]; });
+view(35, 12, 'barbell-bench-press flat-db-bench-press incline-barbell-press incline-db-press smith-incline-press decline-bench-press close-grip-bench db-fly incline-db-fly smith-bench-press');
+view(35, 7, 'machine-chest-press machine-incline-press weighted-chest-dip weighted-triceps-dip seated-db-ohp machine-shoulder-press smith-shoulder-press standing-barbell-ohp push-press arnold-press standing-db-press dip-machine');
+view(62, 7, 'cable-upright-row');
+view(48, 10, 'push-up deficit-push-up decline-push-up diamond-push-up push-up-plus incline-push-up knee-push-up');
+view(28, 8, 'pec-deck seated-cable-fly cable-crossover low-to-high-cable-fly machine-lateral-raise');
+view(145, 6, 'handstand-push-up');
+view(55, 6, 'landmine-press cable-front-raise db-front-raise');
+view(20, 6, 'cable-lateral-raise leaning-lateral-raise cable-external-rotation cable-internal-rotation');
+view(30, 6, 'db-lateral-raise');
+view(58, 7, 'overhead-cable-ext seated-db-overhead-ext incline-skull-crusher skull-crusher triceps-kickback bench-dip machine-triceps-ext');
+view(62, 6, 'cable-triceps-pushdown rope-pushdown');
+view(28, 22, 'side-lying-external-rotation');
+view(150, 6, 'pull-up barbell-shrug reverse-pec-deck incline-y-raise cable-rear-delt-fly neutral-pull-up');
+view(140, 6, 'wide-lat-pulldown reverse-grip-pulldown high-cable-row chest-supported-row seated-cable-row-wide cable-face-pull bent-over-reverse-fly machine-row dumbbell-shrug incline-db-row');
+view(60, 6, 'chin-up neutral-lat-pulldown seated-cable-row machine-high-row db-row t-bar-row inverted-row straight-arm-pulldown db-pullover barbell-row pendlay-row underhand-row');
+view(130, 6, 'assisted-pull-up single-arm-cable-pulldown back-extension-machine');
+view(98, 7, 'assisted-dip');
+view(35, 6, 'farmers-walk dead-hang barbell-curl ez-bar-curl db-curl db-hammer-curl reverse-ez-curl cross-body-hammer-curl');
+view(55, 6, 'incline-db-curl bayesian-cable-curl preacher-curl machine-preacher-curl spider-curl cable-hammer-curl cable-curl cable-reverse-curl barbell-wrist-curl db-wrist-curl reverse-wrist-curl');
+view(22, 6, 'concentration-curl');
+view(50, 6, 'high-bar-back-squat barbell-front-squat smith-squat goblet-squat conventional-deadlift rack-pull bodyweight-squat db-squat pistol-squat trap-bar-deadlift');
+view(60, 8, 'hack-squat leg-press seated-leg-press leg-press-calf-raise bent-knee-calf-raise leg-extension seated-leg-curl lying-leg-curl sissy-squat-machine reverse-nordic');
+view(58, 6, 'bulgarian-split-squat db-lunge step-up barbell-rdl stiff-leg-deadlift single-leg-rdl kettlebell-swing back-extension-45 nordic-curl reverse-lunge smith-split-squat db-rdl cable-pull-through wall-sit');
+view(110, 6, 'barbell-good-morning');
+view(28, 8, 'sumo-deadlift sumo-db-squat machine-hip-abduction machine-hip-adduction cable-hip-abduction cable-hip-adduction');
+view(62, 10, 'slider-leg-curl barbell-hip-thrust single-leg-hip-thrust glute-bridge cable-glute-kickback glute-machine cable-knee-drive seated-hip-flexor-lift hip-thrust-machine donkey-kick');
+view(22, 14, 'side-lying-hip-abduction copenhagen-plank side-plank clamshell');
+view(130, 6, 'standing-calf-raise smith-calf-raise single-leg-calf-raise');
+view(60, 8, 'seated-calf-raise tib-bar-raise cable-dorsiflexion standing-tib-raise');
+view(58, 10, 'crunch weighted-decline-crunch decline-sit-up machine-crunch kneeling-cable-crunch v-up bicycle-crunch dead-bug mountain-climber plank bird-dog superman ab-wheel-rollout incline-reverse-crunch cable-reverse-crunch neck-curl neck-extension l-sit sit-up lying-leg-raise hollow-hold');
+view(48, 5, 'hanging-leg-raise captains-chair-raise hanging-oblique-raise hanging-knee-raise');
+view(22, 7, 'cable-woodchopper low-high-woodchop cable-pallof-press torso-rotation-machine russian-twist side-bend suitcase-carry');
+
+export const EXERCISES = {};
+const parse = (s) => (s ? s.split(' ').map((x) => { const [m, v] = x.split(':'); return [m, +v]; }) : []);
+const add = (cat) => (id, name, gear, move, args, helpers, dose, rest, why, cues, mistakes) => {
+  EXERCISES[id] = { id, name, gear, cat, move: [move, args], load: Object.fromEntries(parse(helpers)), dose, rest, why, cues: cues.map((c) => { const [at, text] = c.split('|'); return { at, text }; }), mistakes };
+};
+push(add('Push')); pull(add('Pull')); legs(add('Legs')); core(add('Core'));
+
+/** Exercises that train the same thing in nearly the same way: shown together under “Similar exercises”. */
+const FAMILIES = [
+  'barbell-bench-press flat-db-bench-press smith-bench-press machine-chest-press decline-bench-press close-grip-bench',
+  'incline-barbell-press incline-db-press smith-incline-press machine-incline-press',
+  'pec-deck seated-cable-fly cable-crossover low-to-high-cable-fly db-fly incline-db-fly',
+  'push-up incline-push-up knee-push-up deficit-push-up decline-push-up diamond-push-up push-up-plus handstand-push-up',
+  'weighted-chest-dip weighted-triceps-dip assisted-dip dip-machine bench-dip',
+  'seated-db-ohp standing-db-press standing-barbell-ohp machine-shoulder-press smith-shoulder-press arnold-press push-press landmine-press',
+  'cable-lateral-raise db-lateral-raise machine-lateral-raise leaning-lateral-raise cable-upright-row',
+  'cable-front-raise db-front-raise',
+  'reverse-pec-deck cable-rear-delt-fly bent-over-reverse-fly cable-face-pull',
+  'side-lying-external-rotation cable-external-rotation cable-internal-rotation',
+  'pull-up chin-up neutral-pull-up assisted-pull-up inverted-row',
+  'neutral-lat-pulldown wide-lat-pulldown reverse-grip-pulldown single-arm-cable-pulldown',
+  'straight-arm-pulldown db-pullover',
+  'barbell-row underhand-row pendlay-row t-bar-row db-row incline-db-row',
+  'chest-supported-row machine-row machine-high-row seated-cable-row seated-cable-row-wide high-cable-row',
+  'barbell-shrug dumbbell-shrug', 'farmers-walk suitcase-carry dead-hang',
+  'barbell-curl ez-bar-curl db-curl cable-curl incline-db-curl bayesian-cable-curl',
+  'preacher-curl machine-preacher-curl spider-curl concentration-curl',
+  'db-hammer-curl cable-hammer-curl cross-body-hammer-curl reverse-ez-curl cable-reverse-curl',
+  'barbell-wrist-curl db-wrist-curl reverse-wrist-curl',
+  'cable-triceps-pushdown rope-pushdown machine-triceps-ext triceps-kickback',
+  'overhead-cable-ext seated-db-overhead-ext incline-skull-crusher skull-crusher',
+  'high-bar-back-squat barbell-front-squat smith-squat goblet-squat db-squat bodyweight-squat sumo-db-squat pistol-squat wall-sit',
+  'hack-squat leg-press seated-leg-press', 'leg-extension sissy-squat-machine reverse-nordic',
+  'bulgarian-split-squat db-lunge reverse-lunge smith-split-squat step-up',
+  'barbell-rdl db-rdl stiff-leg-deadlift single-leg-rdl barbell-good-morning cable-pull-through kettlebell-swing',
+  'conventional-deadlift trap-bar-deadlift sumo-deadlift rack-pull',
+  'back-extension-45 back-extension-machine superman bird-dog',
+  'seated-leg-curl lying-leg-curl nordic-curl slider-leg-curl',
+  'barbell-hip-thrust hip-thrust-machine single-leg-hip-thrust glute-bridge', 'glute-machine cable-glute-kickback donkey-kick',
+  'machine-hip-abduction cable-hip-abduction side-lying-hip-abduction clamshell', 'machine-hip-adduction cable-hip-adduction copenhagen-plank',
+  'cable-knee-drive seated-hip-flexor-lift',
+  'standing-calf-raise smith-calf-raise leg-press-calf-raise single-leg-calf-raise', 'seated-calf-raise bent-knee-calf-raise', 'tib-bar-raise cable-dorsiflexion standing-tib-raise',
+  'kneeling-cable-crunch machine-crunch weighted-decline-crunch decline-sit-up sit-up crunch bicycle-crunch',
+  'hanging-leg-raise hanging-knee-raise hanging-oblique-raise captains-chair-raise lying-leg-raise',
+  'incline-reverse-crunch cable-reverse-crunch', 'ab-wheel-rollout plank hollow-hold v-up l-sit dead-bug mountain-climber', 'side-plank side-bend',
+  'cable-woodchopper low-high-woodchop torso-rotation-machine cable-pallof-press russian-twist', 'neck-curl neck-extension',
+].map((s) => s.split(' '));
+export const similar = (id) => (FAMILIES.find((f) => f.includes(id)) || []).filter((x) => x !== id);
+/** Near twins of an exercise that is already listed. Left out of the rankings, so a top 10 stays ten real choices. */
+const TWINS = new Set('smith-bench-press assisted-dip neutral-pull-up underhand-row reverse-lunge smith-split-squat db-rdl hip-thrust-machine hanging-knee-raise'.split(' '));
+
+/** Per muscle: exercise ids, best first. */
+export const RANK = {};
+for (const m of MUSCLE_IDS) for (const [id, v] of parse(SCORE[m])) { if (!EXERCISES[id]) throw new Error(`Unknown exercise ${id}`); EXERCISES[id].load[m] = v; }
+for (const m of MUSCLE_IDS) RANK[m] = Object.values(EXERCISES).filter((e) => e.load[m] >= 50 && !TWINS.has(e.id)).sort((a, b) => b.load[m] - a.load[m]).slice(0, 10).map((e) => e.id);
+for (const e of Object.values(EXERCISES)) { e.top = Object.entries(e.load).sort((a, b) => b[1] - a[1]); e.view = VIEW[e.id] || [40, 7]; }
+
+export const TEMPLATES = {
+  push: ['Push', 'incline-db-press:4 machine-chest-press:3 seated-db-ohp:3 cable-lateral-raise:4 overhead-cable-ext:3 cable-triceps-pushdown:3'],
+  pull: ['Pull', 'neutral-lat-pulldown:4 chest-supported-row:4 reverse-pec-deck:3 barbell-shrug:3 incline-db-curl:3 cable-hammer-curl:3'],
+  legs: ['Legs', 'hack-squat:4 barbell-rdl:3 leg-extension:3 seated-leg-curl:3 machine-hip-abduction:3 standing-calf-raise:4'],
+  full: ['Full body', 'high-bar-back-squat:3 barbell-bench-press:3 pull-up:3 seated-leg-curl:3 db-lateral-raise:3 kneeling-cable-crunch:3'],
+};

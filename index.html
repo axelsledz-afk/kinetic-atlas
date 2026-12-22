@@ -1,251 +1,106 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="cyan">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINETIC ATLAS — 3D Biomechanics & EMG Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <meta name="color-scheme" content="dark" />
+  <title>Kinetic Atlas</title>
+  <meta name="description" content="Tap a muscle on the 3D body and see which exercises load it most, how the movement looks and where the tension peaks." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131417'/%3E%3Cpath d='M16 4c6 6 6 18 0 24-6-6-6-18 0-24Z' fill='%23f5402c'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..750&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="vendor/three.module.min.js" />
+  <script type="module" src="js/app.js?v=2"></script>
 </head>
 <body>
-  <!-- Persistent SVG Gradients & Filters for 2D Atlas Mode -->
-  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
-    <defs>
-      <linearGradient id="grad-heat-low" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="var(--heat-low-start)" />
-        <stop offset="100%" stop-color="var(--heat-low-end)" />
-      </linearGradient>
-      <linearGradient id="grad-heat-mid" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="var(--heat-mid-start)" />
-        <stop offset="100%" stop-color="var(--heat-mid-end)" />
-      </linearGradient>
-      <linearGradient id="grad-heat-high" x1="0" y1="0" x2="0.4" y2="1">
-        <stop offset="0%" stop-color="var(--heat-high-start)" />
-        <stop offset="100%" stop-color="var(--heat-high-end)" />
-      </linearGradient>
-      <filter id="muscle-glow" x="-28%" y="-28%" width="156%" height="156%">
-        <feGaussianBlur stdDeviation="2.6" result="blur" />
-        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-      </filter>
-      <filter id="muscle-glow-strong" x="-35%" y="-35%" width="170%" height="170%">
-        <feGaussianBlur stdDeviation="4.2" result="blur" />
-        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-      </filter>
-    </defs>
-  </svg>
+  <div class="app" id="app" data-mode="atlas">
 
-  <div class="app-shell">
-    <!-- Floating Spatial Command Bar -->
-    <header class="top-bar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
-            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.6" opacity="0.35"/>
-            <path d="M14 6.5V21.5M9.5 11.5L14 7L18.5 11.5M8.5 16.5C10.5 14.5 17.5 14.5 19.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">KINETIC ATLAS <span class="badge-3d">3D</span></span>
-          <span class="brand-sub">BIOMECHANICS &amp; EMG LAB</span>
-        </div>
-      </div>
+    <main class="stage" id="stage" aria-label="3D view">
+      <canvas id="gl" aria-label="3D body. The list next to it offers the same muscles."></canvas>
+      <canvas id="ov" aria-hidden="true"></canvas>
 
-      <nav class="mode-switch" role="tablist" aria-label="Workspace Mode">
-        <button class="mode-btn active" id="mode-explore" role="tab" aria-selected="true" data-mode="explore">
-          3D Muscle Atlas
-        </button>
-        <button class="mode-btn" id="mode-workout" role="tab" aria-selected="false" data-mode="workout">
-          Workout Lab
-          <span class="badge-count" id="workout-count-badge">0</span>
-        </button>
-      </nav>
+      <header class="top">
+        <a class="brand" href="#/" aria-label="Kinetic Atlas, start">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.5c5.6 5.6 5.6 15.4 0 21-5.6-5.6-5.6-15.4 0-21Z" fill="#f5402c"/><path d="M12 3.5v17M9.6 6.2c-1.5 3.6-1.5 8 0 11.600M14.400 6.200c1.500 3.600 1.500 8 0 11.600" stroke="#0b0c0e" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>
+          <span>Kinetic Atlas</span>
+        </a>
+        <a class="back-stage" id="back-stage" href="#/" hidden>
+          <svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span></span>
+        </a>
+      </header>
 
-      <div class="header-actions">
-        <div class="search-wrap">
-          <svg class="search-icon" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/>
-          </svg>
-          <input type="text" id="global-search" class="search-input" placeholder="Search muscles or lifts…" autocomplete="off" />
-          <div class="search-results hidden" id="search-results"></div>
-        </div>
+      <div class="tip" id="tip" role="status" hidden></div>
 
-        <div class="accent-picker" role="group" aria-label="Studio Accent">
-          <button class="accent-dot active" data-accent="cyan" title="Glacial Cyan" aria-label="Glacial Cyan"></button>
-          <button class="accent-dot" data-accent="emerald" title="Bio Emerald" aria-label="Bio Emerald"></button>
-          <button class="accent-dot" data-accent="violet" title="Electric Violet" aria-label="Electric Violet"></button>
-          <button class="accent-dot" data-accent="rose" title="Plasma Rose" aria-label="Plasma Rose"></button>
-        </div>
-
-        <button class="btn-ghost" id="btn-emg-guide" title="EMG % MVIC vs. Hypertrophy Guide">
-          <span>EMG Science</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Full-Bleed Widescreen Spatial Studio -->
-    <main class="studio-grid">
-      <!-- Left: Unframed Full-Bleed 3D Sculpted Muscular Anatomy Chamber -->
-      <section class="body-stage-panel" aria-label="Interactive 3D Muscular Human Model">
-        <div class="stage-floating-top">
-          <div class="stage-status-pill" id="stage-status">
-            <span class="status-dot"></span>
-            <span class="status-text" id="stage-status-text">30° Incline Dumbbell Press • 5 muscles active</span>
-          </div>
-
-          <div class="stage-top-controls">
-            <div class="glass-seg" id="heatmap-toggle-group">
-              <button class="seg-btn active" id="btn-heatmap-on" data-heatmap="on">Heatmap</button>
-              <button class="seg-btn" id="btn-heatmap-off" data-heatmap="off">Isolate</button>
-            </div>
-            <div class="glass-seg" aria-label="Render Mode">
-              <button class="seg-btn active" id="btn-stage-3d" data-stage-dim="3d">3D</button>
-              <button class="seg-btn" id="btn-stage-2d" data-stage-dim="2d">2D</button>
-            </div>
-            <div class="glass-seg hidden" id="view-2d-group" aria-label="2D Body View">
-              <button class="seg-btn active" data-view="both">Both</button>
-              <button class="seg-btn" data-view="front">Front</button>
-              <button class="seg-btn" data-view="back">Back</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Viewport Host -->
-        <div class="silhouette-stage" id="silhouette-stage" data-view="both" data-dim="3d">
-          <!-- Interactive 3D Real Muscular Body Canvas -->
-          <div class="body-3d-wrap" id="body-3d-wrap">
-            <canvas class="body-3d-canvas" id="body-3d-canvas"></canvas>
-
-            <div class="hd-status-pill" id="hd-status-pill">
-              <span class="hd-dot"></span>
-              <span id="hd-status-text">Loading HD 3D Muscle Anatomy…</span>
-            </div>
-
-            <!-- Floating Glass 3D Camera, Layer & Smooth Zoom Dock -->
-            <div class="cam-hud" role="group" aria-label="3D Studio Controls">
-              <button class="cam-chip active" data-body-cam="front">Front</button>
-              <button class="cam-chip" data-body-cam="threequarter">3/4</button>
-              <button class="cam-chip" data-body-cam="back">Back</button>
-              <button class="cam-chip" data-body-cam="spin" id="btn-body-spin" title="Turntable spin">↻</button>
-              <span class="cam-sep"></span>
-              <button class="cam-chip active" id="btn-body-xray" title="Toggle Translucent X-Ray Skin">Glass</button>
-              <button class="cam-chip" id="btn-body-skel" title="Toggle Internal 3D Skeleton">Bones</button>
-              <span class="cam-sep"></span>
-              <button class="cam-chip" id="btn-zoom-out" title="Smooth Zoom Out">−</button>
-              <button class="cam-chip" id="btn-zoom-in" title="Smooth Zoom In">+</button>
-              <button class="cam-chip" id="btn-zoom-reset" title="Reset Camera & Zoom">⟲</button>
-            </div>
-          </div>
-
-          <!-- 2D Dual-Silhouette Atlas -->
-          <div class="figure-card view-2d-only" id="figure-front-wrap">
-            <div class="figure-label">ANTERIOR • FRONT</div>
-            <div class="figure-svg-host" id="front-svg-host"></div>
-          </div>
-          <div class="figure-card view-2d-only" id="figure-back-wrap">
-            <div class="figure-label">POSTERIOR • BACK</div>
-            <div class="figure-svg-host" id="back-svg-host"></div>
-          </div>
-
-          <!-- Floating Hover Tooltip -->
-          <div class="muscle-tooltip hidden" id="muscle-tooltip" role="status" aria-live="polite">
-            <div class="tooltip-top">
-              <span class="tooltip-name" id="tooltip-name">Upper Chest</span>
-              <span class="tooltip-pct hidden" id="tooltip-pct">93% MVIC</span>
-            </div>
-            <div class="tooltip-latin" id="tooltip-latin">Clavicular Pectoralis Major</div>
-            <div class="tooltip-hint" id="tooltip-hint">Click to view top 3 exercises</div>
-          </div>
-        </div>
-
-        <!-- Minimal Floating Footer Strip -->
-        <div class="stage-footer">
-          <div class="heatmap-legend" id="heatmap-legend">
-            <span class="legend-title" id="legend-title">EMG (% MVIC)</span>
-            <div class="legend-scale">
-              <span class="legend-chip"><i class="swatch swatch-0"></i>Rest</span>
-              <span class="legend-chip"><i class="swatch swatch-low"></i>25–49%</span>
-              <span class="legend-chip"><i class="swatch swatch-mid"></i>50–74%</span>
-              <span class="legend-chip"><i class="swatch swatch-high"></i>75–100%+</span>
-            </div>
-          </div>
-          <div class="stage-meta" id="stage-meta">
-            31 Muscles • 81 Lifts • <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">BodyParts3D (CC BY 4.0)</a>
-          </div>
-        </div>
+      <section class="close" id="close" aria-label="Close-up" hidden>
+        <h2></h2>
+        <div class="g"><span>Tension</span><b data-t></b><i class="m t"><u></u></i></div>
+        <div class="g"><span>Length</span><b data-l></b><i class="m l"><u></u></i><em><span>Stretched</span><span>Shortened</span></em></div>
       </section>
 
-      <!-- Right: Floating Spatial Glass Biomechanics Cinema Drawer -->
-      <section class="inspector-panel" id="inspector-panel" aria-label="3D Exercise Studio and Muscle Telemetry">
-        <!-- Populated dynamically by js/app.js -->
-      </section>
+      <div class="tools" id="tools" role="group" aria-label="View options" hidden>
+        <button type="button" data-tool="forces" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-force"/></svg><span>Forces</span><i class="sw"></i></button>
+        <button type="button" data-tool="cues" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-pose"/></svg><span>Posture</span><i class="sw"></i></button>
+        <button type="button" data-tool="zoom" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-zoom"/></svg><span>Close-up</span><i class="sw"></i></button>
+        <button type="button" data-tool="view" class="cyc"><svg class="i" aria-hidden="true"><use href="#i-turn"/></svg><span>Best view</span></button>
+      </div>
+
+      <div class="turn" id="turn" role="group" aria-label="Turn the body">
+        <button type="button" data-yaw="0" aria-pressed="true">Front</button>
+        <button type="button" data-yaw="90" aria-pressed="false">Side</button>
+        <button type="button" data-yaw="180" aria-pressed="false">Back</button>
+      </div>
+
+      <div class="cap" id="cap" aria-live="polite" hidden><button type="button" title="Next point"><b></b><span></span><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+
+      <div class="play" id="play" hidden>
+        <button type="button" class="pp" id="pp" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <div class="now"><b id="now">0</b><span>tension</span></div>
+        <div class="curve" id="curve" role="slider" tabindex="0" aria-label="Position in the repetition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <button type="button" class="spd" id="spd" aria-label="Speed">1×</button>
+      </div>
+
+      <button type="button" class="full" id="full" aria-pressed="false" aria-label="Larger 3D view"><svg class="i" aria-hidden="true"><use href="#i-full"/></svg></button>
+      <div class="loading" id="load"><span>Loading the body</span><i><u></u></i></div>
     </main>
+
+    <aside class="panel" id="panel">
+      <nav class="tabs" aria-label="Main">
+        <a href="#/" data-tab="atlas"><svg class="i" aria-hidden="true"><use href="#i-body"/></svg><span>Atlas</span></a>
+        <a href="#/exercises" data-tab="library"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Exercises</span></a>
+        <a href="#/workout" data-tab="workout"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span>Workout<sup id="count" hidden></sup></span></a>
+        <button type="button" class="ask" id="ask" aria-haspopup="dialog" aria-label="How to read this atlas"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg><span>Help</span></button>
+      </nav>
+      <div class="scroll" id="scroll"><div class="page" id="page"></div></div>
+    </aside>
   </div>
 
-  <!-- EMG vs Hypertrophy Methodology Modal -->
-  <div class="modal-backdrop hidden" id="emg-modal" role="dialog" aria-modal="true" aria-labelledby="emg-modal-title">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <div class="modal-kicker">SPORTS SCIENCE METHODOLOGY</div>
-          <h2 id="emg-modal-title">EMG % MVIC vs. Hypertrophy Stimulus</h2>
-        </div>
-        <button class="icon-btn" id="btn-close-emg" aria-label="Close modal">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 5L15 15M15 5L5 15" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body">
-        <div class="explainer-grid">
-          <div class="explainer-card">
-            <div class="explainer-badge">METRIC 01</div>
-            <h3>Peak EMG (% MVIC)</h3>
-            <p>
-              <strong>Surface Electromyography (sEMG)</strong> measures electrical neural drive reaching a muscle, normalized to its <strong>Maximum Voluntary Isometric Contraction (MVIC)</strong>.
-            </p>
-            <ul class="explainer-list">
-              <li><strong>85–100% MVIC:</strong> Elite primary target recruitment</li>
-              <li><strong>55–84% MVIC:</strong> Strong synergist recruitment</li>
-              <li><strong>25–54% MVIC:</strong> Stabilizer / assisting involvement</li>
-            </ul>
-            <p class="explainer-note">
-              Benchmarked from peer-reviewed EMG literature (Boeckh-Behrens &amp; Buskies, ACE studies, Contreras &amp; Schoenfeld et al.).
-            </p>
-          </div>
+  <dialog class="help" id="help" aria-labelledby="help-h"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-          <div class="explainer-card">
-            <div class="explainer-badge">METRIC 02</div>
-            <h3>Hypertrophy Stimulus (0–100)</h3>
-            <p>
-              Combines peak EMG with <strong>stretch-mediated mechanical tension</strong>, <strong>braced stability</strong>, and <strong>progressive overload potential</strong>.
-            </p>
-            <ul class="explainer-list">
-              <li><strong>Loaded Stretch:</strong> Exercises loading long muscle lengths (Seated Leg Curl, Incline DB Curl, Overhead Cable Extension) drive superior growth.</li>
-              <li><strong>Resistance Curve:</strong> Cables &amp; cam machines preserve tension through the entire arc.</li>
-              <li><strong>Stability:</strong> Braced setups maximize high-threshold motor-unit recruitment.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="explainer-takeaway">
-          <strong>3D Strength Vectors:</strong> The glowing <strong>Strength-Path ribbon</strong> traces the load trajectory in 3D space, the <strong>Drive arrow</strong> points along concentric muscular force, and the <strong>Load arrow</strong> shows gravity, cable pull, or sled resistance while subsurface muscles ignite with real-time tension.
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-
-  <script type="module" src="js/app.js"></script>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.300v13.400L18.800 12Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.200 5.500v13M15.800 5.500v13" stroke-width="3.200"/></symbol>
+    <symbol id="i-force" viewBox="0 0 24 24"><path d="M12 3.500v16M6.500 14.200l5.500 5.500 5.500-5.500"/></symbol>
+    <symbol id="i-pose" viewBox="0 0 24 24"><circle cx="12" cy="4.800" r="2.100"/><path d="M5.500 9.800h13M12 9.800v5.200M12 15l-3.600 6M12 15l3.600 6"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.300"/><path d="m15.300 15.300 5 5M10.500 7.900v5.200M7.900 10.500h5.200"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3.500v4.200h-4.200"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></symbol>
+    <symbol id="i-body" viewBox="0 0 24 24"><circle cx="12" cy="4.600" r="2.200"/><path d="M7.200 9.200c3-1 6.600-1 9.600 0l1.600 6M7.200 9.200l-1.600 6M9.300 9.200l-.3 12M14.700 9.200l.3 12M9.200 15.200h5.600"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3.500 9.500v5M6.500 7v10M17.500 7v10M20.500 9.500v5M6.500 12h11"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><path d="m4 6.300 1.500 1.500L8.200 5M4 12.300l1.500 1.500L8.200 11M4 18.300l1.500 1.500L8.200 17M12 6.500h8M12 12.500h8M12 18.500h8"/></symbol>
+    <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.700"/><path d="M9.600 9.700a2.500 2.500 0 1 1 3.700 2.200c-.9.500-1.300 1-1.300 2M12 16.700v.1"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.800" cy="10.800" r="6.300"/><path d="m15.600 15.600 4.700 4.700"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M5.500 12h13"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.800 4.600 4.700L19.200 7"/></symbol>
+  </svg>
 </body>
 </html>

@@ -1,1167 +1,166 @@
 /**
- * KINETIC ATLAS 3D — Main Application Controller
- * Coordinates Open-Source Medical 3D X-Ray Body Atlas + 2D Dual SVG Atlas,
- * Persistent 3D Cinematic Exercise Video Player (with internal glowing muscles & 3D strength vectors),
- * Search, Accent Themes, EMG Guide, and Workout Coverage Builder.
+ * Kinetic Atlas: page logic.
+ * The address (#/muscle/…, #/exercise/…, #/exercises, #/workout) decides what
+ * is shown; the panel works on its own, also while the 3D view is loading or
+ * when a browser cannot show it.
  */
+import { EXERCISES, RANK } from './data/exercises.js';
+import { MUSCLES } from './data/muscles.js';
+import { Workout } from './workout.js';
+import { Curve } from './ui/curve.js';
+import * as ui from './ui/panels.js';
 
-import { MUSCLES, MUSCLE_LIST, MUSCLE_IDS } from './muscles.js';
-import { EXERCISES, EXERCISE_LIST, WORKOUT_TEMPLATES } from './exercises.js';
-import { createBodySvg } from './bodySvg.js';
-import { BodyAtlas3D } from './body3d.js';
-import { ExerciseAnimator3D } from './animator3d.js';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $('#app'), stageEl = $('#stage'), page = $('#page'), scroll = $('#scroll'), tip = $('#tip'), closeEl = $('#close');
+const small = matchMedia('(max-width: 899px)'), slim = matchMedia('(max-width: 1180px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const S = { mode: '', id: '', from: '', q: '', gear: 'All', wide: new Set(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null };
+let stage, body, player, curve, V3, stand, glow, ghostFor, ready = false;
 
-const STORAGE_KEY_WORKOUT = 'kinetic_atlas_workout_v1';
-const STORAGE_KEY_ACCENT = 'kinetic_atlas_accent_v1';
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* private mode */ } return null; }
+const press = (b, on) => b.setAttribute('aria-pressed', on);
 
-const state = {
-  mode: 'explore', // 'explore' | 'workout'
-  stageDim: '3d', // '3d' | '2d'
-  selectedMuscleId: 'upper-chest',
-  selectedExerciseId: 'incline-db-press',
-  previewExerciseId: null,
-  heatmapEnabled: true,
-  bodyView: 'both',
-  hoveredMuscleId: null,
-  workout: loadWorkout(),
-  animPlaying: true,
-  animSpeed: 1,
-  animXRay: false,
-  animVectors: true,
-  animCam: 'threequarter'
-};
+// ---------------------------------------------------------------- address
+function parse() {
+  const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
+  if (a === 'muscle' && MUSCLES[b]) return { mode: 'muscle', id: b }; if (a === 'exercise' && EXERCISES[b]) return { mode: 'exercise', id: b };
+  return { mode: a === 'exercises' ? 'library' : a === 'workout' ? 'workout' : 'atlas', id: '' };
+}
+function route(first) {
+  const r = parse(), was = { mode: S.mode, id: S.id }; if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
+  if (r.mode === 'muscle') S.from = r.id; if (r.mode === 'exercise' && !(RANK[S.from] || []).includes(r.id)) { const e = EXERCISES[r.id]; S.from = e.top.map(([m]) => m).find((m) => RANK[m].includes(r.id)) || e.top[0][0]; }
+  app.dataset.mode = r.mode; if (r.mode === 'library' || r.mode === 'workout') setFull(false); render(); const back = (was.mode === 'exercise' && r.mode !== 'exercise' && !(was.mode === r.mode)); scroll.scrollTop = back ? S.pos[`${r.mode}/${r.id}`] || 0 : 0;
+  $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (r.mode === 'library' || r.mode === 'workout' ? r.mode : 'atlas'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const name = r.mode === 'muscle' ? MUSCLES[r.id].name : r.mode === 'exercise' ? EXERCISES[r.id].name : { library: 'All exercises', workout: 'Your workout' }[r.mode]; document.title = name ? `${name} · Kinetic Atlas` : 'Kinetic Atlas';
+  if (!first) $('h1', page)?.focus({ preventScroll: true }); if (ready) show(was);
+}
+function render() {
+  page.innerHTML = S.mode === 'atlas' ? ui.start() : S.mode === 'muscle' ? ui.muscle(S.id, S.wide.has(S.id)) : S.mode === 'exercise' ? ui.exercise(S.id, S.from) : S.mode === 'library' ? ui.library(S.q, S.gear) : ui.workout();
+  page.style.animation = 'none'; void page.offsetWidth; page.style.animation = ''; const b = $('#back-stage'), ex = S.mode === 'exercise'; b.hidden = !ex && S.mode !== 'muscle'; b.href = ex ? `#/muscle/${S.from}` : '#/'; $('span', b).textContent = ex ? MUSCLES[S.from].name : 'All muscles';
+}
+function count() { const n = Workout.items.length, c = $('#count'); c.hidden = !n; c.textContent = n; }
 
-let bodyAtlas3D = null;
-let animator3D = null;
-let persistentPlayerEl = null;
-let toastTimer = null;
+// ---------------------------------------------------------------- 3D view
+const pads = () => { const s = small.matches, z = player?.show.zoom, c = player?.show.cues; return S.mode === 'exercise' ? { t: s ? (z ? 70 : 30) : 34, b: s ? (c ? 134 : 92) : c ? 168 : 112, l: 0, r: slim.matches ? 52 : 0 } : { t: s ? 44 : 40, b: s ? 58 : 76, l: 0, r: 0 }; };
+let swapping = 0;
+function swap(fn) { const n = ++swapping; stageEl.classList.add('swap'); setTimeout(() => { if (n !== swapping) return; fn(); stage.render(); stageEl.classList.remove('swap'); }, calm.matches ? 0 : 160); }
+function show(was = {}) {
+  hideTip(); for (const id of ['tools', 'play']) $(`#${id}`).hidden = S.mode !== 'exercise'; $('#cap').hidden = true; $('#turn').hidden = S.mode === 'exercise';
+  if (S.mode === 'exercise') { const id = S.id; if (was.mode) swap(() => { if (S.id === id) openExercise(id); }); else openExercise(id); return; }
+  closeEl.hidden = true; const go = () => { if (player.ex || !stand.on) toStand(); paint(); frameBody(was.mode === 'exercise' || !was.mode); }; if (was.mode === 'exercise') swap(go); else go();
+}
+/** Back to the standing body. */
+function toStand() { player.unload(); body.rig.solve(stand.pose); stand.on = true; body.setGhost(null); body.shared.uZoom.value = 0; body.update(); }
+/** What glows on the standing body: a muscle, a preview of an exercise, or the whole workout. */
+function paint(ex) {
+  if (S.mode === 'exercise' || !ready) return; const map = {}, u = body.shared.uMute; let ghost = null;
+  if (ex) { for (const [m, v] of ex.top) map[m] = glow(v / 100); u.value = 0.6; }
+  else if (S.mode === 'muscle') { map[S.id] = 0.9; u.value = 0.72; ghost = ghostFor(S.id); }
+  else if (S.mode === 'workout') { const vol = Workout.volume(); for (const m in vol) map[m] = glow(0.25 + 0.75 * Math.min(1, vol[m] / 10)); u.value = 0.6; } else u.value = 0;
+  body.setGhost(ghost); body.setTension(map); body.update(); stage.invalidate(4);
+}
+function frameBody(snap) {
+  stage.setPad(pads()); const m = S.mode === 'muscle' ? S.id : null; let to;
+  if (m) { const l = body.locate(m, 0), y = Math.atan2(l.n.x, l.n.z) * 57.3, wide = l.r * 2.7 + 0.42; to = { yaw: Math.abs(y) > 150 ? 180 - Math.sign(y) * -14 : y, pitch: Math.max(-4, Math.min(24, Math.asin(l.n.y) * 40 + 4)), dist: Math.min(stage.fit(1.0, 1.86, 1.02), stage.fit(wide, wide * 1.05)), t: new V3(l.c.x * 0.55, l.c.y, l.c.z * 0.5) }; }
+  else to = { yaw: S.mode === 'workout' ? 18 : 0, pitch: 3, dist: stage.fit(0.98, 1.86, 1.02), t: new V3(0, 0.915, 0) };
+  stage.go(to, { snap: !!snap, speed: 3.6 }); turnState(to.yaw);
+}
+const turnState = (y) => { const a = ((y % 360) + 360) % 360, k = a < 45 || a > 315 ? '0' : a > 135 && a < 225 ? '180' : '90'; $$('#turn button').forEach((b) => press(b, b.dataset.yaw === k)); };
 
-const dom = {
-  frontHost: document.getElementById('front-svg-host'),
-  backHost: document.getElementById('back-svg-host'),
-  body3dCanvas: document.getElementById('body-3d-canvas'),
-  hdStatusPill: document.getElementById('hd-status-pill'),
-  hdStatusText: document.getElementById('hd-status-text'),
-  view2dGroup: document.getElementById('view-2d-group'),
-  silhouetteStage: document.getElementById('silhouette-stage'),
-  inspectorPanel: document.getElementById('inspector-panel'),
-  stageStatusText: document.getElementById('stage-status-text'),
-  heatmapToggleGroup: document.getElementById('heatmap-toggle-group'),
-  legendTitle: document.getElementById('legend-title'),
-  heatmapLegend: document.getElementById('heatmap-legend'),
-  stageMeta: document.getElementById('stage-meta'),
-  tooltip: document.getElementById('muscle-tooltip'),
-  tooltipName: document.getElementById('tooltip-name'),
-  tooltipPct: document.getElementById('tooltip-pct'),
-  tooltipLatin: document.getElementById('tooltip-latin'),
-  tooltipHint: document.getElementById('tooltip-hint'),
-  workoutBadge: document.getElementById('workout-count-badge'),
-  searchInput: document.getElementById('global-search'),
-  searchResults: document.getElementById('search-results'),
-  emgModal: document.getElementById('emg-modal'),
-  toast: document.getElementById('toast')
-};
+// ---------------------------------------------------------------- exercise
+const VIEWS = [['Best view'], ['Front', 0, 5], ['Side', 90, 4], ['Back', 180, 6]];
+function openExercise(id) {
+  const ex = EXERCISES[id]; stand.on = false; stage.setPad(pads()); body.shared.uMute.value = 0.5; S.view = 0; player.active = 0; player.show.forces = S.forces; player.show.cues = false; player.load(ex); player.speed = S.speed; tools(); setCurve(); $('#full').hidden = false;
+  if (calm.matches) player.seek(player.a.m[player.main].peak); else player.play();
+}
+function setCurve() {
+  const a = player.a.m[player.muscle], lo = Math.min(...a.T), hi = Math.max(...a.T), flat = hi - lo < 0.04 || player.isStill || player.isWalk; const [left, right] = player.isStill ? ['Hold', ''] : player.isWalk ? ['Left step', 'Right step'] : player.alt ? ['One side', 'Other side'] : ['Stretched', 'Shortened'];
+  curve.set({ T: a.T, flip: player.stretch, peak: a.peak, left, right, flat }); $('#close h2').textContent = MUSCLES[player.muscle].name; $$('.mus', page).forEach((b) => b.classList.toggle('on', player.show.zoom && b.dataset.mus === player.muscle)); closeEl.hidden = !player.show.zoom; closeEl.classList.toggle('same', player.muscle === S.from); frame();
+}
+function tools() {
+  const t = (k) => $(`[data-tool="${k}"]`); press(t('forces'), player.show.forces); press(t('cues'), player.show.cues); press(t('zoom'), player.show.zoom); $('span', t('view')).textContent = VIEWS[S.view][0]; $('#spd').textContent = { 1: '1×', 0.5: '½×', 0.25: '¼×' }[S.speed];
+  $$('[data-cue]', page).forEach((b) => b.classList.toggle('on', player.show.cues && +b.dataset.cue === player.active)); const c = $('#cap'), n = player.show.cues ? player.active : 0; c.hidden = !n; if (n) { $('b', c).textContent = n; $('span', c).textContent = player.ex.cues[n - 1].text; } const pp = $('#pp'); $('use', pp).setAttribute('href', player.playing ? '#i-pause' : '#i-play'); pp.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
+}
+let tick = 0;
+/** Every drawn frame: numbers and bars follow the movement. */
+function frame() {
+  if (!player.ex) return; const v = Math.round((player.live[player.muscle] || 0) * 100); curve.move(player.x); if (tick++ % 3 && player.playing) return; $('#now').textContent = v;
+  for (const b of $$('.mus', page)) { const n = (player.live[b.dataset.mus] || 0) * 100; b.style.setProperty('--n', n.toFixed(1)); $('b', b).textContent = Math.round(n); }
+  if (player.show.zoom) { const s = player.stretchNow; $('[data-t]').textContent = v; $('.m.t u').style.transform = `scaleX(${v / 100})`; $('[data-l]').textContent = `${s.pct}%`; $('.m.l u').style.transform = `translateX(${(s.rel * 100).toFixed(1)}%)`; }
+}
+function zoom(on, muscle) { player.show.zoom = on; if (on) { player.show.cues = false; player.active = 0; } stage.setPad(pads()); player.setZoom(on, { muscle: muscle || player.muscle }); setCurve(); tools(); }
+/** Posture: numbers beside the body and one line of advice at a time; 0 = off. */
+function cue(n) { const was = player.show.cues; if (player.show.zoom) zoom(false); player.show.cues = n > 0; player.active = n; stage.setPad(pads()); if (was !== player.show.cues) player.frame({ yaw: stage.goal.yaw, pitch: stage.goal.pitch }); tools(); stage.invalidate(3); }
+const nextCue = () => cue(player.active % player.ex.cues.length + 1);
+function setFull(on) { app.classList.toggle('large', on); press($('#full'), on); $('#full').setAttribute('aria-label', on ? 'Smaller 3D view' : 'Larger 3D view'); }
 
-function loadWorkout() {
+// ---------------------------------------------------------------- pointing at the body
+const muscleAt = (x, y) => { const h = stage.pick(body, x, y); if (!h) return null; const id = body.app[body.parts[h.part].a]; return MUSCLES[id] ? id : null; };
+let tipT = 0;
+function showTip(text, x, y, ms) { tip.textContent = text; tip.hidden = false; const w = tip.offsetWidth, W = stage.size.x; tip.style.transform = `translate(${Math.max(6, Math.min(W - w - 6, x - w / 2))}px, ${Math.max(6, y - 44)}px)`; clearTimeout(tipT); if (ms) tipT = setTimeout(hideTip, ms); }
+function hideTip() { tip.hidden = true; }
+let hoverT = 0, hoverXY = null;
+function hover(x, y) {
+  hoverXY = x < 0 ? null : [x, y]; if (hoverT) return; hoverT = setTimeout(() => {
+    hoverT = 0; const id = hoverXY ? muscleAt(...hoverXY) : null; if (id !== S.hover) { S.hover = id; body.setFx(id ? { [id]: 0.9 } : {}); body.partTex.needsUpdate = true; stage.invalidate(2); $('#gl').style.cursor = id ? 'pointer' : ''; $$('.chip[data-m]', page).forEach((c) => c.classList.toggle('hot', c.dataset.m === id)); }
+    if (id) { const v = S.mode === 'exercise' ? player.live[id] : null; showTip(v ? `${MUSCLES[id].name} ${Math.round(v * 100)}` : MUSCLES[id].name, hoverXY[0], hoverXY[1]); } else hideTip();
+  }, 45);
+}
+function tap(x, y, type) {
+  if (S.mode === 'exercise') {
+    const n = player.o.hit(x, y); if (n) return cue(n); const id = muscleAt(x, y); if (!id) { if (player.show.zoom) zoom(false); return; }
+    if (id in player.a.m) { if (player.show.zoom && player.muscle === id) zoom(false); else { zoom(true, id); if (type !== 'mouse') hideTip(); } } else showTip(`${MUSCLES[id].name}: not working here`, x, y, 1600); return;
+  }
+  const id = muscleAt(x, y); if (id) { if (type !== 'mouse') showTip(MUSCLES[id].name, x, y, 900); location.hash = `#/muscle/${id}`; } else if (S.mode === 'muscle') location.hash = '#/';
+}
+
+// ---------------------------------------------------------------- panel events
+let toastT = 0;
+function toast(text, undo) { const t = $('#toast'); t.textContent = text; if (undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = () => { undo(); t.classList.remove('on'); }; t.append(b); } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), undo ? 6000 : 2200); }
+page.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.ask) { const w = $(`#why-${d.ask}`), on = w.hidden; w.hidden = !on; b.setAttribute('aria-expanded', on); }
+  else if (d.act === 'more') { const m = $('#more'), on = m.hidden; m.hidden = !on; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show top 3' : `Show top ${RANK[S.id].length}`; S.wide[on ? 'add' : 'delete'](S.id); }
+  else if (d.act === 'muss') { const m = $('#muss2'), on = m.hidden; m.hidden = !on; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show fewer' : `Show all ${EXERCISES[S.id].top.length} muscles`; }
+  else if (d.act === 'add') { Workout.toggle(S.id); const on = Workout.has(S.id); press(b, on); b.innerHTML = ui.addLabel(S.id); toast(on ? 'Added to your workout' : 'Removed from your workout'); }
+  else if (d.act === 'rm') Workout.remove(b.closest('li').dataset.id); else if (d.sets) { const id = b.closest('li').dataset.id; Workout.sets(id, +d.sets); $(`[data-id="${id}"] [data-sets="${d.sets}"]`)?.focus({ preventScroll: true }); }
+  else if (d.act === 'clear') toast('Workout cleared', Workout.clear()); else if (d.tpl) { const had = Workout.items.length, undo = Workout.template(d.tpl); toast('Plan loaded', had ? undo : null); }
+  else if (d.act === 'copy') { try { await navigator.clipboard.writeText(Workout.text()); toast('Copied'); } catch { toast('Copying is blocked in this browser'); } }
+  else if (d.gear) { S.gear = d.gear; $$('[data-gear]').forEach((x) => press(x, x === b)); $('#hits').innerHTML = ui.hits(S.q, S.gear); }
+  else if (d.mus && ready && player.ex) { const on = !(player.show.zoom && player.muscle === d.mus); zoom(on, d.mus); } else if (d.cue && ready && player.ex) cue(player.show.cues && player.active === +d.cue ? 0 : +d.cue);
+});
+page.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; $('#hits').innerHTML = ui.hits(S.q, S.gear); } });
+page.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return; const a = e.target.closest('[data-ex]'), c = e.target.closest('.chip[data-m]'); if (a) paint(EXERCISES[a.dataset.ex]); else if (c) { body.setFx({ [c.dataset.m]: 0.9 }); body.partTex.needsUpdate = true; stage.invalidate(2); } });
+page.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return; const t = e.relatedTarget?.closest?.('[data-ex],.chip[data-m]'); if (t) return; body.setFx({}); body.partTex.needsUpdate = true; paint(); });
+Workout.onChange(() => { count(); if (S.mode === 'workout') { const y = scroll.scrollTop, open = $$('details', page).map((d) => d.open); page.innerHTML = ui.workout(); $$('details', page).forEach((d, i) => { d.open = !!open[i]; }); scroll.scrollTop = y; if (ready) paint(); } });
+
+// ---------------------------------------------------------------- stage buttons and keys
+$('#tools').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !player.ex) return; const k = b.dataset.tool;
+  if (k === 'forces') { S.forces = player.show.forces = !player.show.forces; store('ka_forces', S.forces ? '1' : '0'); } else if (k === 'cues') return cue(player.show.cues ? 0 : 1);
+  else if (k === 'zoom') return zoom(!player.show.zoom); else { S.view = (S.view + 1) % VIEWS.length; const [, yaw, pitch] = VIEWS[S.view]; if (player.show.zoom) zoom(false); player.frame({ yaw, pitch }); } tools(); stage.invalidate(3);
+});
+$('#turn').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !ready) return; const y = +b.dataset.yaw; if (S.mode === 'muscle') stage.go({ yaw: y, pitch: 4 }, { speed: 4 }); else { frameBody(); stage.go({ yaw: y, pitch: 3 }, { speed: 4 }); } turnState(y); });
+$('#cap button').addEventListener('click', nextCue); $('#pp').addEventListener('click', () => player?.toggle()); $('#spd').addEventListener('click', () => { S.speed = S.speed === 1 ? 0.5 : S.speed === 0.5 ? 0.25 : 1; if (player) { player.speed = S.speed; tools(); } });
+$('#full').addEventListener('click', () => setFull(!app.classList.contains('large')));
+$('#ask').addEventListener('click', () => { const h = $('#help'); if (!h.innerHTML) h.innerHTML = ui.HELP; h.showModal(); }); $('#help').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || $('#help').open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key, slider = e.target.id === 'curve';
+  if (k === '/') { e.preventDefault(); location.hash = '#/exercises'; setTimeout(() => $('#q')?.focus(), 60); return; } if (k === 'Escape') { if (app.classList.contains('large')) setFull(false); else if (player?.show.zoom) zoom(false); return; } if (S.mode !== 'exercise' || !player?.ex) return;
+  if (k === ' ' && !e.target.closest('button, a, summary')) { e.preventDefault(); player.toggle(); } else if ((k === 'ArrowLeft' || k === 'ArrowRight') && (slider || e.target === document.body || e.target.tagName === 'H1')) { e.preventDefault(); player.seek(player.toP(Math.min(1, Math.max(0, player.x + (k === 'ArrowRight' ? 0.05 : -0.05))))); } else if (k === 'f') $('[data-tool="forces"]').click(); else if (k === 'z') $('[data-tool="zoom"]').click(); else if (k === 'p') $('[data-tool="cues"]').click();
+});
+
+// ---------------------------------------------------------------- start
+addEventListener('hashchange', () => route()); count(); route(true);
+(async () => {
+  const load = $('#load'), bar = $('u', load); const fail = (t) => { load.innerHTML = `<p>${t}</p>`; $('#turn').hidden = true; $('#full').hidden = true; };
+  const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) return fail('This browser cannot show the 3D view. The exercise lists still work.'); probe.getExtension('WEBGL_lose_context')?.loseContext();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_WORKOUT);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item) => item && EXERCISES[item.id] && Number.isFinite(item.sets));
-  } catch {
-    return [];
-  }
-}
-
-function saveWorkout() {
-  try {
-    localStorage.setItem(STORAGE_KEY_WORKOUT, JSON.stringify(state.workout));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function showToast(msg) {
-  dom.toast.textContent = msg;
-  dom.toast.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => dom.toast.classList.add('hidden'), 2400);
-}
-
-// ============================================================================
-// Workout Volume & Coverage Math
-// ============================================================================
-function computeWorkoutCoverage() {
-  const muscleSets = {};
-  MUSCLE_IDS.forEach((id) => { muscleSets[id] = 0; });
-
-  let totalSets = 0;
-  const regionVolume = {
-    'Upper Push': 0,
-    'Upper Pull': 0,
-    'Arms': 0,
-    'Core': 0,
-    'Lower Body': 0
-  };
-
-  for (const item of state.workout) {
-    const ex = EXERCISES[item.id];
-    if (!ex) continue;
-    totalSets += item.sets;
-    for (const [mId, pct] of Object.entries(ex.activations)) {
-      if (!(mId in muscleSets)) continue;
-      let weight = 0;
-      if (pct >= 75) weight = 1.0;
-      else if (pct >= 50) weight = 0.6;
-      else if (pct >= 25) weight = 0.3;
-      const eff = item.sets * weight;
-      muscleSets[mId] += eff;
-
-      const region = MUSCLES[mId]?.region;
-      const mappedRegion = region === 'Posterior Chain' ? 'Lower Body' : region;
-      if (mappedRegion && mappedRegion in regionVolume) {
-        regionVolume[mappedRegion] += eff;
-      }
-    }
-  }
-
-  const covered = MUSCLE_IDS.filter((id) => muscleSets[id] >= 0.9);
-  const gaps = MUSCLE_IDS.filter((id) => muscleSets[id] < 0.9);
-
-  return {
-    muscleSets,
-    totalSets,
-    estMinutes: Math.round(totalSets * 2.5),
-    coveredCount: covered.length,
-    gaps,
-    regionVolume
-  };
-}
-
-// ============================================================================
-// Body Atlas Initialization (3D Open-Source Medical + 2D Dual SVG)
-// ============================================================================
-function mountBodyStages() {
-  // 1. Mount 2D Dual SVG Silhouettes
-  dom.frontHost.innerHTML = createBodySvg('front');
-  dom.backHost.innerHTML = createBodySvg('back');
-  dom.stageMeta.innerHTML = `${MUSCLE_LIST.length} Muscles • ${EXERCISE_LIST.length} Lifts • <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noopener">BodyParts3D (CC BY 4.0)</a>`;
-
-  document.querySelectorAll('.muscle-region').forEach((el) => {
-    const muscleId = el.dataset.muscle;
-    const muscle = MUSCLES[muscleId];
-    if (muscle) el.setAttribute('aria-label', `${muscle.name} (${muscle.latin})`);
-
-    el.addEventListener('click', () => selectMuscle(muscleId));
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        selectMuscle(muscleId);
-      }
-    });
-    el.addEventListener('mouseenter', (e) => setHoveredMuscle(muscleId, e));
-    el.addEventListener('mousemove', (e) => positionTooltip(e));
-    el.addEventListener('mouseleave', () => clearHoveredMuscle());
-  });
-
-  // 2. Mount 360° Interactive Open-Source 3D Medical Male Atlas
-  try {
-    bodyAtlas3D = new BodyAtlas3D({
-      canvas: dom.body3dCanvas,
-      onSelectMuscle: (mId) => selectMuscle(mId),
-      onHoverMuscle: (mId, e) => setHoveredMuscle(mId, e),
-      onLeaveMuscle: () => clearHoveredMuscle(),
-      onStatusChange: (status) => {
-        if (status === 'ready') {
-          dom.hdStatusText.textContent = 'HD 3D Medical Anatomy • 177 Muscles';
-        } else if (status === 'fallback') {
-          dom.hdStatusText.textContent = '3D X-Ray Biomechanics Rig';
-        }
-      }
-    });
-  } catch (err) {
-    console.warn('WebGL unavailable, falling back to 2D Atlas:', err);
-    setStageDim('2d');
-  }
-
-  // 3D Camera & Layer HUD buttons
-  document.querySelectorAll('[data-body-cam]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.bodyCam;
-      if (mode === 'spin') {
-        const nextSpin = !btn.classList.contains('active');
-        btn.classList.toggle('active', nextSpin);
-        bodyAtlas3D?.setAutoSpin(nextSpin);
-        return;
-      }
-      document.getElementById('btn-body-spin')?.classList.remove('active');
-      document.querySelectorAll('[data-body-cam]:not(#btn-body-spin)').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
-      bodyAtlas3D?.focusView(mode);
-    });
-  });
-
-  document.getElementById('btn-body-xray')?.addEventListener('click', (e) => {
-    const active = !e.currentTarget.classList.contains('active');
-    e.currentTarget.classList.toggle('active', active);
-    bodyAtlas3D?.setXRaySkin(active);
-  });
-
-  document.getElementById('btn-body-skel')?.addEventListener('click', (e) => {
-    const active = !e.currentTarget.classList.contains('active');
-    e.currentTarget.classList.toggle('active', active);
-    bodyAtlas3D?.setSkeletonVisible(active);
-  });
-
-  // Smooth Inertial Zoom Dock Controls
-  document.getElementById('btn-zoom-in')?.addEventListener('click', () => bodyAtlas3D?.zoomBy(0.76));
-  document.getElementById('btn-zoom-out')?.addEventListener('click', () => bodyAtlas3D?.zoomBy(1.30));
-  document.getElementById('btn-zoom-reset')?.addEventListener('click', () => {
-    document.getElementById('btn-body-spin')?.classList.remove('active');
-    document.querySelectorAll('[data-body-cam]:not(#btn-body-spin)').forEach((b) => {
-      b.classList.toggle('active', b.dataset.bodyCam === 'front');
-    });
-    bodyAtlas3D?.resetZoom();
-  });
-}
-
-function setStageDim(dim) {
-  state.stageDim = dim;
-  dom.silhouetteStage.dataset.dim = dim;
-  document.querySelectorAll('[data-stage-dim]').forEach((b) => {
-    b.classList.toggle('active', b.dataset.stageDim === dim);
-  });
-  dom.view2dGroup.classList.toggle('hidden', dim === '3d');
-  bodyAtlas3D?.setActive(dim === '3d');
-}
-
-function setHoveredMuscle(muscleId, event) {
-  state.hoveredMuscleId = muscleId;
-  document.querySelectorAll(`.muscle-region[data-muscle="${muscleId}"]`).forEach((el) => {
-    el.classList.add('is-hovered');
-  });
-
-  const m = MUSCLES[muscleId];
-  if (!m) return;
-
-  dom.tooltipName.textContent = m.name;
-  dom.tooltipLatin.textContent = m.latin;
-
-  if (state.mode === 'workout') {
-    const cov = computeWorkoutCoverage();
-    const sets = cov.muscleSets[muscleId] || 0;
-    dom.tooltipPct.textContent = sets > 0 ? `${sets.toFixed(1)} eff. sets` : 'Untrained';
-    dom.tooltipPct.classList.remove('hidden');
-    dom.tooltipHint.textContent = 'Click to view top 3 exercises';
-  } else {
-    const activeExId = state.previewExerciseId || state.selectedExerciseId;
-    const ex = EXERCISES[activeExId];
-    const pct = state.heatmapEnabled && ex ? ex.activations[muscleId] : null;
-    if (pct) {
-      dom.tooltipPct.textContent = `${pct}% MVIC`;
-      dom.tooltipPct.classList.remove('hidden');
-    } else {
-      dom.tooltipPct.classList.add('hidden');
-    }
-    dom.tooltipHint.textContent = muscleId === state.selectedMuscleId
-      ? 'Currently selected'
-      : 'Click to inspect top 3 exercises';
-  }
-
-  dom.tooltip.classList.remove('hidden');
-  positionTooltip(event);
-}
-
-function positionTooltip(event) {
-  if (!event) return;
-  const stageRect = dom.silhouetteStage.getBoundingClientRect();
-  let x = event.clientX - stageRect.left;
-  let y = event.clientY - stageRect.top;
-
-  if (x + 220 > stageRect.width) {
-    dom.tooltip.style.transform = 'translate(calc(-100% - 14px), -50%)';
-  } else {
-    dom.tooltip.style.transform = 'translate(14px, -50%)';
-  }
-  y = Math.max(42, Math.min(stageRect.height - 42, y));
-  dom.tooltip.style.left = `${x}px`;
-  dom.tooltip.style.top = `${y}px`;
-}
-
-function clearHoveredMuscle() {
-  if (state.hoveredMuscleId) {
-    document.querySelectorAll(`.muscle-region[data-muscle="${state.hoveredMuscleId}"]`).forEach((el) => {
-      el.classList.remove('is-hovered');
-    });
-  }
-  state.hoveredMuscleId = null;
-  dom.tooltip.classList.add('hidden');
-}
-
-function updateBodyHeatmap() {
-  const regions = document.querySelectorAll('.muscle-region');
-  regions.forEach((el) => {
-    el.classList.remove('heat-low', 'heat-mid', 'heat-high', 'is-selected', 'heat-dim');
-  });
-
-  const levels3D = {};
-
-  if (state.mode === 'workout') {
-    const cov = computeWorkoutCoverage();
-    dom.heatmapToggleGroup.classList.add('hidden');
-    dom.stageStatusText.textContent = state.workout.length
-      ? `Workout Coverage • ${cov.coveredCount}/${MUSCLE_LIST.length} sub-muscles (${cov.totalSets} sets)`
-      : 'Workout Coverage • Add exercises or pick a template';
-
-    dom.legendTitle.textContent = 'EFFECTIVE SETS';
-    const chips = dom.heatmapLegend.querySelectorAll('.legend-chip');
-    if (chips.length >= 4) {
-      chips[0].innerHTML = '<i class="swatch swatch-0"></i>0 (Gap)';
-      chips[1].innerHTML = '<i class="swatch swatch-low"></i>1–2.9';
-      chips[2].innerHTML = '<i class="swatch swatch-mid"></i>3–5.9';
-      chips[3].innerHTML = '<i class="swatch swatch-high"></i>6+ Sets';
-    }
-
-    regions.forEach((el) => {
-      const mId = el.dataset.muscle;
-      const eff = cov.muscleSets[mId] || 0;
-      if (eff >= 6) { el.classList.add('heat-high'); levels3D[mId] = 0.95; }
-      else if (eff >= 3) { el.classList.add('heat-mid'); levels3D[mId] = 0.64; }
-      else if (eff >= 0.9) { el.classList.add('heat-low'); levels3D[mId] = 0.36; }
-    });
-    bodyAtlas3D?.setHeatmap(levels3D, null);
-    return;
-  }
-
-  // Explore Mode
-  dom.heatmapToggleGroup.classList.remove('hidden');
-  dom.legendTitle.textContent = 'ACTIVATION (% MVIC)';
-  const chips = dom.heatmapLegend.querySelectorAll('.legend-chip');
-  if (chips.length >= 4) {
-    chips[0].innerHTML = '<i class="swatch swatch-0"></i>Inactive';
-    chips[1].innerHTML = '<i class="swatch swatch-low"></i>25–49%';
-    chips[2].innerHTML = '<i class="swatch swatch-mid"></i>50–74%';
-    chips[3].innerHTML = '<i class="swatch swatch-high"></i>75–100%+';
-  }
-
-  const activeExId = state.previewExerciseId || state.selectedExerciseId;
-  const ex = EXERCISES[activeExId];
-  const muscle = MUSCLES[state.selectedMuscleId];
-
-  if (state.heatmapEnabled && ex) {
-    const hitCount = Object.keys(ex.activations).length;
-    dom.stageStatusText.textContent = `${ex.name} • ${hitCount} muscle${hitCount === 1 ? '' : 's'} active`;
-
-    for (const [mId, pct] of Object.entries(ex.activations)) {
-      levels3D[mId] = Math.min(1, pct / 100);
-    }
-
-    regions.forEach((el) => {
-      const mId = el.dataset.muscle;
-      const pct = ex.activations[mId] || 0;
-      if (pct >= 75) el.classList.add('heat-high');
-      else if (pct >= 50) el.classList.add('heat-mid');
-      else if (pct >= 25) el.classList.add('heat-low');
-      else el.classList.add('heat-dim');
-      if (mId === state.selectedMuscleId) el.classList.add('is-selected');
-    });
-
-    bodyAtlas3D?.setHeatmap(levels3D, state.selectedMuscleId);
-  } else {
-    dom.stageStatusText.textContent = muscle
-      ? `Isolated: ${muscle.name} (${muscle.latin})`
-      : 'Select any muscle on the body';
-
-    levels3D[state.selectedMuscleId] = 1.0;
-    regions.forEach((el) => {
-      if (el.dataset.muscle === state.selectedMuscleId) el.classList.add('heat-high', 'is-selected');
-      else el.classList.add('heat-dim');
-    });
-    bodyAtlas3D?.setHeatmap(levels3D, state.selectedMuscleId);
-  }
-}
-
-// ============================================================================
-// Persistent 3D Exercise Video Player Shell (Zero WebGL Recreations!)
-// ============================================================================
-function ensurePersistent3DPlayer() {
-  if (persistentPlayerEl) return persistentPlayerEl;
-
-  const wrap = document.createElement('div');
-  wrap.className = 'animation-studio';
-  wrap.innerHTML = `
-    <div class="anim-header">
-      <div class="anim-title-wrap">
-        <div class="anim-ex-title" id="anim-ex-title">30° Incline Dumbbell Press</div>
-        <div class="anim-ex-sub" id="anim-ex-sub">30° Incline Bench + Dumbbells • Push</div>
-      </div>
-      <button class="btn-workout-add" id="btn-toggle-workout">+ Add to Workout</button>
-    </div>
-
-    <div class="anim-canvas-wrap">
-      <div class="anim-overlay-top">
-        <div class="phase-badge">
-          <span class="phase-dot"></span>
-          <span id="anim-phase-label">CONCENTRIC • DRIVE</span>
-        </div>
-        <div class="live-telemetry-stack">
-          <div class="live-emg-meter">
-            <span class="live-emg-label">LIVE EMG</span>
-            <span class="live-emg-val" id="anim-live-emg">93%</span>
-          </div>
-          <div class="tension-pill">
-            <span>TENSION</span>
-            <div class="tension-bar"><div class="tension-bar-fill" id="anim-tension-fill"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <canvas class="anim-canvas" id="anim-3d-canvas" role="img" aria-label="3D Exercise Biomechanics Demonstration"></canvas>
-
-      <div class="anim-overlay-bottom">
-        <span class="anim-view-badge" id="anim-view-label">3D STUDIO • DRAG TO ORBIT</span>
-        <div class="vector-legend-pill" id="vector-legend-pill">
-          <span class="v-item"><i class="v-dot path"></i>Strength Path</span>
-          <span class="v-item"><i class="v-dot drive"></i>Drive</span>
-          <span class="v-item"><i class="v-dot load"></i>Load</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="anim-subtoolbar">
-      <div class="anim-sub-group" role="group" aria-label="3D Camera Presets">
-        <button class="studio-chip active" data-anim-cam="threequarter">3/4 Cinema</button>
-        <button class="studio-chip" data-anim-cam="side">Side</button>
-        <button class="studio-chip" data-anim-cam="front">Front</button>
-        <button class="studio-chip" data-anim-cam="orbit">↻ Orbit</button>
-      </div>
-      <div class="anim-sub-group" role="group" aria-label="3D Overlays">
-        <button class="studio-chip" id="btn-anim-xray" title="Toggle Deep Glow Contrast">Deep Glow</button>
-        <button class="studio-chip active" id="btn-anim-vectors" title="Toggle 3D Strength Path & Force Vectors">Vectors</button>
-      </div>
-    </div>
-
-    <div class="anim-controls">
-      <button class="ctrl-play" id="btn-anim-play" aria-label="Play or Pause Animation" title="Play / Pause">
-        ${pauseIcon()}
-      </button>
-      <input type="range" class="phase-scrubber" id="anim-scrubber" min="0" max="99" value="55" aria-label="Scrub exercise phase" />
-      <div class="speed-group" role="group" aria-label="Animation Speed">
-        <button class="speed-btn" data-speed="0.5">0.5×</button>
-        <button class="speed-btn active" data-speed="1">1×</button>
-        <button class="speed-btn" data-speed="1.5">1.5×</button>
-      </div>
-    </div>
-  `;
-
-  persistentPlayerEl = wrap;
-
-  // Wire persistent interactive controls once
-  wrap.querySelector('#btn-toggle-workout').addEventListener('click', () => {
-    toggleExerciseInWorkout(state.selectedExerciseId);
-  });
-
-  const playBtn = wrap.querySelector('#btn-anim-play');
-  playBtn.addEventListener('click', () => {
-    state.animPlaying = !state.animPlaying;
-    animator3D?.setPlaying(state.animPlaying);
-    playBtn.innerHTML = state.animPlaying ? pauseIcon() : playIcon();
-  });
-
-  wrap.querySelector('#anim-scrubber').addEventListener('input', (e) => {
-    state.animPlaying = false;
-    animator3D?.setPlaying(false);
-    playBtn.innerHTML = playIcon();
-    animator3D?.scrubTo(Number(e.target.value) / 100);
-  });
-
-  wrap.querySelectorAll('.speed-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.animSpeed = Number(btn.dataset.speed);
-      animator3D?.setSpeed(state.animSpeed);
-      wrap.querySelectorAll('.speed-btn').forEach((b) => {
-        b.classList.toggle('active', Number(b.dataset.speed) === state.animSpeed);
-      });
-    });
-  });
-
-  wrap.querySelectorAll('[data-anim-cam]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.animCam = btn.dataset.animCam;
-      wrap.querySelectorAll('[data-anim-cam]').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-      });
-      animator3D?.setCameraPreset(state.animCam, true);
-    });
-  });
-
-  wrap.querySelector('#btn-anim-xray').addEventListener('click', (e) => {
-    state.animXRay = !state.animXRay;
-    e.currentTarget.classList.toggle('active', state.animXRay);
-    animator3D?.setXRayMode(state.animXRay);
-  });
-
-  wrap.querySelector('#btn-anim-vectors').addEventListener('click', (e) => {
-    state.animVectors = !state.animVectors;
-    e.currentTarget.classList.toggle('active', state.animVectors);
-    wrap.querySelector('#vector-legend-pill').classList.toggle('hidden', !state.animVectors);
-    animator3D?.setShowVectors(state.animVectors);
-  });
-
-  return wrap;
-}
-
-function syncPersistentPlayer(ex, primaryEmg) {
-  const wrap = ensurePersistent3DPlayer();
-  const inWorkout = state.workout.some((i) => i.id === ex.id);
-
-  wrap.querySelector('#anim-ex-title').textContent = ex.name;
-  wrap.querySelector('#anim-ex-sub').textContent = `${ex.equipment} • ${ex.category}`;
-  const addBtn = wrap.querySelector('#btn-toggle-workout');
-  addBtn.classList.toggle('added', inWorkout);
-  addBtn.textContent = inWorkout ? '✓ In Workout' : '+ Add to Workout';
-
-  if (!animator3D) {
-    animator3D = new ExerciseAnimator3D({
-      canvasEl: wrap.querySelector('#anim-3d-canvas'),
-      phaseEl: wrap.querySelector('#anim-phase-label'),
-      emgValEl: wrap.querySelector('#anim-live-emg'),
-      tensionValEl: wrap.querySelector('#anim-tension-fill'),
-      scrubberEl: wrap.querySelector('#anim-scrubber'),
-      viewLabelEl: wrap.querySelector('#anim-view-label')
-    });
-  } else {
-    animator3D.setPausedLoop(false);
-    animator3D.handleResize();
-  }
-
-  animator3D.setPlaying(state.animPlaying);
-  animator3D.setSpeed(state.animSpeed);
-  animator3D.setXRayMode(state.animXRay);
-  animator3D.setShowVectors(state.animVectors);
-  animator3D.setExercise(ex.anim, primaryEmg, ex.activations);
-}
-
-// ============================================================================
-// State Selection Actions
-// ============================================================================
-function selectMuscle(muscleId, preferredExerciseId = null, autoFocusCamera = false) {
-  const muscle = MUSCLES[muscleId];
-  if (!muscle) return;
-
-  state.mode = 'explore';
-  state.selectedMuscleId = muscleId;
-  state.previewExerciseId = null;
-  state.selectedExerciseId = (preferredExerciseId && EXERCISES[preferredExerciseId])
-    ? preferredExerciseId
-    : muscle.topExercises[0];
-
-  if (state.bodyView !== 'both' && !muscle.views.includes(state.bodyView)) {
-    setBodyView(muscle.views[0]);
-  }
-
-  // Smoothly spin 3D Atlas to face back/front when jumping via search or gap chips
-  if (autoFocusCamera && bodyAtlas3D && state.stageDim === '3d') {
-    const face = muscle.views.includes('back') && !muscle.views.includes('front') ? 'back' : 'front';
-    bodyAtlas3D.focusView(face);
-    document.getElementById('btn-body-spin')?.classList.remove('active');
-    document.querySelectorAll('[data-body-cam]:not(#btn-body-spin)').forEach((b) => {
-      b.classList.toggle('active', b.dataset.bodyCam === face);
-    });
-  }
-
-  syncModeTabs();
-  renderInspector();
-  updateBodyHeatmap();
-
-  if (window.innerWidth <= 1100 && preferredExerciseId !== '__init__') {
-    dom.inspectorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
-
-function selectExercise(exerciseId) {
-  if (!EXERCISES[exerciseId]) return;
-  state.selectedExerciseId = exerciseId;
-  state.previewExerciseId = null;
-  renderInspector();
-  updateBodyHeatmap();
-}
-
-function setMode(mode) {
-  state.mode = mode;
-  state.previewExerciseId = null;
-  if (mode === 'workout') animator3D?.setPausedLoop(true);
-  syncModeTabs();
-  renderInspector();
-  updateBodyHeatmap();
-}
-
-function setBodyView(view) {
-  state.bodyView = view;
-  dom.silhouetteStage.dataset.view = view;
-  document.querySelectorAll('[data-view]').forEach((btn) => {
-    if (btn.classList.contains('seg-btn') || btn.classList.contains('pill-btn')) {
-      btn.classList.toggle('active', btn.dataset.view === view);
-    }
-  });
-}
-
-function syncModeTabs() {
-  document.querySelectorAll('.mode-btn').forEach((btn) => {
-    const active = btn.dataset.mode === state.mode;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-selected', String(active));
-  });
-  syncWorkoutBadge();
-}
-
-function syncWorkoutBadge() {
-  dom.workoutBadge.textContent = String(state.workout.length);
-  dom.workoutBadge.classList.toggle('has-items', state.workout.length > 0);
-}
-
-function toggleExerciseInWorkout(exerciseId) {
-  const idx = state.workout.findIndex((i) => i.id === exerciseId);
-  const ex = EXERCISES[exerciseId];
-  if (idx >= 0) {
-    state.workout.splice(idx, 1);
-    showToast(`Removed ${ex.name} from workout`);
-  } else {
-    state.workout.push({ id: exerciseId, sets: 3 });
-    showToast(`Added ${ex.name} (3 sets) to workout`);
-  }
-  saveWorkout();
-  syncWorkoutBadge();
-  renderInspector();
-  updateBodyHeatmap();
-}
-
-// ============================================================================
-// Inspector Renderer (Explore Mode vs Workout Builder Mode)
-// ============================================================================
-function renderInspector() {
-  // Detach persistent 3D player cleanly BEFORE clearing innerHTML so WebGL context never dies!
-  if (persistentPlayerEl && persistentPlayerEl.parentNode) {
-    persistentPlayerEl.parentNode.removeChild(persistentPlayerEl);
-  }
-
-  if (state.mode === 'workout') {
-    renderWorkoutBuilder();
-    return;
-  }
-  renderExploreInspector();
-}
-
-function renderExploreInspector() {
-  const muscle = MUSCLES[state.selectedMuscleId];
-  const ex = EXERCISES[state.selectedExerciseId] || EXERCISES[muscle.topExercises[0]];
-  const primaryEmg = ex.activations[muscle.id] ?? Math.max(...Object.values(ex.activations));
-
-  const top3Html = muscle.topExercises.map((exId, idx) => {
-    const item = EXERCISES[exId];
-    const emg = item.activations[muscle.id] ?? Math.max(...Object.values(item.activations));
-    const isActive = item.id === ex.id;
-    return `
-      <button class="ex-tab ${isActive ? 'active' : ''}" data-ex-id="${item.id}">
-        <div class="ex-tab-top">
-          <span class="ex-rank">#${idx + 1} BEST</span>
-          <span class="ex-emg-badge">${emg}%</span>
-        </div>
-        <div class="ex-tab-name">${item.name}</div>
-        <div class="ex-tab-equip">${item.equipment}</div>
-      </button>
-    `;
-  }).join('');
-
-  const activationEntries = Object.entries(ex.activations)
-    .filter(([mId]) => MUSCLES[mId])
-    .sort((a, b) => b[1] - a[1]);
-
-  const activationRowsHtml = activationEntries.map(([mId, pct]) => {
-    const m = MUSCLES[mId];
-    const tier = pct >= 75 ? 'high' : pct >= 50 ? 'mid' : 'low';
-    const isCurrent = mId === muscle.id;
-    return `
-      <div class="act-row ${isCurrent ? 'is-primary' : ''}" data-jump-muscle="${mId}" title="Click to inspect ${m.name}">
-        <div class="act-name-wrap">
-          <span class="act-role-dot ${tier}"></span>
-          <span class="act-name">${m.name}</span>
-        </div>
-        <div class="act-bar-track">
-          <div class="act-bar-fill ${tier}" style="width: ${Math.min(100, pct)}%"></div>
-        </div>
-        <span class="act-val">${pct}%</span>
-      </div>
-    `;
-  }).join('');
-
-  dom.inspectorPanel.innerHTML = `
-    <div class="muscle-header">
-      <div class="muscle-meta-row">
-        <span class="region-pill">${muscle.region}</span>
-        <span class="muscle-latin-tag">${muscle.latin}</span>
-        <button class="mobile-back-map" id="btn-mobile-back-map">↑ Body Map</button>
-      </div>
-      <div class="muscle-title-row">
-        <h1 class="muscle-title">${muscle.name}</h1>
-      </div>
-      <p class="muscle-desc">${muscle.summary}</p>
-    </div>
-
-    <div class="exercise-tabs" role="tablist" aria-label="Top 3 Exercises for ${muscle.name}">
-      ${top3Html}
-    </div>
-
-    <div id="player-3d-slot"></div>
-
-    <div class="metrics-grid">
-      <div class="metric-card">
-        <div class="metric-top">
-          <span class="metric-label">Peak EMG (${muscle.name.split(' ')[0]})</span>
-          <button class="metric-info-btn" data-open-emg="1" title="What is EMG % MVIC?">?</button>
-        </div>
-        <div class="metric-value accent">${primaryEmg}%</div>
-        <div class="metric-bar"><div class="metric-bar-fill" style="width:${Math.min(100, primaryEmg)}%"></div></div>
-        <div class="metric-sub">% MVIC Benchmark</div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-top">
-          <span class="metric-label">Hypertrophy Score</span>
-          <button class="metric-info-btn" data-open-emg="1" title="EMG vs Hypertrophy Stimulus">?</button>
-        </div>
-        <div class="metric-value">${ex.hypertrophyScore}<span style="font-size:12px;color:var(--text-muted)">/100</span></div>
-        <div class="metric-bar"><div class="metric-bar-fill" style="width:${ex.hypertrophyScore}%"></div></div>
-        <div class="metric-sub">Stretch + Stability + Load</div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-top">
-          <span class="metric-label">Target Rep Range</span>
-        </div>
-        <div class="metric-value small">${ex.prescription.sets} × ${ex.prescription.reps}</div>
-        <div class="metric-sub">Tempo ${ex.prescription.tempo}</div>
-        <div class="metric-sub">Rest ${ex.prescription.rest}</div>
-      </div>
-    </div>
-
-    <div class="bio-note">
-      <strong>Biomechanics &amp; Stimulus:</strong> ${ex.biomechanics}
-    </div>
-
-    <div class="section-card">
-      <div class="section-head">
-        <span class="section-title">Muscle Activation Map (% MVIC)</span>
-        <span class="section-hint">Click any muscle to switch focus</span>
-      </div>
-      <div class="activation-rows">
-        ${activationRowsHtml}
-      </div>
-    </div>
-
-    <div class="coaching-grid">
-      <div class="section-card">
-        <div class="section-head">
-          <span class="section-title">Key Form Cues</span>
-        </div>
-        <ul class="cue-list">
-          ${ex.cues.map((c) => `<li><span class="cue-icon good">✓</span><span>${c}</span></li>`).join('')}
-        </ul>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <span class="section-title">Common Mistakes</span>
-        </div>
-        <ul class="cue-list">
-          ${ex.mistakes.map((m) => `<li><span class="cue-icon avoid">✕</span><span>${m}</span></li>`).join('')}
-        </ul>
-      </div>
-    </div>
-  `;
-
-  // Re-attach the persistent 3D Video Player cleanly into its slot!
-  const slot = document.getElementById('player-3d-slot');
-  slot.replaceWith(ensurePersistent3DPlayer());
-  syncPersistentPlayer(ex, primaryEmg);
-
-  // Wire Exercise Tabs
-  dom.inspectorPanel.querySelectorAll('.ex-tab').forEach((tab) => {
-    const id = tab.dataset.exId;
-    tab.addEventListener('click', () => selectExercise(id));
-    tab.addEventListener('mouseenter', () => {
-      state.previewExerciseId = id;
-      updateBodyHeatmap();
-    });
-    tab.addEventListener('mouseleave', () => {
-      state.previewExerciseId = null;
-      updateBodyHeatmap();
-    });
-  });
-
-  dom.inspectorPanel.querySelectorAll('[data-open-emg]').forEach((btn) => {
-    btn.addEventListener('click', openEmgModal);
-  });
-
-  dom.inspectorPanel.querySelectorAll('.act-row').forEach((row) => {
-    const targetMuscle = row.dataset.jumpMuscle;
-    row.addEventListener('mouseenter', () => {
-      document.querySelectorAll(`.muscle-region[data-muscle="${targetMuscle}"]`).forEach((el) => el.classList.add('is-hovered'));
-      bodyAtlas3D?.setExternalHover(targetMuscle);
-    });
-    row.addEventListener('mouseleave', () => {
-      document.querySelectorAll(`.muscle-region[data-muscle="${targetMuscle}"]`).forEach((el) => el.classList.remove('is-hovered'));
-      bodyAtlas3D?.setExternalHover(null);
-    });
-    row.addEventListener('click', () => selectMuscle(targetMuscle, null, true));
-  });
-
-  document.getElementById('btn-mobile-back-map')?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-}
-
-function renderWorkoutBuilder() {
-  const cov = computeWorkoutCoverage();
-  const maxRegion = Math.max(6, ...Object.values(cov.regionVolume));
-
-  const regionBarsHtml = Object.entries(cov.regionVolume).map(([region, val]) => {
-    const pct = Math.min(100, Math.round((val / maxRegion) * 100));
-    const tier = val >= 6 ? 'high' : val >= 3 ? 'mid' : 'low';
-    return `
-      <div class="act-row" style="cursor:default">
-        <div class="act-name-wrap">
-          <span class="act-role-dot ${tier}"></span>
-          <span class="act-name">${region}</span>
-        </div>
-        <div class="act-bar-track">
-          <div class="act-bar-fill ${tier}" style="width:${pct}%"></div>
-        </div>
-        <span class="act-val">${val.toFixed(1)}</span>
-      </div>
-    `;
-  }).join('');
-
-  const itemsHtml = state.workout.length
-    ? state.workout.map((item) => {
-      const ex = EXERCISES[item.id];
-      const topMuscleId = Object.entries(ex.activations).sort((a, b) => b[1] - a[1])[0]?.[0];
-      const topMuscleName = MUSCLES[topMuscleId]?.name || ex.category;
-      return `
-        <div class="workout-item">
-          <div class="wi-left" data-inspect-ex="${ex.id}" data-inspect-muscle="${topMuscleId}">
-            <div class="wi-name">${ex.name}</div>
-            <div class="wi-meta">${topMuscleName} • ${ex.equipment} • ${ex.prescription.reps} reps</div>
-          </div>
-          <div class="wi-controls">
-            <div class="sets-stepper">
-              <button class="step-btn" data-set-delta="-1" data-ex-id="${ex.id}" aria-label="Decrease sets">−</button>
-              <span class="step-val">${item.sets} sets</span>
-              <button class="step-btn" data-set-delta="1" data-ex-id="${ex.id}" aria-label="Increase sets">+</button>
-            </div>
-            <button class="remove-btn" data-remove-ex="${ex.id}" title="Remove exercise" aria-label="Remove ${ex.name}">✕</button>
-          </div>
-        </div>
-      `;
-    }).join('')
-    : `
-      <div class="empty-state">
-        <h3>No exercises in your session yet</h3>
-        <p>Click any muscle on the 3D body to add its top EMG exercises, or load a ready-made commercial gym template above to preview whole-body 3D coverage.</p>
-      </div>
-    `;
-
-  const gapsHtml = cov.gaps.length
-    ? cov.gaps.map((mId) => `<button class="gap-chip" data-gap-muscle="${mId}">+ ${MUSCLES[mId].name}</button>`).join('')
-    : `<span style="font-size:12px;color:var(--success);font-weight:600">Every single sub-muscle across Front &amp; Back is covered!</span>`;
-
-  dom.inspectorPanel.innerHTML = `
-    <div class="workout-header">
-      <div>
-        <span class="region-pill">WORKOUT COVERAGE ENGINE</span>
-        <h1 class="muscle-title" style="margin-top:6px">Session Builder</h1>
-      </div>
-      <div class="workout-actions-row">
-        <button class="btn-sm primary" id="btn-copy-workout">Copy Plan</button>
-        <button class="btn-sm danger" id="btn-clear-workout">Clear</button>
-      </div>
-    </div>
-
-    <div class="template-strip">
-      <span class="template-label">Templates:</span>
-      ${Object.entries(WORKOUT_TEMPLATES).map(([key, tpl]) =>
-        `<button class="template-chip" data-template="${key}">${tpl.name}</button>`
-      ).join('')}
-    </div>
-
-    <div class="workout-stats-grid">
-      <div class="stat-mini">
-        <span class="stat-mini-val">${state.workout.length}</span>
-        <span class="stat-mini-label">Exercises</span>
-      </div>
-      <div class="stat-mini">
-        <span class="stat-mini-val">${cov.totalSets}</span>
-        <span class="stat-mini-label">Working Sets</span>
-      </div>
-      <div class="stat-mini">
-        <span class="stat-mini-val">~${cov.estMinutes}m</span>
-        <span class="stat-mini-label">Est. Duration</span>
-      </div>
-      <div class="stat-mini">
-        <span class="stat-mini-val accent">${cov.coveredCount}/${MUSCLE_LIST.length}</span>
-        <span class="stat-mini-label">Muscles Hit</span>
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-head">
-        <span class="section-title">Your Exercises (${state.workout.length})</span>
-        <span class="section-hint">Click any name to open 3D video</span>
-      </div>
-      <div class="workout-items">
-        ${itemsHtml}
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-head">
-        <span class="section-title">Regional Volume Balance (Effective Sets)</span>
-      </div>
-      <div class="activation-rows">
-        ${regionBarsHtml}
-      </div>
-    </div>
-
-    <div class="section-card">
-      <div class="section-head">
-        <span class="section-title">Untrained Coverage Gaps (${cov.gaps.length})</span>
-        <span class="section-hint">Click a gap to plug it</span>
-      </div>
-      <div class="gap-chips">
-        ${gapsHtml}
-      </div>
-    </div>
-  `;
-
-  dom.inspectorPanel.querySelectorAll('[data-template]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tpl = WORKOUT_TEMPLATES[btn.dataset.template];
-      if (!tpl) return;
-      state.workout = tpl.items.map((i) => ({ ...i }));
-      saveWorkout();
-      syncWorkoutBadge();
-      renderInspector();
-      updateBodyHeatmap();
-      showToast(`Loaded ${tpl.name} template (${tpl.items.length} exercises)`);
-    });
-  });
-
-  dom.inspectorPanel.querySelectorAll('[data-set-delta]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const item = state.workout.find((w) => w.id === btn.dataset.exId);
-      if (!item) return;
-      item.sets = Math.max(1, Math.min(10, item.sets + Number(btn.dataset.setDelta)));
-      saveWorkout();
-      renderInspector();
-      updateBodyHeatmap();
-    });
-  });
-
-  dom.inspectorPanel.querySelectorAll('[data-remove-ex]').forEach((btn) => {
-    btn.addEventListener('click', () => toggleExerciseInWorkout(btn.dataset.removeEx));
-  });
-
-  dom.inspectorPanel.querySelectorAll('[data-inspect-ex]').forEach((el) => {
-    el.addEventListener('click', () => selectMuscle(el.dataset.inspectMuscle, el.dataset.inspectEx, true));
-  });
-
-  dom.inspectorPanel.querySelectorAll('[data-gap-muscle]').forEach((btn) => {
-    btn.addEventListener('click', () => selectMuscle(btn.dataset.gapMuscle, null, true));
-  });
-
-  document.getElementById('btn-copy-workout')?.addEventListener('click', copyWorkoutPlan);
-  document.getElementById('btn-clear-workout')?.addEventListener('click', () => {
-    if (!state.workout.length) return;
-    state.workout = [];
-    saveWorkout();
-    syncWorkoutBadge();
-    renderInspector();
-    updateBodyHeatmap();
-    showToast('Cleared workout session');
-  });
-}
-
-function copyWorkoutPlan() {
-  if (!state.workout.length) {
-    showToast('Add at least one exercise first');
-    return;
-  }
-  const cov = computeWorkoutCoverage();
-  const lines = [
-    `KINETIC ATLAS 3D — Gym Workout Plan (${cov.totalSets} Sets • ~${cov.estMinutes} min • ${cov.coveredCount}/${MUSCLE_LIST.length} muscles)`,
-    '--------------------------------------------------',
-    ...state.workout.map((item, idx) => {
-      const ex = EXERCISES[item.id];
-      return `${idx + 1}. ${ex.name} — ${item.sets} × ${ex.prescription.reps} (Tempo ${ex.prescription.tempo}, Rest ${ex.prescription.rest}) [${ex.equipment}]`;
-    })
-  ];
-  navigator.clipboard?.writeText(lines.join('\n')).then(
-    () => showToast('Workout plan copied to clipboard!'),
-    () => showToast('Copy failed — browser blocked clipboard')
-  );
-}
-
-// ============================================================================
-// Global Search, Accent Switcher & EMG Modal
-// ============================================================================
-function initSearch() {
-  dom.searchInput.addEventListener('input', () => {
-    const q = dom.searchInput.value.trim().toLowerCase();
-    if (!q) {
-      dom.searchResults.classList.add('hidden');
-      return;
-    }
-
-    const matchedMuscles = MUSCLE_LIST.filter(
-      (m) => m.name.toLowerCase().includes(q) || m.latin.toLowerCase().includes(q) || m.region.toLowerCase().includes(q)
-    ).slice(0, 5);
-
-    const matchedExercises = EXERCISE_LIST.filter(
-      (ex) => ex.name.toLowerCase().includes(q) || ex.equipment.toLowerCase().includes(q)
-    ).slice(0, 6);
-
-    if (!matchedMuscles.length && !matchedExercises.length) {
-      dom.searchResults.innerHTML = `<div style="padding:10px;font-size:12px;color:var(--text-muted)">No muscles or exercises found for "${q}"</div>`;
-      dom.searchResults.classList.remove('hidden');
-      return;
-    }
-
-    dom.searchResults.innerHTML = [
-      ...matchedMuscles.map((m) => `
-        <button class="search-item" data-search-muscle="${m.id}">
-          <div class="search-item-main">
-            <span class="search-item-title">${m.name}</span>
-            <span class="search-item-sub">${m.latin}</span>
-          </div>
-          <span class="search-tag muscle">Muscle</span>
-        </button>
-      `),
-      ...matchedExercises.map((ex) => {
-        const primaryM = Object.entries(ex.activations).sort((a, b) => b[1] - a[1])[0]?.[0] || 'upper-chest';
-        return `
-          <button class="search-item" data-search-ex="${ex.id}" data-search-primary="${primaryM}">
-            <div class="search-item-main">
-              <span class="search-item-title">${ex.name}</span>
-              <span class="search-item-sub">${ex.equipment}</span>
-            </div>
-            <span class="search-tag">Exercise</span>
-          </button>
-        `;
-      })
-    ].join('');
-
-    dom.searchResults.classList.remove('hidden');
-
-    dom.searchResults.querySelectorAll('[data-search-muscle]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectMuscle(btn.dataset.searchMuscle, null, true);
-        dom.searchInput.value = '';
-        dom.searchResults.classList.add('hidden');
-      });
-    });
-
-    dom.searchResults.querySelectorAll('[data-search-ex]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectMuscle(btn.dataset.searchPrimary, btn.dataset.searchEx, true);
-        dom.searchInput.value = '';
-        dom.searchResults.classList.add('hidden');
-      });
-    });
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!dom.searchInput.contains(e.target) && !dom.searchResults.contains(e.target)) {
-      dom.searchResults.classList.add('hidden');
-    }
-  });
-}
-
-function initAccentPicker() {
-  const saved = localStorage.getItem(STORAGE_KEY_ACCENT) || 'cyan';
-  applyAccent(saved);
-
-  document.querySelectorAll('.accent-dot').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyAccent(btn.dataset.accent);
-      try { localStorage.setItem(STORAGE_KEY_ACCENT, btn.dataset.accent); } catch {}
-    });
-  });
-}
-
-function applyAccent(accent) {
-  const valid = ['cyan', 'emerald', 'violet', 'rose'].includes(accent) ? accent : 'cyan';
-  document.documentElement.dataset.accent = valid;
-  document.querySelectorAll('.accent-dot').forEach((dot) => {
-    dot.classList.toggle('active', dot.dataset.accent === valid);
-  });
-  bodyAtlas3D?.syncTheme();
-  animator3D?.syncTheme();
-}
-
-function openEmgModal() {
-  dom.emgModal.classList.remove('hidden');
-}
-
-function closeEmgModal() {
-  dom.emgModal.classList.add('hidden');
-}
-
-function playIcon() {
-  return `<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M6 4.5L16 10L6 15.5V4.5Z"/></svg>`;
-}
-
-function pauseIcon() {
-  return `<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><rect x="5" y="4.5" width="3.5" height="11" rx="1"/><rect x="11.5" y="4.5" width="3.5" height="11" rx="1"/></svg>`;
-}
-
-// ============================================================================
-// Bootstrap
-// ============================================================================
-function init() {
-  mountBodyStages();
-  initAccentPicker();
-  initSearch();
-
-  document.querySelectorAll('.mode-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
-  });
-
-  document.querySelectorAll('[data-stage-dim]').forEach((btn) => {
-    btn.addEventListener('click', () => setStageDim(btn.dataset.stageDim));
-  });
-
-  document.querySelectorAll('[data-heatmap]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.heatmapEnabled = btn.dataset.heatmap === 'on';
-      document.querySelectorAll('[data-heatmap]').forEach((b) => b.classList.toggle('active', b === btn));
-      updateBodyHeatmap();
-    });
-  });
-
-  document.querySelectorAll('.seg-btn[data-view], .pill-btn[data-view]').forEach((btn) => {
-    btn.addEventListener('click', () => setBodyView(btn.dataset.view));
-  });
-
-  document.getElementById('btn-emg-guide')?.addEventListener('click', openEmgModal);
-  document.getElementById('btn-close-emg')?.addEventListener('click', closeEmgModal);
-  dom.emgModal.addEventListener('click', (e) => { if (e.target === dom.emgModal) closeEmgModal(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeEmgModal(); });
-
-  syncModeTabs();
-  renderInspector();
-  updateBodyHeatmap();
-}
-
-init();
+    const [{ Stage }, { loadBody }, P, { Overlay }, three] = await Promise.all([import('./engine/stage.js'), import('./engine/body.js'), import('./engine/player.js'), import('./engine/overlay.js'), import('three')]);
+    const phone = small.matches || matchMedia('(pointer: coarse)').matches; bar.style.transform = 'scaleX(.12)'; body = await loadBody(`assets/body-${phone ? 'lo' : 'hi'}.bin`, (p) => { bar.style.transform = `scaleX(${0.12 + p * 0.85})`; });
+    V3 = three.Vector3; glow = P.glow; ghostFor = P.ghostFor; stage = new Stage($('#gl'), { mobile: phone }); stage.scene.add(body.group); const ov = new Overlay($('#ov'), stage); ov.keep = () => ['#full', '#tools', '#close', '#back-stage'].map((s) => $(s)).filter((f) => f.offsetParent).map((f) => [f.offsetLeft, f.offsetTop, f.offsetWidth, f.offsetHeight]); ov.font = "Archivo, system-ui, sans-serif"; player = new P.Player(stage, body, ov);
+    stand = { on: false, pose: { arms: { L: { u: new V3(0.34, -1, 0.0), f: new V3(0.27, -1, 0.14), pole: new V3(0.3, 0, -1), pron: 38, curl: 0.22 } } } };
+    curve = new Curve($('#curve'), { onScrub: (x) => player.seek(player.toP(x)), onJump: (x) => player.glide(player.toP(x)) }); player.onFrame = frame; player.onState = tools; stage.onRender = () => player.draw(); stage.onTap = tap; stage.onHover = hover; stage.onDrag = hideTip;
+    stage.onResize = () => { if (!ready || !stage.hasView) return; stage.setPad(pads()); if (S.mode === 'exercise') { if (player.ex && !player.show.zoom) player.frame({ yaw: VIEWS[S.view][1], pitch: VIEWS[S.view][2], snap: true }); } else frameBody(true); };
+    ready = true; stage.resize(); show(); load.remove(); window.__atlas = { stage, body, player, S };
+  } catch (e) { console.error(e); fail('The 3D view could not start. Reload the page to try again. The exercise lists still work.'); }
+})();

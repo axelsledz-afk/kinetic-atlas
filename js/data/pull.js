@@ -1,0 +1,212 @@
+/** Back, traps, rear delts, biceps and forearms. Same fields as push.js. */
+export default (X) => {
+  // --- vertical pulls ---
+  X('pull-up', 'Pull-Up', 'Pull-up bar', 'pullup', {}, 'biceps-long:58 biceps-short:58 rear-delts:46 mid-traps:52 obliques:30 upper-abs:34 mid-lower-chest:24', '3–4 × 5–10', '2–3 min',
+    'Your whole bodyweight on your lats. Nothing beats it for back width.',
+    ['shoulders|Start by pulling your shoulders down, away from your ears.', 'elbows|Drive your elbows towards your hips.', 'chest|Bring your chest to the bar.', 'core|Keep your ribs down and your legs still.'],
+    ['Kicking your legs to get up.', 'Stopping halfway down: hang almost straight every rep.']);
+  X('chin-up', 'Chin-Up', 'Pull-up bar', 'pullup', { grip: 'sup', w: 0.19 }, 'rear-delts:42 mid-traps:46 upper-abs:36 mid-lower-chest:28 forearms:60 lower-traps:62', '3–4 × 5–10', '2–3 min',
+    'The underhand grip brings your biceps in, so most people get more reps than with pull-ups.',
+    ['hands|Palms towards you, hands shoulder-width.', 'elbows|Pull your elbows down in front of your ribs.', 'chest|Lift your chest to the bar.', 'shoulders|Lower slowly to an almost straight arm.'],
+    ['Curling yourself up with only your arms.', 'Craning your chin over the bar.']);
+  X('neutral-pull-up', 'Neutral-Grip Pull-Up', 'Pull-up bar', 'pullup', { grip: 'neut', w: 0.24 }, 'lats:94 biceps-long:62 biceps-short:62 brachialis:76 rear-delts:44 mid-traps:48 lower-traps:66 upper-abs:34 forearms:60', '3–4 × 5–10', '2–3 min',
+    'Palms facing each other: for many people the most comfortable grip.',
+    ['hands|Palms towards each other, about shoulder-width.', 'shoulders|Shoulders down before you pull.', 'elbows|Drive your elbows down to your ribs.', 'chest|Chest up to your hands.'],
+    ['Swinging your legs.', 'Stopping before your arms are almost straight.']);
+  X('assisted-pull-up', 'Assisted Pull-Up', 'Machine', 'pullup', { grip: 'neut', w: 0.24, assist: true }, 'biceps-long:54 biceps-short:54 brachialis:66 rear-delts:42 mid-traps:46 forearms:50 lower-traps:62', '3–4 × 8–12', '2 min',
+    'The machine lifts part of your weight, so you can train a full pull-up today.',
+    ['shoulders|Shoulders down before you pull.', 'elbows|Elbows close to your body.', 'chest|Chest up towards the handles.', 'knees|Let the pad push you: do not jump.'],
+    ['Using so much help that it gets easy.', 'Half reps at the bottom.']);
+  X('neutral-lat-pulldown', 'Neutral-Grip Lat Pulldown', 'Cable', 'pulldown', { grip: 'neut' }, 'biceps-long:52 biceps-short:52 brachialis:62 rear-delts:42 mid-traps:46 forearms:44', '3–4 × 8–12', '2 min',
+    'Elbows in front of your body give the lats a long, strong pull.',
+    ['chest|Lift your chest towards the handle.', 'elbows|Pull your elbows down to your ribs.', 'shoulders|Let your shoulders rise fully at the top.', 'knees|Lock your thighs under the pad.'],
+    ['Leaning far back and rowing it.', 'Letting your elbows drift behind you.']);
+  X('wide-lat-pulldown', 'Lat Pulldown', 'Cable', 'pulldown', {}, 'biceps-long:48 biceps-short:48 brachialis:54 rear-delts:46 mid-traps:50 forearms:44', '3–4 × 8–12', '2 min',
+    'The pull-up movement with a weight you can choose. Grip width makes little difference.',
+    ['hands|Grip a bit wider than your shoulders.', 'chest|Chest up, lean back only slightly.', 'elbows|Pull your elbows down and in.', 'shoulders|Full stretch at the top.'],
+    ['Pulling the bar behind your neck.', 'Swinging your torso.']);
+  X('reverse-grip-pulldown', 'Underhand Lat Pulldown', 'Cable', 'pulldown', { grip: 'sup', w: 0.19 }, 'biceps-long:64 biceps-short:66 brachialis:60 rear-delts:40 mid-traps:46 forearms:48', '3 × 8–12', '2 min',
+    'The chin-up movement on a cable, with a strong biceps share.',
+    ['hands|Palms towards you, shoulder-width.', 'elbows|Elbows close to your sides.', 'chest|Bar to your upper chest.'],
+    ['Curling the bar with your arms.', 'Rounding your shoulders at the bottom.']);
+  X('single-arm-cable-pulldown', 'Single-Arm Cable Pulldown', 'Cable', 'pulldown', { grip: 'one' }, 'biceps-long:46 biceps-short:46 brachialis:56 obliques:36 rear-delts:36 forearms:42', '3 × 10–15 / side', '75 s',
+    'One side at a time gives the lat a longer stretch and a stronger squeeze.',
+    ['shoulders|Let the cable pull your shoulder up first.', 'elbows|Drive your elbow to your hip pocket.', 'core|Bend slightly towards the working side at the bottom.'],
+    ['Twisting your torso.', 'Pulling with your hand instead of your elbow.']);
+  X('straight-arm-pulldown', 'Straight-Arm Pulldown', 'Cable', 'arc', { s: [0.06, 0.42, 0.9], e: [0.07, -1, 0.25], axis: [[0, 1, 0], [0, 0, 1]], flex: [12, 10], bendTo: -1, load: 'rope', pulley: [0, 2.02, 1.05], lean: 22 }, 'triceps-long:52 rear-delts:36 upper-abs:36 serratus:30 lower-traps:40', '3 × 12–15', '75 s',
+    'Isolates the lats: your biceps cannot help.',
+    ['elbows|Arms long, elbows softly bent and fixed.', 'hands|Sweep the rope down to your thighs.', 'core|Lean forward and keep your ribs down.'],
+    ['Bending your elbows into a pushdown.', 'Standing too close to the stack.']);
+  X('db-pullover', 'Dumbbell Pullover', 'Dumbbell', 'pullover', {}, 'mid-lower-chest:60 triceps-long:56 upper-chest:44 upper-abs:26', '3 × 10–15', '90 s',
+    'Loads the lats and chest in a deep stretch behind your head.',
+    ['elbows|Keep a slight, fixed bend in your elbows.', 'hands|Lower behind your head until you feel the stretch.', 'core|Keep your ribs down.'],
+    ['Bending your elbows to go lower.', 'Lifting your lower back off the bench.']);
+
+  // --- rows ---
+  X('seated-cable-row', 'Seated Cable Row', 'Cable', 'cableRow', {}, 'biceps-long:50 biceps-short:50 brachialis:60 rear-delts:56 lower-back:46 forearms:48 upper-traps:44 lower-traps:62', '3–4 × 8–12', '2 min',
+    'A close grip keeps your elbows low and shares the work between lats and mid-back.',
+    ['shoulders|Reach forward and let your shoulder blades spread.', 'elbows|Pull your elbows past your ribs.', 'chest|Finish tall, chest up.', 'lowerback|Move from the hips, not by rounding.'],
+    ['Rocking back and forth with your whole body.', 'Shrugging as you pull.']);
+  X('seated-cable-row-wide', 'Wide-Grip Cable Row', 'Cable', 'cableRow', { grip: 'wide' }, 'lats:62 biceps-long:44 biceps-short:44 brachialis:54 lower-back:44 forearms:46 upper-traps:52 lower-traps:66', '3–4 × 8–12', '2 min',
+    'Elbows out: less lat, more mid traps and rear delts.',
+    ['elbows|Pull your elbows out to the side.', 'upperback|Squeeze your shoulder blades together.', 'chest|Stay tall.'],
+    ['Using momentum from your lower back.', 'Pulling with your hands bent in.']);
+  X('high-cable-row', 'High Cable Row', 'Cable', 'pulldown', { lean: [-26, -34], w: 0.44, to: [1.33, 0.17] }, 'lats:78 biceps-long:46 biceps-short:46 brachialis:56 rear-delts:62 mid-traps:74 forearms:44', '3 × 10–15', '90 s',
+    'Leaning back turns the pulldown into a row for the lats and lower traps.',
+    ['core|Lean back about 30° and stay there.', 'elbows|Pull your elbows down and back.', 'chest|Bar to your lower chest.'],
+    ['Swinging to start the weight.', 'Rounding your upper back.']);
+  X('chest-supported-row', 'Chest-Supported Row', 'Machine', 'machineRow', {}, 'lats:66 biceps-long:44 biceps-short:44 brachialis:58 upper-traps:54 forearms:46 lower-traps:70', '3–4 × 8–12', '2 min',
+    'The pad takes your lower back out, so your mid-back does all the work.',
+    ['chest|Keep your chest on the pad.', 'elbows|Row with your elbows out at about 60°.', 'upperback|Squeeze your shoulder blades together for a second.'],
+    ['Lifting your chest off the pad.', 'Pulling with your biceps first.']);
+  X('machine-row', 'Row Machine, Neutral Grip', 'Machine', 'machineRow', { grip: 'neut' }, 'lats:80 biceps-long:48 biceps-short:48 brachialis:62 rear-delts:58 upper-traps:46 forearms:46 lower-traps:64', '3–4 × 8–12', '2 min',
+    'Elbows close to your body for an even mix of lats and mid-back.',
+    ['chest|Chest on the pad, reach all the way forward.', 'elbows|Pull your elbows straight back.', 'shoulders|Shoulders low.'],
+    ['Cutting the stretch short.', 'Shrugging.']);
+  X('machine-high-row', 'High Row Machine', 'Machine', 'machineRow', { grip: 'neut', high: true }, 'biceps-long:50 biceps-short:50 brachialis:60 rear-delts:50 mid-traps:70 forearms:46 lower-traps:66', '3–4 × 8–12', '2 min',
+    'Pulling from high to low lines up with the lats and is very stable.',
+    ['chest|Chest against the pad.', 'shoulders|Let your arms stretch up and forward.', 'elbows|Drive your elbows down to your hips.'],
+    ['Pulling with your elbows wide.', 'Letting the weight stack touch between reps.']);
+  X('barbell-row', 'Barbell Row', 'Barbell', 'barRow', {}, 'biceps-long:52 biceps-short:52 brachialis:62 forearms:58 hamstrings-outer:44 hamstrings-inner:44 glute-max:42 upper-traps:58', '3–4 × 6–10', '2–3 min',
+    'Heavy work for your whole back: one of the best all-round back exercises tested.',
+    ['hips|Hinge until your torso is close to level.', 'lowerback|Back flat and braced.', 'elbows|Pull the bar to your lower ribs.', 'upperback|Squeeze your shoulder blades.'],
+    ['Standing up more with every rep.', 'Rounding your lower back.']);
+  X('underhand-row', 'Underhand Barbell Row', 'Barbell', 'barRow', { grip: 'sup', w: 0.22, to: [1.08, 0.16], pitch: [56, 50] }, 'lats:81 mid-traps:84 biceps-long:62 biceps-short:64 brachialis:58 rear-delts:58 lower-back:74 forearms:58 lower-traps:66 upper-traps:50 hamstrings-outer:42 hamstrings-inner:42 glute-max:40', '3–4 × 6–10', '2–3 min',
+    'Palms up and elbows close: a bit more lats and biceps than the regular row.',
+    ['hips|Hinge and keep your torso still.', 'hands|Palms up, hands shoulder-width.', 'elbows|Pull your elbows back along your body.', 'lowerback|Back flat and braced.'],
+    ['Curling the bar with your arms.', 'Standing up more with every rep.']);
+  X('pendlay-row', 'Pendlay Row', 'Barbell', 'barRow', { floor: true }, 'lats:74 mid-traps:86 biceps-long:46 biceps-short:46 brachialis:58 forearms:56 rear-delts:66 hamstrings-outer:48 hamstrings-inner:48 lower-back:74 upper-traps:56 lower-traps:70', '3–4 × 5–8', '2–3 min',
+    'Every rep starts dead on the floor, so there is no swinging.',
+    ['hips|Torso level with the floor.', 'lowerback|Brace before every pull.', 'elbows|Pull fast to your lower chest.'],
+    ['Lifting your chest to finish the rep.', 'Bouncing the plates.']);
+  X('db-row', 'One-Arm Dumbbell Row', 'Dumbbell', 'dbRow', {}, 'biceps-long:48 biceps-short:48 brachialis:62 forearms:56 obliques:44 lower-traps:62 upper-traps:44', '3–4 × 8–12 / side', '90 s',
+    'The bench supports your back while one lat works through a long range.',
+    ['hands|Support yourself with hand and knee on the bench.', 'elbows|Pull your elbow to your hip, not to your shoulder.', 'shoulders|Let the dumbbell stretch your shoulder down.', 'lowerback|Keep your back flat.'],
+    ['Twisting your torso to lift more.', 'Pulling straight up to your chest.']);
+  X('incline-db-row', 'Incline Dumbbell Row', 'Dumbbells', 'proneRow', {}, 'mid-traps:89 lats:74 rear-delts:70 lower-traps:70 biceps-long:46 biceps-short:46 brachialis:60 forearms:50 upper-traps:50', '3–4 × 8–12', '2 min',
+    'With your chest on the bench, your lower back can rest while your mid-back works.',
+    ['chest|Chest on the pad, set at about 40°.', 'shoulders|Let the dumbbells pull your shoulders forward first.', 'elbows|Row towards your hips.', 'upperback|Squeeze your shoulder blades together.'],
+    ['Lifting your chest off the pad.', 'Shrugging the weight up.']);
+  X('t-bar-row', 'T-Bar Row', 'T-bar', 'tbarRow', {}, 'biceps-long:50 biceps-short:50 brachialis:64 forearms:56 lower-back:70 upper-traps:54 hamstrings-outer:42 hamstrings-inner:42 lower-traps:66', '3–4 × 6–10', '2–3 min',
+    'A stable bar path lets you row heavy with a close, neutral grip.',
+    ['hips|Hinge and keep your hips back.', 'chest|Pull the handle to your lower chest.', 'elbows|Elbows close to your sides.', 'lowerback|Back flat.'],
+    ['Jerking with your legs.', 'Using plates so big that they hit your chest early.']);
+  X('inverted-row', 'Inverted Row', 'Smith machine', 'invertedRow', {}, 'lats:72 biceps-long:54 biceps-short:54 brachialis:62 forearms:52 upper-abs:28 glute-max:28 lower-traps:66', '3 × 8–15', '90 s',
+    'A bodyweight row that scores high for the mid traps and is easy on your lower back.',
+    ['core|One straight line from heels to head.', 'chest|Pull your chest to the bar.', 'upperback|Squeeze your shoulder blades at the top.'],
+    ['Letting your hips sag.', 'Leading with your chin.']);
+
+  // --- rear delts and traps ---
+  X('cable-face-pull', 'Face Pull', 'Cable', 'facePull', {}, 'biceps-long:32 biceps-short:32 brachialis:44 forearms:28', '3–4 × 12–20', '75 s',
+    'Rear delts, mid traps and rotator cuff in one move. Good balance for all your pressing.',
+    ['elbows|Pull with your elbows high and wide.', 'hands|Bring your hands beside your ears, knuckles back.', 'shoulders|Squeeze your shoulder blades, do not shrug.'],
+    ['Going too heavy and leaning back.', 'Pulling low to your chest.']);
+  X('reverse-pec-deck', 'Reverse Pec Deck', 'Machine', 'pecDeck', { reverse: true }, 'side-delts:40 triceps-lateral:22 lower-traps:56', '3–4 × 12–20', '75 s',
+    'The highest rear-delt activation of the exercises compared, and very easy to learn.',
+    ['chest|Chest on the pad.', 'elbows|Push out with your elbows, arms almost straight.', 'upperback|Stop when your arms are in line with your body.'],
+    ['Squeezing your shoulder blades hard: that shifts work to the traps.', 'Swinging the handles.']);
+  X('cable-rear-delt-fly', 'Cable Rear Delt Fly', 'Cables', 'arc', { s: [-0.25, 0.06, 1], e: [1, -0.04, -0.12], axis: [[0, 1, 0]], bendTo: -1, flex: [10, 14], load: 'cable', pulley: [-1.05, 1.52, 0.42], gird0: { pro: 10 }, gird1: { pro: -6 } }, 'side-delts:42 mid-traps:66 triceps-long:34 lower-traps:52', '3–4 × 12–20', '75 s',
+    'Crossed cables stretch the rear delt across your body and keep tension all the way.',
+    ['hands|Cross the cables: left hand, right pulley.', 'elbows|Arms almost straight, sweep out.', 'shoulders|Keep your shoulders low.'],
+    ['Bending your elbows into a row.', 'Leaning back.']);
+  X('bent-over-reverse-fly', 'Bent-Over Reverse Fly', 'Dumbbells', 'arc', { body: 'hinge', s: [0.05, -0.05, 1], e: [1, 0.05, -0.02], axis: [[0, 1, 0]], bendTo: -1, flex: [14, 16], gird0: { pro: 10 }, gird1: { pro: -8 }, knob: 0.048, w0: 0.055 }, 'side-delts:44 lower-back:44 hamstrings-outer:34 hamstrings-inner:34 lower-traps:56', '3 × 12–20', '75 s',
+    'All you need is light dumbbells and a flat back.',
+    ['hips|Hinge until your torso is almost level.', 'elbows|Lead with your elbows, softly bent.', 'hands|Raise to the height of your back.'],
+    ['Swinging your torso up.', 'Dumbbells that are too heavy.']);
+  X('incline-y-raise', 'Incline Y-Raise', 'Dumbbells', 'arc', { body: 'prone', th: 40, s: [0.05, -0.62, 0.78], e: [0.5, 0.86, 0.18], axis: [[0, 0.6, 0.4], [-0.8, 0.5, 0]], bendTo: -1, flex: [4, 6], knob: 0.045, w0: 0.055, gird1: { pro: -6 } }, 'rear-delts:62 side-delts:56 serratus:44 upper-traps:52', '3 × 12–15', '75 s',
+    'Arms overhead in line with the lower trap fibres: the best-tested position for them.',
+    ['chest|Chest on a bench at about 40°.', 'hands|Thumbs up, arms in a Y.', 'upperback|Pull your shoulder blades down as you lift.'],
+    ['Shrugging towards your ears.', 'Using more than a few kilos.']);
+  X('barbell-shrug', 'Barbell Shrug', 'Barbell', 'shrug', {}, 'forearms:62 mid-traps:52 lower-back:30 side-delts:20', '3–4 × 8–15', '90 s',
+    'The heaviest direct load for the upper traps.',
+    ['shoulders|Lift your shoulders straight up to your ears.', 'elbows|Arms stay long.', 'hands|Use straps if your grip gives out first.'],
+    ['Rolling your shoulders.', 'Bending your elbows.']);
+  X('dumbbell-shrug', 'Dumbbell Shrug', 'Dumbbells', 'shrug', { impl: 'db', lean: 9 }, 'forearms:62 mid-traps:56 side-delts:20', '3–4 × 10–15', '90 s',
+    'Arms at your sides give a freer, longer shrug than the bar.',
+    ['shoulders|Shrug up and slightly back.', 'hands|Let the weights hang at your sides.', 'core|Lean forward a little.'],
+    ['Short, bouncing reps.', 'Pushing your head forward.']);
+  X('farmers-walk', 'Farmer’s Walk', 'Dumbbells', 'carry', {}, 'mid-traps:60 upper-abs:36 calves-soleus:44 glute-med:52 lower-back:56 quads-outer:36', '3 × 30–40 m', '2 min',
+    'Heavy holding work for your grip and traps that carries over to daily life.',
+    ['chest|Stand tall, chest up.', 'shoulders|Shoulders down and slightly back.', 'feet|Short, quick steps.', 'core|Brace so you do not sway.'],
+    ['Leaning forward.', 'Letting the weights swing.']);
+  X('dead-hang', 'Dead Hang', 'Pull-up bar', 'deadHang', {}, 'lats:36 forearm-extensors:40 lower-traps:30', '3 × 20–60 s', '90 s',
+    'Pure grip endurance and a stretch for your lats and shoulders.',
+    ['hands|Wrap your thumbs around the bar.', 'shoulders|Keep your shoulders slightly active.', 'core|Hang still.'],
+    ['Holding your breath.', 'Dropping off instead of stepping down.']);
+
+  // --- biceps ---
+  X('barbell-curl', 'Barbell Curl', 'Barbell', 'curl', { load: 'bar' }, 'forearms:44 brachialis:74 front-delts:24', '3–4 × 6–12', '90 s',
+    'The most weight you can curl, with the palms fully turned up.',
+    ['elbows|Elbows stay beside your ribs.', 'wrists|Wrists straight.', 'core|Stand still, no swing.'],
+    ['Throwing the bar up with your hips.', 'Letting your elbows drift forward.']);
+  X('ez-bar-curl', 'EZ-Bar Curl', 'EZ-bar', 'curl', { load: 'ez' }, 'forearms:42 front-delts:24', '3–4 × 8–12', '90 s',
+    'As effective as a straight bar and kinder to your wrists.',
+    ['hands|Hold the angled part of the bar.', 'elbows|Keep your elbows at your sides.', 'core|No leaning back.'],
+    ['Cutting the bottom half off.', 'Swinging.']);
+  X('db-curl', 'Dumbbell Curl', 'Dumbbells', 'curl', { twist: 60 }, 'forearms:42 brachialis:72 front-delts:26', '3–4 × 8–12', '90 s',
+    'Turning your palms up as you lift uses both jobs of the biceps.',
+    ['hands|Turn your palms up on the way up.', 'elbows|Elbows close to your body.', 'shoulders|Shoulders back and still.'],
+    ['Rushing the way down.', 'Lifting your elbows.']);
+  X('cable-curl', 'Cable Curl', 'Cable', 'curl', { load: 'cbar', pulley: [0, 0.24, 0.62] }, 'forearms:42 brachialis:74 front-delts:22', '3–4 × 10–15', '75 s',
+    'Even tension from the bottom to the top of the curl.',
+    ['elbows|Elbows still, slightly in front of your ribs.', 'wrists|Wrists straight.', 'core|Stand tall, one step from the stack.'],
+    ['Leaning back.', 'Letting the stack rest between reps.']);
+  X('incline-db-curl', 'Incline Dumbbell Curl', 'Dumbbells', 'curl', { body: 'upright', th: 52, u: [[0.10, -1, -0.02], [0.10, -1, 0.04]], flex: [8, 128], roll: 0 }, 'brachialis:68 forearms:40', '3–4 × 8–12', '90 s',
+    'Your arms hang behind your body, which stretches the long head from the first rep.',
+    ['shoulders|Lie back on a bench at 45–60°, shoulders on the pad.', 'elbows|Upper arms hang straight down.', 'hands|Lower all the way.'],
+    ['Letting your elbows swing forward.', 'Sitting up as it gets hard.']);
+  X('bayesian-cable-curl', 'Behind-the-Back Cable Curl', 'Cable', 'curl', { load: 'cable', one: true, pulley: [0.19, 0.26, -0.95], u: [[0.08, -1, -0.36], [0.08, -1, -0.06]], flex: [8, 130], body: 'split', lean: 4 }, 'brachialis:68 forearms:40', '3–4 × 10–15 / side', '75 s',
+    'Facing away from the cable keeps the stretched biceps under constant tension.',
+    ['feet|Step forward so your arm is pulled behind you.', 'elbows|Keep your elbow behind or beside your body.', 'hands|Palm up the whole time.'],
+    ['Letting your shoulder roll forward.', 'Turning your torso.']);
+  X('preacher-curl', 'Preacher Curl', 'EZ-bar', 'preacherCurl', {}, 'forearms:42', '3–4 × 8–12', '90 s',
+    'The pad stops all cheating and loads the bottom, where the lower biceps grows most.',
+    ['elbows|Upper arms flat on the pad.', 'hands|Lower slowly to almost straight.', 'shoulders|Keep your armpits on the top of the pad.'],
+    ['Bouncing at the bottom.', 'Lifting your elbows at the top.']);
+  X('machine-preacher-curl', 'Preacher Curl Machine', 'Machine', 'preacherCurl', { machine: true }, 'forearms:38', '3–4 × 10–15', '75 s',
+    'The same position with smooth, even resistance.',
+    ['elbows|Line your elbows up with the pivot.', 'hands|Curl all the way up, lower under control.', 'chest|Chest against the pad.'],
+    ['Seat too low, so your elbows lift.', 'Letting the stack drop.']);
+  X('concentration-curl', 'Concentration Curl', 'Dumbbell', 'concentrationCurl', {}, 'brachialis:66 forearms:36', '3 × 10–15 / side', '60 s',
+    'Highest biceps activation in a test of eight popular curls.',
+    ['elbows|Elbow against your inner thigh.', 'hands|Palm up, curl towards your shoulder.', 'core|Keep your torso still.'],
+    ['Leaning back to lift.', 'Rolling your shoulder forward.']);
+  X('spider-curl', 'Spider Curl', 'EZ-bar', 'curl', { body: 'prone', th: 45, u: [[0.04, -1, 0.05], [0.04, -1, 0.05]], flex: [6, 130], load: 'ez' }, 'forearms:40', '3 × 10–15', '75 s',
+    'No swinging possible, and the tension is highest at the top.',
+    ['chest|Chest on an incline bench.', 'elbows|Upper arms hang straight down.', 'hands|Squeeze at the top.'],
+    ['Pulling your elbows back.', 'Going too heavy to reach the top.']);
+  X('db-hammer-curl', 'Hammer Curl', 'Dumbbells', 'curl', { roll: 90 }, 'front-delts:24', '3–4 × 8–12', '90 s',
+    'The neutral grip lets you lift heavy and trains the muscles beside the biceps.',
+    ['hands|Thumbs up the whole way.', 'elbows|Elbows at your sides.', 'core|No swinging.'],
+    ['Turning your palms up halfway.', 'Using your back.']);
+  X('cross-body-hammer-curl', 'Cross-Body Hammer Curl', 'Dumbbell', 'curl', { roll: 90, one: true, inward: 34 }, 'biceps-long:72 biceps-short:60 front-delts:24 forearms:58', '3 × 10–12 / side', '75 s',
+    'Curling across your body keeps the forearm in line with the brachialis.',
+    ['hands|Curl towards your opposite shoulder, thumb up.', 'elbows|Keep your elbow close.', 'shoulders|Shoulder stays back.'],
+    ['Swinging the dumbbell across.', 'Turning your body.']);
+  X('cable-hammer-curl', 'Rope Hammer Curl', 'Cable', 'curl', { load: 'rope', pulley: [0, 0.24, 0.75], roll: 90 }, 'biceps-long:76 biceps-short:66 front-delts:22', '3–4 × 10–15', '75 s',
+    'Constant tension in the neutral grip.',
+    ['hands|Hold the rope with your thumbs up.', 'elbows|Elbows fixed at your sides.', 'core|Stand tall.'],
+    ['Letting your elbows move forward.', 'Leaning back.']);
+  X('reverse-ez-curl', 'Reverse EZ-Bar Curl', 'EZ-bar', 'curl', { load: 'ez', roll: 180, flex: [10, 125] }, 'biceps-long:52 biceps-short:48 forearms:44', '3–4 × 10–15', '75 s',
+    'Palms down puts your biceps in a weak position, so the brachialis and forearms take over.',
+    ['hands|Overhand grip, shoulder-width.', 'wrists|Keep your wrists straight.', 'elbows|Elbows at your sides.'],
+    ['Bending your wrists down.', 'Using your normal curl weight.']);
+  X('cable-reverse-curl', 'Cable Reverse Curl', 'Cable', 'curl', { load: 'cbar', pulley: [0, 0.24, 0.62], roll: 180, flex: [10, 122] }, 'biceps-long:50 biceps-short:46 forearms:42', '3 × 12–15', '60 s',
+    'The reverse curl with smooth tension from the cable.',
+    ['hands|Palms down, thumbs around the bar.', 'wrists|Wrists straight.', 'elbows|Elbows still.'],
+    ['Flaring your elbows.', 'Leaning back.']);
+
+  // --- forearms ---
+  X('barbell-wrist-curl', 'Wrist Curl', 'Barbell', 'wristCurl', {}, '', '3–4 × 12–20', '60 s',
+    'The direct exercise for the inside of your forearm.',
+    ['elbows|Forearms flat on your thighs.', 'hands|Let the bar roll to your fingers, then curl up.', 'wrists|Only your wrists move.'],
+    ['Lifting your forearms.', 'Skipping the stretch.']);
+  X('db-wrist-curl', 'Dumbbell Wrist Curl', 'Dumbbells', 'wristCurl', { load: 'db' }, '', '3 × 12–20', '60 s',
+    'Each wrist moves freely, which often feels better than a bar.',
+    ['elbows|Forearms on your thighs, palms up.', 'wrists|Slow, full movement.'],
+    ['Rushing.', 'Using your arms.']);
+  X('reverse-wrist-curl', 'Reverse Wrist Curl', 'Dumbbells', 'wristCurl', { palm: 'down', load: 'db' }, '', '3 × 15–20', '60 s',
+    'The direct exercise for the back of your forearm. Also useful against elbow trouble.',
+    ['elbows|Forearms on your thighs, palms down.', 'hands|Lift the back of your hand.', 'wrists|Lower slowly.'],
+    ['Too heavy: this muscle is small.', 'Lifting your elbows.']);
+};
