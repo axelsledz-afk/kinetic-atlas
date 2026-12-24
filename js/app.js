@@ -35,17 +35,17 @@ const here = (path) => history.replaceState(null, '', `#/${path}`);
 const TAB = { library: 'library', workout: 'workout', build: 'workout', plan: 'workout' };
 function route(first) {
   const r = parse(), was = { mode: S.mode, id: S.id }; if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
-  if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = ''; if (r.mode === 'plan') { if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) }; S.list = { href: `#/plan/${r.id}`, name: `${r.cfg.min} min workout`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; } else if (r.mode === 'workout') S.list = { href: '#/workout', name: 'Your workout' }; else if (r.mode !== 'exercise') S.list = null; if (r.mode === 'build' && was.mode !== 'build') S.half = Math.max(0, S.cfg.parts.findIndex((p) => !p.length)); if (r.mode === 'muscle') S.from = r.id; if (r.mode === 'exercise' && !(RANK[S.from] || []).includes(r.id)) { const e = EXERCISES[r.id]; S.from = e.top.map(([m]) => m).find((m) => RANK[m].includes(r.id)) || e.top[0][0]; }
+  if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = ''; if (r.mode === 'plan') { if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) }; S.list = { href: `#/plan/${r.id}`, name: `${r.cfg.min} min workout`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; } else if (r.mode === 'workout') S.list = { href: '#/workout', name: 'Your workout' }; else if (r.mode === 'library') S.list = { href: '#/exercises', name: 'All exercises', tab: 'library', list: [] }; else if (r.mode !== 'exercise') S.list = null; if (r.mode === 'build' && was.mode !== 'build') S.half = Math.max(0, S.cfg.parts.findIndex((p) => !p.length)); if (r.mode === 'muscle') S.from = r.id; if (r.mode === 'exercise' && !S.from) { const e = EXERCISES[r.id]; S.from = e.top.map(([m]) => m).find((m) => RANK[m].includes(r.id)) || e.top[0][0]; }
   app.dataset.mode = r.mode; if (TAB[r.mode] && r.mode !== 'build') setFull(false); render(); const back = (was.mode === 'exercise' && r.mode !== 'exercise' && !(was.mode === r.mode)); scroll.scrollTop = back ? S.pos[`${r.mode}/${r.id}`] || 0 : 0;
-  $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (TAB[r.mode] || (S.list ? 'workout' : 'atlas')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (TAB[r.mode] || (S.list ? S.list.tab || 'workout' : 'atlas')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const name = r.mode === 'muscle' ? MUSCLES[r.id].name : r.mode === 'combo' ? r.sel.map(([m]) => MUSCLES[m].short).join(' + ') : r.mode === 'exercise' ? EXERCISES[r.id].name : { library: 'All exercises', workout: 'Your workout', pick: 'Pick muscles', build: 'Build a workout', plan: `${S.cfg.min} min workout` }[r.mode]; document.title = name ? `${name} · Kinetic Atlas` : 'Kinetic Atlas';
   if (!first) $('h1', page)?.focus({ preventScroll: true }); if (ready) show(was);
 }
-/** The list an exercise was opened from: a workout, several muscles together, or one. */
+/** The way back from an exercise is the list it was opened from: a workout, all exercises, several muscles together, or one. Paging only works inside that list. */
 function trail() {
-  if (S.list) { const list = S.list.list || Workout.items.map((x) => x.id); if (list.includes(S.id)) return { ...S.list, list }; }
-  const c = S.combo ? comboOf(readSel(S.combo)) : null; if (c && (c.list.some((x) => x.id === S.id) || c.split?.ids.includes(S.id))) return { href: `#/combo/${c.key}`, name: c.sel.length > 1 ? `${c.sel.length} muscles` : MUSCLES[c.sel[0][0]].name, list: c.list.map((x) => x.id), sel: c.sel };
-  return { href: `#/muscle/${S.from}`, name: MUSCLES[S.from].name, list: RANK[S.from] || [] };
+  const within = (list) => (list.includes(S.id) ? list : []); if (S.list) return { ...S.list, list: within(S.list.list || Workout.items.map((x) => x.id)) };
+  const c = S.combo ? comboOf(readSel(S.combo)) : null; if (c) return { href: `#/combo/${c.key}`, name: c.sel.length > 1 ? `${c.sel.length} muscles` : MUSCLES[c.sel[0][0]].name, list: within(c.list.map((x) => x.id)), sel: c.sel };
+  return { href: `#/muscle/${S.from}`, name: MUSCLES[S.from].name, list: within(RANK[S.from]) };
 }
 function render() {
   S.trail = S.mode === 'exercise' ? trail() : null; dock();
@@ -83,6 +83,9 @@ function toggle(k) { const p = S.cfg.parts, was = p[S.half].includes(k); p.forEa
 function halves(n) { const p = S.cfg.parts; S.cfg.parts = n > 1 ? [p[0], p[1] || []] : [p.flat()]; S.half = n > 1 && p[0].length ? 1 : 0; built(); }
 /** A swap or another version: the address keeps it, so it can be shared and survives a reload. */
 function planned(cfg, p) { S.cfg = cfg; S.id = writePlan(cfg); S.plan = { ...(p || makePlan(cfg)), key: S.id }; S.list = { ...S.list, href: `#/plan/${S.id}`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; here(`plan/${S.id}`); if (p) redraw(pl.plan(S.plan, cfg)); else { render(); scroll.scrollTop = 0; } if (ready) paint(); }
+
+/** What a swap or another version replaced is one tap away. */
+const replaced = (text, was) => toast(text, () => { if (S.mode === 'plan') planned(was, makePlan(was)); else location.hash = `#/plan/${writePlan(was)}`; });
 
 // ---------------------------------------------------------------- 3D view
 const pads = () => { const s = small.matches, z = player?.show.zoom, c = player?.show.cues; return S.mode === 'exercise' ? { t: s ? (z ? 70 : 30) : 34, b: s ? (c ? 134 : 92) : c ? 168 : 112, l: 0, r: slim.matches ? 52 : 0 } : { t: s ? 44 : 40, b: s ? 58 : 76, l: 0, r: 0 }; };
@@ -135,7 +138,7 @@ function openExercise(id) {
 }
 function setCurve() {
   const a = player.a.m[player.muscle], lo = Math.min(...a.T), hi = Math.max(...a.T), flat = hi - lo < 0.04 || player.isStill || player.isWalk; const [left, right] = player.isStill ? ['Hold', ''] : player.isWalk ? ['Left step', 'Right step'] : player.alt ? ['One side', 'Other side'] : ['Stretched', 'Shortened'];
-  curve.set({ T: a.T, flip: player.stretch, peak: a.peak, left, right, flat }); $('#close h2').textContent = MUSCLES[player.muscle].name; $$('.mus', page).forEach((b) => b.classList.toggle('on', player.show.zoom && b.dataset.mus === player.muscle)); closeEl.hidden = !player.show.zoom; closeEl.classList.toggle('same', player.muscle === S.from); frame();
+  curve.set({ T: a.T, flip: player.stretch, peak: a.peak, left, right, flat }); $('#close h2').textContent = MUSCLES[player.muscle].name; $$('.mus', page).forEach((b) => b.classList.toggle('on', player.show.zoom && b.dataset.mus === player.muscle)); closeEl.hidden = !player.show.zoom; closeEl.classList.toggle('same', S.trail?.name === MUSCLES[player.muscle].name); frame();
 }
 function tools() {
   const t = (k) => $(`[data-tool="${k}"]`); press(t('forces'), player.show.forces); press(t('cues'), player.show.cues); press(t('zoom'), player.show.zoom); $('span', t('view')).textContent = VIEWS[S.view][0]; $('#spd').textContent = { 1: '1×', 0.5: '½×', 0.25: '¼×' }[S.speed];
@@ -189,8 +192,8 @@ function buildClick(d) {
 $('#panel').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (S.mode === 'build' && buildClick(d)) return;
-  if (d.swap) { const [a, i] = d.swap.split('.').map(Number), id = swapItem(S.plan, a, i); if (!id) toast('No other exercise fits here'); else planned({ ...S.cfg, swaps: { ...S.cfg.swaps, [d.swap]: id } }, S.plan); }
-  else if (d.act === 'again') planned({ ...S.cfg, v: S.cfg.v + 1, swaps: {} });
+  if (d.swap) { const [a, i] = d.swap.split('.').map(Number), was = S.cfg, id = swapItem(S.plan, a, i); if (!id) toast('No other exercise fits here'); else { planned({ ...was, swaps: { ...was.swaps, [d.swap]: id } }, S.plan); replaced('Exercise swapped', was); } }
+  else if (d.act === 'again') { const was = S.cfg; planned({ ...was, v: was.v + 1, swaps: {} }); replaced('New version', was); }
   else if (d.act === 'save') { const two = S.plan.parts.length > 1, undo = Workout.load(S.plan.parts.flatMap((q, a) => q.items.map((x) => ({ id: x.id, sets: x.sets, rest: x.rest, ...(two && { part: pl.partName(S.cfg, a) }) })))), n = S.id; location.hash = '#/workout'; toast('Saved as your workout', () => { undo(); location.hash = `#/plan/${n}`; }); }
   else if (d.pick) choose([d.pick], undefined, true); else if (d.all) { const g = group(b); choose(g, !g.every(chosen), true); } else if (d.example) { S.sel = readSel(d.example); changed(); $('.btn', $('#dock'))?.focus({ preventScroll: true }); } else if (d.act === 'none') { S.sel = []; changed(); }
   else if (d.weight) { const x = S.sel.find(([m]) => m === d.weight); x[1] = x[1] % 3 + 1; changed(); }
