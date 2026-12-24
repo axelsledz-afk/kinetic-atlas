@@ -40,5 +40,11 @@ const M = {
   'tibialis': ['Shins', 'Tibialis anterior and fibularis', 'Lower Legs', 0, 'Lifts your foot.', 'Few exercises exist, and all of them work. Many reps, full range.', ''],
   'neck': ['Neck', 'Sternocleidomastoid, scalenes and splenius', 'Shoulders', 0, 'Moves and stabilises your head.', 'Only direct neck training makes your neck grow.', 'conley'],
 };
-export const MUSCLES = Object.fromEntries(Object.entries(M).map(([id, [name, latin, group, back, role, tip, src]]) => [id, { id, name, latin, group, back: !!back, role, tip, src: src ? src.split(' ') : [] }]));
+/** Short names, for where several stand side by side. */
+const SHORT = {
+  'upper-chest': 'Upper chest', 'mid-lower-chest': 'Chest', 'front-delts': 'Front delts', 'side-delts': 'Side delts', 'rear-delts': 'Rear delts', 'rotator-cuff': 'Rotator cuff', 'upper-traps': 'Upper traps', 'mid-traps': 'Mid traps', 'lower-traps': 'Lower traps', 'lower-back': 'Lower back',
+  'biceps-long': 'Biceps long', 'biceps-short': 'Biceps short', brachialis: 'Brachialis', 'triceps-long': 'Triceps long', 'triceps-lateral': 'Triceps outer', forearms: 'Forearms', 'forearm-extensors': 'Wrist extensors', 'upper-abs': 'Upper abs', 'lower-abs': 'Lower abs', 'hip-flexors': 'Hip flexors', 'glute-max': 'Glute max', 'glute-med': 'Glute med',
+  'quads-outer': 'Outer quads', 'quads-center': 'Middle quads', 'quads-inner': 'Inner quads', 'hamstrings-outer': 'Outer hamstrings', 'hamstrings-inner': 'Inner hamstrings', 'calves-gastroc': 'Calves',
+};
+export const MUSCLES = Object.fromEntries(Object.entries(M).map(([id, [name, latin, group, back, role, tip, src]]) => [id, { id, name, short: SHORT[id] || name, latin, group, back: !!back, role, tip, src: src ? src.split(' ') : [] }]));
 export const MUSCLE_IDS = Object.keys(M);

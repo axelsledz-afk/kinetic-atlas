@@ -22,17 +22,17 @@ export const JOINT = {
   'quads-outer': KN, 'quads-center': KN, 'quads-inner': KN, 'calves-gastroc': AN, 'calves-soleus': AN, tibialis: AN, neck: 'neck',
 };
 const TRUNK = new Set(['upper-abs', 'lower-abs', 'obliques', 'lower-back', 'neck']);
-const PRESS = /^(press|ohp|pushup|dip|dipMachine|handstand|landmine|benchDip)$/;
+const PRESS = /^(press|ohp|pushup|dip|dipMachine|handstand|landmine|benchDip|cablePress|pikePushup|thruster)$/;
 const ARM = new Set([SH, EL, WR, 'scap']);
 
 /** Muscles that brace instead of moving: nearly even tension, whatever the lever does. */
-const HOLD = /^(plank|carry|deadHang|climber)$/;
+const HOLD = /^(plank|carry|deadHang|climber|sled)$/;
 /** Standing leg work: the weight of body and load together passes through the middle of the foot. */
-const FOOT = /^(squat|hackSquat|deadlift|singleRdl|lunge)$/;
-const HINGE = /^(deadlift|singleRdl|swing|barRow|tbarRow|backExtension|dbRow|pullThrough)$/;
+const FOOT = /^(squat|hackSquat|deadlift|singleRdl|lunge|pendulum|lateralLunge|thruster)$/;
+const HINGE = /^(deadlift|singleRdl|swing|barRow|tbarRow|backExtension|dbRow|pullThrough|meadows|reverseHyper|gluteHam)$/;
 /** Holding a weight up with the shoulder girdle: the lever starts where the collarbone meets the breastbone. */
 const SHRUG = /^(shrug|carry|deadlift)$/;
-const LEGS = /^(squat|hackSquat|legPress|deadlift|singleRdl|lunge|swing|calfRaise|hipThrust|sissy|nordic|carry|pullThrough|wallSit)$/;
+const LEGS = /^(squat|hackSquat|legPress|deadlift|singleRdl|lunge|swing|calfRaise|hipThrust|sissy|nordic|carry|pullThrough|wallSit|pendulum|lateralLunge|donkeyCalf|dbCalf|gluteHam|reverseHyper|sled)$/;
 
 /** Hand-made profiles [start, middle, end] where the simple lever model falls short: pattern|muscle group. */
 const PROFILE = {
@@ -45,6 +45,11 @@ const PROFILE = {
   'hipThrust|hip': [0.62, 0.85, 1], 'swing|hip': [1, 0.75, 0.55], 'swing|spine': [1, 0.75, 0.6], 'gluteMachine|hip': [0.7, 0.9, 1], 'slider|knee': [0.6, 0.85, 1], 'calfRaise|ankle': [0.8, 1, 0.85], 'seatedCalf|ankle': [0.8, 1, 0.85], 'legPress|ankle': [0.8, 1, 0.85], 'tibRaise|ankle': [0.7, 0.9, 1],
   'press|elbow': [0.65, 1, 0.78], 'pressMachine|elbow': [0.8, 1, 0.65], 'ohp|elbow': [0.65, 1, 0.7], 'facePull|shoulder': [0.6, 1, 0.9], 'facePull|elbow': [0.6, 1, 0.9],
   'legPress|hip': [0.55, 0.8, 1], 'hackSquat|hip': [0.5, 0.8, 1], 'shrug|wrist': [1, 1, 1],
+  'kneelPulldown|scap': [0.45, 0.8, 1], 'kneelPulldown|shoulder': [0.72, 1, 0.82], 'kneelPulldown|elbow': [0.6, 1, 0.9], 'scapPull|scap': [0.55, 0.85, 1], 'scapPull|shoulder': [0.6, 0.85, 1],
+  'sealRow|scap': [0.6, 0.85, 1], 'sealRow|shoulder': [0.68, 1, 0.88], 'sealRow|elbow': [0.6, 1, 0.9], 'chestTbar|scap': [0.6, 0.88, 1], 'chestTbar|shoulder': [0.7, 1, 0.82], 'chestTbar|elbow': [0.6, 1, 0.9], 'meadows|scap': [0.55, 0.85, 1], 'meadows|shoulder': [0.65, 1, 0.82], 'meadows|elbow': [0.6, 1, 0.9], 'renegade|scap': [0.55, 0.85, 1], 'renegade|shoulder': [0.62, 1, 0.8], 'renegade|elbow': [0.6, 1, 0.9],
+  'cablePress|serratus': [0.45, 0.75, 1], 'cablePress|elbow': [0.8, 1, 0.7], 'pikePushup|serratus': [1, 0.7, 0.5], 'plateRaise|scap': [0.35, 0.75, 1], 'cuffKnee|shoulder': [1, 0.85, 0.35], 'thruster|shoulder': [0.35, 0.8, 1], 'thruster|elbow': [0.3, 0.8, 1], 'thruster|scap': [0.4, 0.8, 1], 'thruster|serratus': [0.35, 0.75, 1],
+  'pendulum|hip': [0.5, 0.8, 1], 'donkeyCalf|ankle': [0.8, 1, 0.85], 'dbCalf|ankle': [0.8, 1, 0.85], 'shinRaise|ankle': [0.7, 0.9, 1], 'wristBack|wrist': [0.75, 1, 0.8], 'neckMachine|neck': [0.85, 1, 0.9],
+  'heelTaps|spine': [1, 0.7, 1], 'wipers|spine': [1, 0.55, 1], 'landmineTwist|spine': [1, 0.6, 1], 'sideBend45|spine': [0.75, 1, 0.7],
   'preacherCurl|elbow': [0.95, 1, 0.5], 'wristCurl|wrist': [0.75, 1, 0.8], 'handstand|shoulder': [0.55, 0.9, 1], 'benchDip|shoulder': [0.4, 0.8, 1],
 };
 const through = ([a, b, c], p) => (p < 0.5 ? lerp(a, b, p * 2) : lerp(b, c, p * 2 - 1));
@@ -76,9 +81,9 @@ export function analyse(ex, mv, rig, body, only) {
   if (body) for (const m of ids) for (let i = 1; i < N; i += 2) len[m][i] = (len[m][i - 1] + len[m][i + 1]) / 2;
   const out = {};
   for (const [m, score] of ex.top) {
-    const jn = jointOf(m, mv, kind), mx = Math.max(...M[m]), grip = /^forearm/.test(m) && kind !== 'wristCurl',
-      cam = mv.cam && !LEGS.test(kind) && jn === jointOf(main, mv, kind) ? mv.cam : null, prof = kind === 'twist' && cam ? null : PROFILE[`${kind}|${m}`] || PROFILE[`${kind}|${jn}`],
-      hold = mv.still || HOLD.test(kind) || (grip && !/curl/i.test(kind)) || (LEGS.test(kind) && ARM.has(jn)) || (TRUNK.has(m) && !prof && mv.joint !== SP && !HINGE.test(kind) && kind !== 'neck') || (!ARM.has(jn) && jn !== SP && ARM.has(JOINT[main]) && !HINGE.test(kind)), T = new Float32Array(n);
+    const jn = jointOf(m, mv, kind), mx = Math.max(...M[m]), grip = /^forearm/.test(m) && !/^wrist(Curl|Back)$/.test(kind),
+      cam = mv.cam && !LEGS.test(kind) && jn === jointOf(main, mv, kind) ? mv.cam : null, shape = kind === 'twist' && cam ? null : PROFILE[`${kind}|${m}`] || PROFILE[`${kind}|${jn}`], prof = shape && mv.swap ? [1, shape[1], 1] : shape,   // left and right in turn: the same at both ends
+      hold = mv.still || HOLD.test(kind) || (grip && !/curl/i.test(kind)) || (LEGS.test(kind) && ARM.has(jn)) || (TRUNK.has(m) && !prof && mv.joint !== SP && !HINGE.test(kind) && !/^neck/.test(kind)) || (!ARM.has(jn) && jn !== SP && ARM.has(JOINT[main]) && !HINGE.test(kind)), T = new Float32Array(n);
     const base = score >= 66 ? 0.3 : 0.45;
     for (let i = 0; i < n; i++) {
       const p = i / N, s = hold ? 1 : prof ? soft(prof, p) : cam ? soft(cam, p) : mx < 0.05 ? 0.8 : M[m][i] / mx;
@@ -89,7 +94,7 @@ export function analyse(ex, mv, rig, body, only) {
   }
   return { m: out, main, box, path: path.some((v) => v.distanceTo(path[0]) > 0.03) ? path : [] };
 }
-const jointOf = (m, mv, kind) => { const j = JOINT[m]; if (/^hamstrings/.test(m) && /^(kneeMachine|lyingCurl|nordic|slider)$/.test(kind)) return KN; if (m === 'quads-center' && mv.joint === HI) return HI; if (/^forearm/.test(m) && /curl/i.test(kind) && kind !== 'wristCurl') return EL; if (/^(upper-abs|lower-abs|obliques)$/.test(m)) return SP; return j; };
+const jointOf = (m, mv, kind) => { const j = JOINT[m]; if (/^hamstrings/.test(m) && (/^(kneeMachine|lyingCurl|nordic|slider|gluteHam)$/.test(kind) || (kind === 'hipCable' && mv.joint === KN))) return KN; if (m === 'quads-center' && mv.joint === HI) return HI; if (/^forearm/.test(m) && /curl/i.test(kind) && kind !== 'wristCurl') return EL; if (/^(upper-abs|lower-abs|obliques)$/.test(m)) return SP; return j; };
 
 /** Joint J and a point on the line of the load: the distance between them is the lever arm. */
 function setLever(jn, kind, rig, L, work, g, J, at) {
@@ -116,7 +121,7 @@ export function sides(v, m, mv, p, ex) {
   if (mv.swap) { const r = clamp(p * 1.4 - 0.2), low = TRUNK.has(m) ? 0.8 : 0.35; return TRUNK.has(m) && m !== 'obliques' ? v : [v * lerp(1, low, 1 - r), v * lerp(low, 1, 1 - r)]; }
   if (mv.side === undefined) return v;
   if (ex.id === 'suitcase-carry') return m === 'obliques' || m === 'glute-med' ? [v * 0.45, v] : TRUNK.has(m) ? v : [v, v * 0.12];
-  if (ex.id === 'side-bend') return m === 'obliques' || m === 'lower-back' ? [v * 0.35, v] : [v, v * 0.1];
+  if (ex.move[0] === 'sideBend') return m === 'obliques' || m === 'lower-back' ? [v * 0.35, v] : [v, v * 0.1];
   if (mv.both) return v;
   if (TRUNK.has(m) && m !== 'obliques') return v;
   const o = m === 'obliques' ? 0.6 : 0.1; return mv.side ? [v * o, v] : [v, v * o];

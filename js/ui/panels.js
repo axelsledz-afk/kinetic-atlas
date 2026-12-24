@@ -2,11 +2,14 @@
 import { EXERCISES, RANK, TEMPLATES, similar } from '../data/exercises.js';
 import { MUSCLES, MUSCLE_IDS, GROUPS } from '../data/muscles.js';
 import { SOURCES } from '../data/sources.js';
-import { Workout } from '../workout.js';
+import { Workout, pause } from '../workout.js';
+import { EXAMPLES, comboOf, keyOf, weigh } from '../combo.js';
+import { GEAR, gearOf } from '../data/gear.js';
+import { facts, groupOf } from '../plan.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const fold = (title, body, open = false) => `<details class="fold"${open ? ' open' : ''}><summary>${title}${icon('down')}</summary><div>${body}</div></details>`;
+export const fold = (title, body, open = false) => `<details class="fold"${open ? ' open' : ''}><summary>${title}${icon('down')}</summary><div>${body}</div></details>`;
 const ask = (id, label) => `<button type="button" class="q" data-ask="${id}" aria-expanded="false" aria-controls="why-${id}" aria-label="${label}">?</button>`;
 const why = (id, html) => `<div class="why" id="why-${id}" hidden>${html}</div>`;
 const heat = (v) => `style="--v:${v}"`;
@@ -14,18 +17,53 @@ const byGroup = (g) => MUSCLE_IDS.filter((m) => MUSCLES[m].group === g);
 
 const SCORE_INFO = `<p>How well an exercise loads this muscle, from 0 to 100. It is our judgement, not a measurement: studies on muscle growth count most, then muscle activity (EMG), then mechanics.</p><p>Scores a few points apart are practically equal. Pick the one that feels best.</p>`;
 
+const SUM_INFO = `<p>The average of the scores for the muscles you chose. A muscle set to ×2 or ×3 counts double or triple.</p><p>The red line has one part per muscle, in the order above. The fuller the line, the higher the score. Only exercises that train every chosen muscle are listed.</p>`;
+
+/** The weighted score as one line: a part per muscle, as wide as its weight and filled to its own score. */
+const parts = (sel, get, cls = '') => `<i class="parts${cls}">${sel.map(([m, w]) => `<u data-m="${m}" style="flex:${w};--v:${get(m) || 0}"></u>`).join('')}</i>`;
+const spell = (sel, get) => sel.map(([m]) => `${esc(MUSCLES[m].short)} <b>${get(m) || 0}</b>`).join('<span> · </span>');
+const muscles = (sel) => (sel.length > 1 ? `${sel.length} muscles` : MUSCLES[sel[0][0]].name);
 /** One row of a ranking. */
 const rank = (id, m, i) => { const e = EXERCISES[id], v = e.load[m]; return `<li><a class="rank" href="#/exercise/${id}" data-ex="${id}" ${heat(v)}><span class="pos">${i + 1}</span><span class="nm"><b>${esc(e.name)}</b><small>${esc(e.gear)}</small></span><span class="sc">${v}</span><i class="bar"><u></u></i></a></li>`; };
 
+/** One muscle, or several at once. */
+const how = (many) => `<div class="seg" role="group" aria-label="How many muscles"><a href="#/"${many ? '' : ' aria-current="true"'}>One</a><a href="#/pick"${many ? ' aria-current="true"' : ''}>Several</a></div>`;
 export function start() {
-  return `<h1 tabindex="-1">Pick a muscle</h1><p class="lead">Tap it on the body, or choose it here.</p>
+  return `<div class="head"><h1 tabindex="-1">Pick a muscle</h1>${how(false)}</div><p class="lead">Tap it on the body, or choose it here.</p>
     ${GROUPS.map((g) => `<section class="grp"><h2>${esc(g)}</h2><div class="chips">${byGroup(g).map((m) => `<a class="chip" href="#/muscle/${m}" data-m="${m}">${esc(MUSCLES[m].name)}</a>`).join('')}</div></section>`).join('')}`;
+}
+
+/** Choosing several muscles. */
+export function pick(sel) {
+  const on = new Set(sel.map(([m]) => m));
+  return `<div class="head"><h1 tabindex="-1">Pick muscles</h1>${how(true)}</div><p class="lead">Tap all the muscles you want to train at once.</p>
+    ${GROUPS.map((g) => `<section class="grp"><h2>${esc(g)}${byGroup(g).length > 1 ? `<button type="button" class="all" data-all="${esc(g)}" aria-label="Choose all: ${esc(g)}">All</button>` : ''}</h2><div class="chips">${byGroup(g).map((m) => `<button type="button" class="chip" data-m="${m}" data-pick="${m}" aria-pressed="${on.has(m)}">${esc(MUSCLES[m].name)}</button>`).join('')}</div></section>`).join('')}`;
+}
+/** The bar under the list while choosing. */
+export function dock(sel) {
+  if (!sel.length) return `<span class="try">Try</span><div class="chips scrollx">${Object.entries(EXAMPLES).map(([n, k]) => `<button type="button" class="chip" data-example="${k}">${esc(n)}</button>`).join('')}</div>`;
+  return `<p><b>${sel.length} muscle${sel.length > 1 ? 's' : ''}</b><small>${sel.map(([m]) => esc(MUSCLES[m].short)).join(', ')}</small></p><button type="button" class="rm" data-act="none" aria-label="Clear the choice">${icon('x')}</button><a class="btn" href="#/combo/${keyOf(sel)}">Best exercises</a>`;
+}
+/** The best exercises for several muscles together, with one weighted score. */
+export function combo(sel, wide) {
+  const { list, split, key } = comboOf(sel), more = list.length > 3, get = (id) => (m) => EXERCISES[id].load[m], row = ({ id, score }, i, full) => { const e = EXERCISES[id]; return `<li><a class="rank" href="#/exercise/${id}" data-ex="${id}"><span class="pos">${i + 1}</span><span class="nm"><b>${esc(e.name)}</b><small>${esc(e.gear)}</small></span><span class="sc">${score}</span>${parts(sel, get(id))}<small class="by${full ? '' : ' sr'}">${spell(sel, get(id))}</small></a></li>`; };
+  const both = split ? `<ol class="ranks more pair">${split.ids.map((id) => { const e = EXERCISES[id]; return `<li><a class="rank" href="#/exercise/${id}" data-ex="${id}"><span class="nm"><b>${esc(e.name)}</b><small>${esc(e.gear)}</small></span>${parts(sel, get(id))}<small class="by">${spell(sel.filter(([m]) => e.load[m] >= 25), get(id))}</small></a></li>`; }).join('')}</ol><button type="button" class="btn ghost wide" data-act="addall" data-ids="${split.ids.join(' ')}">${icon('plus')}Add ${split.ids.length > 2 ? `all ${split.ids.length}` : 'both'} to workout</button>` : '', count = split ? ['two', 'three', 'four'][split.ids.length - 2] : '';
+  return `<a class="crumb" href="#/pick/${key}">${icon('back')}Change muscles</a>
+    <h1 tabindex="-1">${sel.length > 1 ? `${sel.length} muscles together` : esc(MUSCLES[sel[0][0]].name)}</h1>
+    <div class="chips picks" role="group" aria-label="Priority per muscle">${sel.map(([m, w]) => `<button type="button" class="chip" data-weight="${m}" data-m="${m}" aria-label="${esc(MUSCLES[m].name)}, counts ${['once', 'double', 'triple'][w - 1]}. Change priority">${esc(MUSCLES[m].short)}<b>×${w}</b></button>`).join('')}<a class="chip add" href="#/pick/${key}" aria-label="Add or remove muscles">${icon('plus')}</a></div>
+    <p class="fine">Tap a muscle to make it count more.</p>
+    ${list.length ? `<div class="sec"><h2>Best exercises</h2>${ask('score', 'What does the weighted score mean?')}<small>Weighted score</small></div>${why('score', SUM_INFO)}
+    <ol class="ranks" id="ranks">${list.slice(0, 3).map((x, i) => row(x, i, true)).join('')}</ol>
+    ${more ? `<ol class="ranks more" id="more" start="4"${wide ? '' : ' hidden'}>${list.slice(3).map((x, i) => row(x, i + 3, false)).join('')}</ol><button type="button" class="btn ghost wide" data-act="more" aria-expanded="${wide}" aria-controls="more">${wide ? 'Show top 3' : `Show top ${list.length}`}</button>` : ''}
+    ${split ? `<div class="folds">${fold(`Split over ${count} exercises <b class="to">${split.score}</b>`, both)}</div>` : ''}`
+    : `<p class="lead">No single exercise trains ${sel.length > 2 ? 'all of these' : 'both of these'}. ${count ? `These ${count} do it together.` : ''}</p>${split ? `<div class="sec"><h2>Best combination</h2>${ask('score', 'What does the weighted score mean?')}<small>Weighted score <b>${split.score}</b></small></div>${why('score', SUM_INFO.replace(/<p>The red line.*$/, '<p>Per muscle, the exercise that trains it best counts.</p>'))}${both}` : ''}`}
+    <a class="btn ghost wide" href="#/build/45/${[...new Set(sel.map(([m]) => groupOf(m)))].join('+')}">Build a workout with ${sel.length > 1 ? 'these' : 'this muscle'}</a>`;
 }
 
 export function muscle(id, wide) {
   const m = MUSCLES[id], list = RANK[id], more = list.length > 3, sib = byGroup(m.group).filter((x) => x !== id);
   return `<a class="crumb" href="#/">${icon('back')}All muscles</a>
-    <h1 tabindex="-1">${esc(m.name)}</h1><p class="latin" lang="la">${esc(m.latin)}</p><p class="lead">${esc(m.role)}</p>
+    <div class="head"><h1 tabindex="-1">${esc(m.name)}</h1><a class="chip" href="#/pick/${id}" aria-label="Combine with other muscles">${icon('plus')}Combine</a></div><p class="latin" lang="la">${esc(m.latin)}</p><p class="lead">${esc(m.role)}</p>
     <div class="sec"><h2>Best exercises</h2>${ask('score', 'What does the score mean?')}</div>${why('score', SCORE_INFO)}
     <ol class="ranks" id="ranks">${list.slice(0, 3).map((x, i) => rank(x, id, i)).join('')}</ol>
     ${more ? `<ol class="ranks more" id="more" start="4"${wide ? '' : ' hidden'}>${list.slice(3).map((x, i) => rank(x, id, i + 3)).join('')}</ol><button type="button" class="btn ghost wide" data-act="more" aria-expanded="${wide}" aria-controls="more">${wide ? 'Show top 3' : `Show top ${list.length}`}</button>` : ''}
@@ -34,29 +72,33 @@ export function muscle(id, wide) {
 }
 
 export const addLabel = (id) => (Workout.has(id) ? `${icon('ok')}In your workout` : `${icon('plus')}Add to workout`);
-export function exercise(id, from) {
-  const e = EXERCISES[id], list = RANK[from] || [], i = list.indexOf(id), main = e.top.filter(([, v]) => v >= 40), rest = e.top.filter(([, v]) => v < 40), row = ([m, v]) => `<li><button type="button" class="mus" data-mus="${m}" ${heat(v)}><span>${esc(MUSCLES[m].name)}</span><b data-live="${m}">${v}</b><i class="bar"><u></u></i></button></li>`;
+/** `trail`: the list the visitor came from, {href, name, list, sel}; sel only with several muscles. */
+export function exercise(id, { href, name, list, sel }) {
+  const e = EXERCISES[id], i = list.indexOf(id), mine = (m) => (sel?.some(([x]) => x === m) ? 1 : 0), top = sel ? [...e.top].sort((a, b) => mine(b[0]) - mine(a[0])) : e.top, main = top.filter(([m, v]) => v >= 40 || mine(m)), rest = top.filter(([m, v]) => v < 40 && !mine(m)), row = ([m, v]) => `<li><button type="button" class="mus" data-mus="${m}" ${heat(v)}><span>${esc(MUSCLES[m].name)}</span><b data-live="${m}">${v}</b><i class="bar"><u></u></i></button></li>`;
   const at = i >= 0 ? `<span class="pager"><a ${i ? `href="#/exercise/${list[i - 1]}"` : 'aria-disabled="true"'} aria-label="Previous exercise">${icon('back')}</a><span>${i + 1} of ${list.length}</span><a ${i < list.length - 1 ? `href="#/exercise/${list[i + 1]}"` : 'aria-disabled="true"'} aria-label="Next exercise">${icon('next')}</a></span>` : '';
-  const [short, long] = [main.slice(0, 4), [...main.slice(4), ...rest]], kin = similar(id);
-  return `<div class="nav"><a class="crumb" href="#/muscle/${from}">${icon('back')}${esc(MUSCLES[from].name)}</a>${at}</div>
+  const cut = Math.max(4, sel ? top.filter(([m]) => mine(m)).length : 0), [short, long] = [main.slice(0, cut), [...main.slice(cut), ...rest]], kin = similar(id), get = (m) => e.load[m];
+  return `<div class="nav"><a class="crumb" href="${href}">${icon('back')}${esc(name)}</a>${at}</div>
     <h1 tabindex="-1">${esc(e.name)}</h1><div class="sub"><p class="meta">${esc(e.gear)}</p><button type="button" class="btn" data-act="add" aria-pressed="${Workout.has(id)}">${addLabel(id)}</button></div>
-    <div class="sec"><h2>Tension per muscle</h2>${ask('live', 'What do these bars show?')}</div>${why('live', `<p>The bars move with the exercise. The thin mark is the highest point of each muscle. Tap a muscle to see it up close.</p>${SCORE_INFO}`)}
-    <ul class="muss" id="muss">${short.map(row).join('')}</ul>${long.length ? `<ul class="muss" id="muss2" hidden>${long.map(row).join('')}</ul><button type="button" class="link" data-act="muss" aria-expanded="false" aria-controls="muss2">Show all ${e.top.length} muscles</button>` : ''}
+    <div class="sec"><h2>Tension per muscle</h2>${ask('live', 'What do these bars show?')}</div>${why('live', `<p>The bars move with the exercise. The thin mark is the highest point of each muscle. Tap a muscle to see it up close.</p>${sel?.length > 1 ? '<p>“Together” is the weighted average of the muscles you chose.</p>' : ''}${SCORE_INFO}`)}
+    ${sel?.length > 1 ? `<div class="sum" id="sum"><span>${muscles(sel)} together</span><b>${Math.round(weigh(sel, get))}</b>${parts(sel, get, ' live')}</div>` : ''}<ul class="muss" id="muss">${short.map(row).join('')}</ul>${long.length ? `<ul class="muss" id="muss2" hidden>${long.map(row).join('')}</ul><button type="button" class="link" data-act="muss" aria-expanded="false" aria-controls="muss2">Show all ${e.top.length} muscles</button>` : ''}
     <div class="sec"><h2>Posture</h2></div>
     <ol class="cues">${e.cues.map((c, n) => `<li><button type="button" data-cue="${n + 1}"><b>${n + 1}</b><span>${esc(c.text)}</span></button></li>`).join('')}</ol>
     <div class="folds">${fold('Common mistakes', `<ul class="bad">${e.mistakes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}${fold('Sets and rest', `<dl><div><dt>Sets × reps</dt><dd>${esc(e.dose)}</dd></div><div><dt>Rest</dt><dd>${esc(e.rest)}</dd></div></dl>`)}${fold('Why it works', `<p>${esc(e.why)}</p>`)}${kin.length ? fold('Similar exercises', `<div class="chips">${kin.map((x) => `<a class="chip" href="#/exercise/${x}" data-ex="${x}">${esc(EXERCISES[x].name)}</a>`).join('')}</div>`) : ''}</div>`;
 }
 
-export const GEAR = { All: null, Machines: /machine|sissy|roman/i, Cables: /cable/i, Barbell: /^barbell|ez-bar|landmine|t-bar|trap bar/i, Dumbbells: /dumbbell|kettlebell|plate|tib bar/i, Bodyweight: /./ };
-export const gearOf = (e) => Object.keys(GEAR).find((k) => GEAR[k]?.test(e.gear));
 const fit = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]+/g, ' ');
 /** Other names people search for. */
 const AKA = {
   'pec-deck': 'butterfly chest fly machine', 'reverse-pec-deck': 'reverse butterfly rear delt machine', 'standing-barbell-ohp': 'military overhead press ohp', 'seated-db-ohp': 'overhead press ohp', 'standing-db-press': 'overhead press ohp', 'machine-shoulder-press': 'overhead press', 'smith-shoulder-press': 'overhead press',
   'db-lateral-raise': 'side raise', 'cable-lateral-raise': 'side raise', 'machine-lateral-raise': 'side raise', 'bent-over-reverse-fly': 'rear delt raise', 'wide-lat-pulldown': 'lat pull down', 'seated-cable-row': 'low row', 'inverted-row': 'australian pullup trx bodyweight row', 'bayesian-cable-curl': 'bayesian',
   'skull-crusher': 'french press lying triceps extension', 'incline-skull-crusher': 'french press', 'cable-triceps-pushdown': 'pressdown', 'rope-pushdown': 'pressdown', 'farmers-walk': 'farmer carry', 'back-extension-45': 'hyperextension', 'superman': 'superman', 'conventional-deadlift': 'conventional', 'trap-bar-deadlift': 'hex bar',
-  'db-lunge': 'lunge static', 'reverse-lunge': 'walking lunge', 'bulgarian-split-squat': 'lunge rear foot elevated', 'smith-split-squat': 'lunge', 'bodyweight-squat': 'air squat', 'pistol-squat': 'single leg squat', 'leg-extension': 'quad extension', 'seated-leg-curl': 'hamstring curl', 'lying-leg-curl': 'hamstring curl', 'nordic-curl': 'nordic hamstring curl',
-  'machine-hip-abduction': 'abductor outer thigh', 'machine-hip-adduction': 'adductor inner thigh', 'hanging-leg-raise': 'toes to bar', 'ab-wheel-rollout': 'ab roller', 'machine-crunch': 'abdominal machine', 'standing-tib-raise': 'tibialis raise', 'tib-bar-raise': 'tibialis raise', 'machine-preacher-curl': 'biceps curl machine', 'cable-woodchopper': 'wood chopper',
+  'db-lunge': 'lunge static', 'bulgarian-split-squat': 'lunge rear foot elevated', 'smith-split-squat': 'lunge', 'bodyweight-squat': 'air squat', 'pistol-squat': 'single leg squat', 'leg-extension': 'quad extension', 'seated-leg-curl': 'hamstring curl', 'lying-leg-curl': 'hamstring curl', 'nordic-curl': 'nordic hamstring curl',
+  'machine-hip-abduction': 'abductor outer thigh', 'machine-hip-adduction': 'adductor inner thigh', 'ab-wheel-rollout': 'ab roller', 'machine-crunch': 'abdominal machine', 'standing-tib-raise': 'tibialis raise', 'tib-bar-raise': 'tibialis raise', 'machine-preacher-curl': 'biceps curl machine', 'cable-woodchopper': 'wood chopper',
+  'reverse-grip-bench': 'underhand supinated bench', 'neutral-db-press': 'hammer press', 'standing-cable-press': 'chest press', 'single-arm-cable-fly': 'one arm', 'pike-push-up': 'shoulder', 'seated-barbell-ohp': 'military overhead press ohp', 'kettlebell-press': 'overhead press ohp one arm', 'seated-lateral-raise': 'side raise', 'behind-back-lateral-raise': 'lateral raise side raise',
+  'single-arm-pushdown': 'pressdown one arm', 'reverse-grip-pushdown': 'pressdown underhand', 'cross-cable-extension': 'pushdown pressdown cross body', 'cable-triceps-kickback': 'triceps kickback', 'db-skull-crusher': 'french press lying triceps extension', 'ez-overhead-extension': 'french press triceps', 'single-arm-overhead-extension': 'french press triceps one arm', 'bodyweight-skull-crusher': 'triceps extension',
+  'mag-pulldown': 'mag grip lat pull down', 'kneeling-single-arm-pulldown': 'lat pull down one arm', 'neutral-lat-pulldown': 'lat pull down', 'reverse-grip-pulldown': 'lat pull down underhand', 'single-arm-cable-pulldown': 'lat pull down one arm', 'seal-row': 'lying bench row', 'suspension-row': 'trx', 'trap-bar-shrug': 'hex bar', 'high-cable-curl': 'double biceps overhead', 'incline-reverse-fly': 'rear delt raise',
+  'heel-elevated-squat': 'cyclist squat', thruster: 'squat to press', 'deficit-split-squat': 'lunge ffe', 'lateral-lunge': 'side lunge', 'cossack-squat': 'side squat', 'b-stance-rdl': 'kickstand staggered', 'b-stance-hip-thrust': 'kickstand staggered', 'high-foot-leg-press': 'glutes', 'glute-ham-raise': 'ghr ghd', 'glute-back-extension': 'hyperextension', 'reverse-hyper': 'reverse hyper',
+  'banded-side-walk': 'monster lateral band walk', 'sled-push': 'prowler', 'standing-cable-leg-curl': 'hamstring curl', 'single-leg-seated-curl': 'hamstring curl', 'kettlebell-shin-raise': 'tibialis raise', 'seated-shin-raise': 'tibialis raise', 'landmine-rotation': 'landmine twist rainbow', 'cable-rotation': 'twist', 'heel-taps': 'heel touches', 'side-bend-45': 'oblique hyperextension', 'side-plank-dips': 'hip dips',
 };
 const words = (e) => fit(`${e.name} ${e.gear} ${e.cat} ${e.top.slice(0, 3).map(([m]) => `${MUSCLES[m].name} ${MUSCLES[m].group}`).join(' ')} ${AKA[e.id] || ''} ${/pull-up|chin-up/.test(e.id) ? 'pullup chinup' : ''} ${/push-up/.test(e.id) ? 'pushup press-up' : ''} ${/sit-up/.test(e.id) ? 'situp' : ''} ${/rdl/.test(e.id) ? 'rdl' : ''}`);
 /** Every word typed has to match the start of a word in name, equipment, muscle or other names. */
@@ -75,19 +117,21 @@ export function hits(q, gear) {
 }
 
 /** “8–12 reps”, “12–20 reps / side”, “20–60 s”. */
-export const reps = (e) => { const [n, side] = e.dose.split('×').pop().trim().split(' / '); return `${n}${/\d$/.test(n) ? ' reps' : ''}${side ? ` / ${side}` : ''}`; };
+export const reps = (id) => { const [n, side] = facts(id).reps.split(' / '); return `${n}${/\d$/.test(n) ? ' reps' : ''}${side ? ` / ${side}` : ''}`; };
+export const volume = (v) => `<ul class="vol">${Object.entries(v).sort((a, b) => b[1] - a[1]).map(([m, n]) => `<li ${heat(Math.min(100, n * 10))}><span>${esc(MUSCLES[m].name)}</span><b>${n % 1 ? n.toFixed(1) : n}</b><i class="bar"><u></u></i></li>`).join('')}</ul><p class="fine">An exercise that only helps a muscle counts as half a set. Around 10 sets per muscle per week is a good aim.</p>`;
 export function workout() {
   const p = Workout.items; const tpl = `<div class="chips">${Object.keys(TEMPLATES).map((k) => `<button type="button" class="chip" data-tpl="${k}">${TEMPLATES[k][0]}</button>`).join('')}</div>`;
-  if (!p.length) return `<h1 tabindex="-1">Your workout</h1><p class="lead">Add exercises as you browse, or start from a plan.</p>${tpl}`;
-  const vol = Object.entries(Workout.volume()).sort((a, b) => b[1] - a[1]), n = p.reduce((s, x) => s + x.sets, 0), fmt = (x) => (x % 1 ? x.toFixed(1) : x);
-  return `<h1 tabindex="-1">Your workout</h1><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets. The body shows what you train.</p>
-    <ul class="plan">${p.map(({ id, sets }, i) => { const e = EXERCISES[id]; return `<li data-id="${id}"><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(e))} · rest ${esc(e.rest)}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button></li>`; }).join('')}</ul>
+  if (!p.length) return `<h1 tabindex="-1">Your workout</h1><p class="lead">Choose your time and muscles, and get a complete workout.</p><a class="btn wide" href="#/build">Build a workout</a><section class="grp"><h2>Or start from a plan</h2>${tpl}</section>`;
+  const n = p.reduce((s, x) => s + x.sets, 0), parted = p.some((x) => x.part), row = ({ id, sets, rest }) => { const e = EXERCISES[id]; return `<li data-id="${id}"><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button></li>`; };
+  const blocks = []; for (const x of p) { if (!blocks.length || (x.part || '') !== blocks.at(-1).part) blocks.push({ part: x.part || '', list: [] }); blocks.at(-1).list.push(x); }
+  return `<div class="head"><h1 tabindex="-1">Your workout</h1><a class="chip" href="#/build">${icon('plus')}Build new</a></div><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets, about ${Workout.minutes()} min.</p>
+    ${blocks.map(({ part, list }) => `<section class="part">${parted ? `<h2>${esc(part || 'Added')}</h2>` : ''}<ul class="plan">${list.map(row).join('')}</ul></section>`).join('')}
     <div class="row"><button type="button" class="btn" data-act="copy">Copy as text</button><button type="button" class="btn ghost" data-act="clear">Clear</button></div>
-    <div class="folds">${fold('Sets per muscle', `<ul class="vol">${vol.map(([m, v]) => `<li ${heat(Math.min(100, v * 10))}><span>${esc(MUSCLES[m].name)}</span><b>${fmt(v)}</b><i class="bar"><u></u></i></li>`).join('')}</ul><p class="fine">An exercise that only helps a muscle counts as half a set. Around 10 sets per muscle per week is a good aim.</p>`)}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
+    <div class="folds">${fold('Sets per muscle', volume(Workout.volume()))}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
 }
 
 export const HELP = `<form method="dialog"><h2 id="help-h" tabindex="-1" autofocus>How to read this</h2><button class="x" aria-label="Close">${icon('x')}</button></form>
-  <ul class="key"><li><i class="k red"></i><p><b>Red glow</b>The brighter a muscle, the more tension it carries at that moment.</p></li><li><i class="k num">95</i><p><b>Score</b>How well an exercise loads a muscle, from 0 to 100. Growth studies count most, then EMG, then mechanics. It is a judgement, not a measurement.</p></li>
+  <ul class="key"><li><i class="k red"></i><p><b>Red glow</b>The brighter a muscle, the more tension it carries at that moment.</p></li><li><i class="k num">95</i><p><b>Score</b>How well an exercise loads a muscle, from 0 to 100. Growth studies count most, then EMG, then mechanics. It is a judgement, not a measurement.</p></li><li><i class="k num">×2</i><p><b>Weighted score</b>With several muscles, the score is their average. A muscle set to ×2 or ×3 counts double or triple.</p></li>
   <li><i class="k k-load"></i><p><b>White arrow</b>Where the weight pulls.</p></li><li><i class="k k-lever"></i><p><b>Grey line</b>The lever arm: the distance from the joint to that pull. Longer means heavier for the muscle.</p></li><li><i class="k k-pull"></i><p><b>Red line</b>The direction in which the muscle pulls.</p></li><li><i class="k k-close"></i><p><b>Close-up</b>Shows one muscle while it stretches, shortens and tightens. A length of 100% is the muscle at rest. The equipment turns to glass.</p></li></ul>
   <p>The tension curve is calculated from the movement: score × lever arm. Your own build and technique shift it a little.</p>
   <details class="fold"><summary>Limits of the research${icon('down')}</summary><div><p>EMG shows how active a muscle is, not how much it will grow. That is why trials that measured growth weigh more here.</p><ul class="src">${['vigotsky', 'wolf'].filter((s) => SOURCES[s]).map((s) => { const [a, t, u] = SOURCES[s]; return `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>${esc(a)}</small></li>`; }).join('')}</ul></div></details>

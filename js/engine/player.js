@@ -13,8 +13,9 @@ import * as pull from './moves-pull.js';
 import * as arms from './moves-arms.js';
 import * as legs from './moves-legs.js';
 import * as core from './moves-core.js';
+import * as more from './moves-more.js';
 
-const MOVES = { ...press, ...pull, ...arms, ...legs, ...core };
+const MOVES = { ...press, ...pull, ...arms, ...legs, ...core, ...more };
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), D = Math.PI / 180;
 const ease = (u) => u * u * (3 - 2 * u), inv = (y) => 0.5 - Math.sin(Math.asin(clamp(1 - 2 * y, -1, 1)) / 3);
 
@@ -135,8 +136,8 @@ export class Player {
 }
 /** What the white arrow stands for. */
 function loadName(ex, L) {
-  if (L.ground) return 'Body weight'; if (/cable/i.test(ex.gear)) return 'Cable'; if (/^(legRaise|lyingRaise|reverseCrunch|vup|lsit|deadBug|sideLying|climber|birdDog)$/.test(ex.move[0])) return 'Leg weight';
-  if (ex.move[0] === 'slider') return 'Drag'; return /weighted/.test(ex.id) || /barbell|dumbbell|kettlebell|plate|ez-bar|t-bar|trap bar|landmine|smith|tib bar/i.test(ex.gear) ? 'Weight' : /machine/i.test(ex.gear) ? 'Load' : 'Body weight';
+  if (L.ground) return 'Body weight'; if (/cable/i.test(ex.gear)) return 'Cable'; if (/^(legRaise|lyingRaise|reverseCrunch|vup|lsit|deadBug|sideLying|climber|birdDog|sideAdd|wipers)$/.test(ex.move[0])) return 'Leg weight'; if (/band/i.test(ex.gear)) return 'Band'; if (ex.move[0] === 'shinRaise' && ex.move[1].kind !== 'kb') return 'Foot weight';
+  if (/^(slider|sled)$/.test(ex.move[0])) return 'Drag'; return /weighted/.test(ex.id) || /barbell|dumbbell|kettlebell|plate|ez-bar|t-bar|trap bar|landmine|smith|tib bar|harness|roller/i.test(ex.gear) ? 'Weight' : /machine/i.test(ex.gear) ? 'Load' : 'Body weight';
 }
 /** Tension to glow: spread the middle of the range so a rise is easy to see. */
 export const glow = (v) => Math.pow(clamp(v), 1.25);

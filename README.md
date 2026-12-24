@@ -4,11 +4,13 @@ An interactive 3D muscle atlas for the gym. Tap a muscle on the body, see which 
 
 **Live:** https://axelsledz-afk.github.io/kinetic-atlas/
 
-- **35 muscles, 200 exercises.** Every muscle has a top 3 that opens to a top 10. Small muscles with few real options, such as the calves and neck, have a shorter list.
+- **35 muscles, 320 exercises.** Every muscle has a top 3 that opens to a top 10. Small muscles with few real options, such as the calves and neck, have a shorter list.
+- **Several muscles at once.** Choose the muscles you want to train together and see the exercises with the best weighted score. A muscle can count double or triple.
+- **A workout in your time.** Choose the minutes and the muscles, all together or in two halves, and get a complete workout with sets, rest and warm-up. Swap an exercise or ask for another version.
 - **Red means tension.** The redder and brighter a muscle, the more tension on it at that moment of the rep.
 - **Watch, turn, zoom.** Play or scrub the rep, turn the figure, or zoom in on the muscle to see it stretch and shorten.
 - **Forces and posture, on or off.** Forces show the load, the lever arm and the line of pull. Posture shows numbered cues on the body.
-- **Workout builder.** Collect exercises and see on the body which muscles you covered.
+- **Your own list.** Collect exercises yourself and see on the body which muscles you covered.
 - **Works on a phone**, with touch, and keeps working without 3D when a device does not support it.
 
 ## Run it
@@ -33,6 +35,20 @@ The studies behind a ranking are listed under each muscle and in `js/data/source
 
 The tension you see during a rep is calculated live from the posture of the figure and the direction of the load.
 
+The weighted score for several muscles is the average of their tension scores, in which a muscle set to ×2 or ×3 counts double or triple.
+
+## How a workout is made
+
+`js/plan.js` gives every exercise a price in minutes (setting up, the sets, the rest) and a value for the chosen muscles (from the tension scores, with less gain for every extra set). It then looks for the exercises and sets with the most value in the time you have. Its rules:
+
+- heavy exercises for several joints come first, small muscles last,
+- every muscle group you chose gets an exercise of its own, as long as the time allows,
+- at least a minute of rest, and longer for heavy exercises,
+- different movements over repeating the same one,
+- it stops at about 11 hard sets per muscle, because more adds little in one session.
+
+The address holds the whole choice, for example `#/plan/60/chest+triceps/back+biceps`, so a workout can be shared as a link.
+
 ## How it is built
 
 Plain HTML, CSS and ES modules with [three.js](https://threejs.org).
@@ -41,9 +57,12 @@ Plain HTML, CSS and ES modules with [three.js](https://threejs.org).
 | --- | --- |
 | `js/app.js` | Pages, navigation, controls |
 | `js/ui/` | Panels, lists and the tension curve |
+| `js/combo.js` | Several muscles at once: the weighted score |
+| `js/plan.js` | The workout maker: minutes and muscles in, a workout out |
 | `js/workout.js` | The workout, saved in the browser |
 | `js/data/push.js`, `pull.js`, `legs.js`, `core.js` | The exercises: movement, scores, texts |
 | `js/data/exercises.js` | Rankings, camera angles, similar exercises |
+| `js/data/gear.js` | Equipment filters |
 | `js/data/muscles.js`, `sources.js` | Muscles and studies |
 | `js/engine/moves-*.js` | The movements |
 | `js/engine/kit.js`, `gym.js` | Benches, racks, cables and machines |
@@ -53,7 +72,9 @@ Plain HTML, CSS and ES modules with [three.js](https://threejs.org).
 | `js/engine/stage.js`, `player.js`, `overlay.js` | Camera and light, playback, forces and posture |
 | `assets/body-hi.bin`, `body-lo.bin` | The anatomical model, for large screens and for phones |
 
-**Add an exercise:** copy an `X(...)` line in one of the four exercise files, choose a movement from `js/engine/moves-*.js`, and give it scores. It then appears in the rankings, the search and the workout builder.
+**Add an exercise:** copy an `X(...)` line in one of the four exercise files, choose a movement from `js/engine/moves-*.js`, and give it scores. It then appears in the rankings, the search and the workout maker.
+
+**After any change:** raise the number after `v=` everywhere in `index.html`. Browsers then load the new files at once and never mix them with old ones. A new script file also gets its own line in the list there.
 
 ## Credits
 

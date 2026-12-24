@@ -132,4 +132,86 @@ export default (X) => {
     'Direct neck work made necks 13% bigger in twelve weeks. Squats and deadlifts alone did not.',
     ['head|Move only your head, slowly.', 'hands|Hold the plate on the back of your head.', 'chest|Chest stays on the bench.'],
     ['Going too heavy.', 'Throwing your head back.']);
+
+  // --- more abs ---
+  X('toes-to-bar', 'Toes-to-Bar', 'Pull-up bar', 'legRaise', { high: true }, 'lower-abs:94 upper-abs:87 hip-flexors:89 obliques:56 lats:44 forearms:60 quads-center:52', '3 × 5–12', '2 min',
+    'The full hanging leg raise: your pelvis curls all the way up.',
+    ['hands|Hang with active shoulders.', 'hips|Curl your pelvis up, do not only lift your legs.', 'feet|Bring your feet to the bar without swinging.'],
+    ['Kicking up with momentum.', 'Dropping your legs on the way down.']);
+  X('captains-chair-leg-raise', 'Captain’s Chair Leg Raise', 'Captain’s chair', 'legRaise', { kind: 'chair' }, 'lower-abs:90 hip-flexors:87 upper-abs:74 obliques:50 quads-center:54', '3 × 8–15', '90 s',
+    'Straight legs make the lever longer than with bent knees, while your grip can rest.',
+    ['elbows|Press your forearms into the pads.', 'hips|Finish by curling your pelvis up.', 'knees|Keep your legs almost straight.'],
+    ['Arching your lower back.', 'Swinging your legs.']);
+  X('dragon-flag', 'Dragon Flag', 'Bench', 'reverseCrunch', { drag: true }, 'lower-abs:90 upper-abs:88 obliques:62 hip-flexors:58 lats:52 lower-back:30', '3 × 3–8', '2 min',
+    'One of the hardest ab exercises: lower your whole body like a plank.',
+    ['hands|Hold the bench behind your head.', 'core|Keep one straight line from shoulders to feet.', 'hips|Lower slowly, never bend at the hips.'],
+    ['Sagging in your lower back.', 'Starting here: master leg raises first.']);
+  X('reverse-crunch', 'Reverse Crunch', 'Bodyweight', 'reverseCrunch', { floor: true }, 'lower-abs:84 upper-abs:66 hip-flexors:48 obliques:46', '3 × 12–20', '60 s',
+    'Curl your pelvis off the floor and let your legs simply come along.',
+    ['hips|Roll your hips up towards your ribs.', 'knees|Keep your knees bent and still.', 'lowerback|Lower one vertebra at a time.'],
+    ['Swinging your legs.', 'Pushing with your hands.']);
+  X('standing-cable-crunch', 'Standing Cable Crunch', 'Cable', 'cableCrunch', { stand: true }, 'upper-abs:86 lower-abs:70 obliques:46 hip-flexors:28', '3 × 12–15', '60 s',
+    'The cable crunch for people who do not like to kneel.',
+    ['hands|Hold the rope beside your head.', 'core|Curl your ribs towards your pelvis.', 'hips|Keep your hips where they are.'],
+    ['Bowing from the hips.', 'Pulling with your arms.']);
+  X('table-top-crunch', 'Table-Top Crunch', 'Bodyweight', 'crunch', { legs: 'table' }, 'upper-abs:75 lower-abs:58 obliques:42 hip-flexors:32', '3 × 15–25', '45–60 s',
+    'Legs up at 90° keep your lower back on the floor.',
+    ['knees|Knees above your hips, shins level.', 'core|Curl your shoulders off the floor.', 'neck|Look up, do not pull on your head.'],
+    ['Letting your knees swing towards you.', 'Pulling on your neck.']);
+  X('long-lever-plank', 'Long-Lever Plank', 'Bodyweight', 'plank', { long: true }, 'upper-abs:78 lower-abs:76 obliques:66 serratus:52 glute-max:36', '3–4 × 15–40 s', '60 s',
+    'Elbows further forward make the plank much harder. No need for minutes.',
+    ['elbows|Elbows in front of your shoulders, under your eyes.', 'hips|Squeeze your glutes and tuck your pelvis.', 'core|Breathe while you stay tight.'],
+    ['Sagging in your lower back.', 'Pushing your hips up.']);
+  X('bear-plank', 'Bear Plank', 'Bodyweight', 'bear', {}, 'upper-abs:60 lower-abs:63 obliques:56 serratus:60 quads-outer:48 quads-inner:48 quads-center:44', '3 × 20–45 s', '45–60 s',
+    'Knees just off the floor. Looks easy, makes your whole trunk work.',
+    ['knees|Hover your knees a few centimetres above the floor.', 'lowerback|Keep your back flat like a table.', 'hands|Push the floor away.'],
+    ['Lifting your hips.', 'Holding your breath.']);
+  X('flutter-kicks', 'Flutter Kicks', 'Bodyweight', 'lyingRaise', { flutter: true }, 'hip-flexors:73 lower-abs:68 upper-abs:52 quads-center:50 obliques:36', '3 × 20–40 s', '45 s',
+    'Small, quick kicks keep your lower abs braced the whole time.',
+    ['lowerback|Press your lower back into the floor.', 'feet|Kick low and small.', 'knees|Keep your legs long.'],
+    ['Arching your back: lift your legs higher.', 'Big, slow swings.']);
+  X('heel-taps', 'Heel Taps', 'Bodyweight', 'heelTaps', {}, 'obliques:72 upper-abs:64 lower-abs:44', '3 × 20–30', '45 s',
+    'Shoulders off the floor, reach for one heel and then the other.',
+    ['core|Keep your shoulder blades off the floor.', 'hands|Reach along the floor to your heel.', 'neck|Keep your chin off your chest.'],
+    ['Resting between reps.', 'Moving only your arms.']);
+
+  // --- more obliques ---
+  X('cable-rotation', 'Cable Rotation', 'Cable', 'woodchop', { from: 'mid' }, 'obliques:89 upper-abs:46 lower-abs:40 glute-med:36 serratus:30', '3 × 10–15 / side', '60 s',
+    'Turning at chest height, straight against the line of the cable.',
+    ['hips|Turn your hips and back foot along.', 'hands|Keep your arms long in front of your chest.', 'core|Turn from your trunk, not your arms.'],
+    ['Pulling the handle with your arms.', 'Standing too close to the pulley.']);
+  X('cable-side-bend', 'Cable Side Bend', 'Cable', 'sideBend', { cable: true }, 'obliques:86 lower-back:52 forearms:40 upper-traps:30', '3 × 12–15 / side', '60 s',
+    'The low cable keeps pulling sideways, also when you stand upright.',
+    ['core|Bend straight to the side.', 'hips|Keep your hips still.', 'hands|Let the handle hang, do not pull with your arm.'],
+    ['Leaning forward.', 'Using both sides at once: they cancel out.']);
+  X('side-bend-45', '45° Side Bend', 'Roman chair', 'sideBend45', {}, 'obliques:88 lower-back:60 glute-med:52', '3 × 10–15 / side', '60 s',
+    'Your upper body is the weight. The obliques work from a full stretch.',
+    ['hips|Side of your hip on the pad.', 'core|Lower straight to the side, then lift up.', 'feet|One foot in front of the other.'],
+    ['Turning your chest to the floor.', 'Swinging up.']);
+  X('side-plank-dips', 'Side Plank Hip Dips', 'Bodyweight', 'plank', { side: true, dip: 0.13 }, 'obliques:86 glute-med:74 lower-back:42 upper-abs:36 lower-abs:36', '3 × 10–20 / side', '45–60 s',
+    'A side plank that moves: your lower side has to lift you every rep.',
+    ['elbows|Elbow under your shoulder.', 'hips|Lower your hip to just above the floor, then lift.', 'core|Keep your chest facing forward.'],
+    ['Rolling forward.', 'Resting on the floor.']);
+  X('side-plank-leg-raise', 'Side Plank Leg Raise', 'Bodyweight', 'plank', { side: true, raise: true, dip: 0.02 }, 'glute-med:90 obliques:83 lower-back:40 glute-max:44', '3 × 8–15 / side', '60 s',
+    'Both hips work at once. It gave the highest side-glute activity of all bodyweight moves in an EMG comparison.',
+    ['hips|Keep your hips high and stacked.', 'feet|Lift your top leg, toes pointing forward.', 'elbows|Elbow under your shoulder.'],
+    ['Letting your hips drop.', 'Turning your toes up.']);
+  X('windshield-wipers', 'Windshield Wipers', 'Bodyweight', 'wipers', {}, 'obliques:84 lower-abs:72 upper-abs:58 hip-flexors:52', '3 × 8–12', '60 s',
+    'Your legs swing from side to side while your trunk brakes them.',
+    ['hands|Spread your arms and press them into the floor.', 'knees|Straight legs are hard, bent knees are easier.', 'shoulders|Both shoulders stay down.'],
+    ['Letting your legs drop.', 'Turning your chest along.']);
+  X('landmine-rotation', 'Landmine Rotation', 'Landmine', 'landmineTwist', {}, 'obliques:82 upper-abs:46 front-delts:46 lower-abs:40 serratus:40', '3 × 8–12', '60–90 s',
+    'Swing the end of the bar from hip to hip with long arms.',
+    ['hands|Hold the end of the bar with both hands.', 'elbows|Arms stay almost straight.', 'hips|Let your hips and feet turn along a little.'],
+    ['Bending your arms to make it lighter.', 'Bending from your lower back.']);
+
+  // --- more neck ---
+  X('neck-side-machine', 'Neck Machine, Sideways', 'Machine', 'neckMachine', {}, 'neck:89 upper-traps:34', '2–3 × 12–20 / side', '60 s',
+    'Trains the side of your neck, safely guided. Useful for contact sports.',
+    ['head|Side of your head against the pad.', 'neck|Bring your ear towards your shoulder.', 'shoulders|Keep your shoulders low.'],
+    ['Fast or jerky reps.', 'Adding weight too quickly.']);
+  X('neck-harness', 'Neck Harness Extension', 'Neck harness', 'neckHarness', {}, 'neck:91 upper-traps:46', '2–3 × 15–25', '60–90 s',
+    'The plate hangs from a head strap, so you can add weight in small steps.',
+    ['hands|Lean forward, hands on your knees.', 'neck|Lower your chin slowly, then lift your head.', 'upperback|Keep your back still.'],
+    ['Moving your whole torso.', 'Starting heavy: begin with 2–5 kg.']);
 };

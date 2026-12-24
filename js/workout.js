@@ -1,10 +1,13 @@
 /** The visitor's own plan: kept in this browser only. */
 import { EXERCISES, TEMPLATES } from './data/exercises.js';
+import { facts, minutes, warmUp } from './plan.js';
 
 const KEY = 'kinetic_atlas_workout_v1';
 let plan = read(); const subs = new Set();
+/** Seconds as people say them. */
+export const pause = (s) => (s < 120 ? `${s} s` : `${+(s / 60).toFixed(1)} min`);
 
-function read() { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter((x) => x && EXERCISES[x.id]).map((x) => ({ id: x.id, sets: Math.min(12, Math.max(1, x.sets | 0 || 3)) })) : []; } catch { return []; } }
+function read() { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter((x) => x && Object.hasOwn(EXERCISES, x.id)).map((x) => ({ id: x.id, sets: Math.min(12, Math.max(1, x.sets | 0 || 3)), ...(typeof x.part === 'string' && x.part && { part: x.part.slice(0, 80) }), ...(x.rest >= 30 && x.rest <= 600 && { rest: Math.round(x.rest) }) })) : []; } catch { return []; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(plan)); } catch { /* private mode: keep it in memory */ } subs.forEach((f) => f(plan)); }
 
 export const Workout = {
@@ -16,7 +19,13 @@ export const Workout = {
   move(id, d) { const i = plan.findIndex((x) => x.id === id), j = i + d; if (i < 0 || j < 0 || j >= plan.length) return; [plan[i], plan[j]] = [plan[j], plan[i]]; save(); },
   clear() { const old = plan; plan = []; save(); return () => { plan = old; save(); }; },
   template(k) { const old = plan; plan = TEMPLATES[k][1].split(' ').map((s) => { const [id, n] = s.split(':'); return { id, sets: +n }; }); save(); return () => { plan = old; save(); }; },
+  /** A finished plan takes the place of the list: [{id, sets, rest, part}]. */
+  load(list) { const old = plan; plan = list.map((x) => ({ ...x })); save(); return () => { plan = old; save(); }; },
+  /** Whole minutes, warm-ups included. */
+  minutes() { return plan.length ? warmUp(60) + 2 * new Set(plan.map((x) => x.part).filter(Boolean)).size - (plan.some((x) => x.part) ? 2 : 0) + plan.reduce((s, x) => s + minutes(x.id, x.sets, x.rest), 0) : 0; },
   /** Hard sets per muscle: a full set when the exercise loads it well, half a set when it helps. */
   volume() { const v = {}; for (const { id, sets } of plan) for (const [m, s] of EXERCISES[id].top) { const k = s >= 70 ? 1 : s >= 45 ? 0.5 : 0; if (k) v[m] = (v[m] || 0) + k * sets; } return v; },
-  text() { return ['My workout', '', ...plan.map(({ id, sets }, i) => { const e = EXERCISES[id]; return `${i + 1}. ${e.name}: ${sets} × ${e.dose.split('×').pop().trim()}, rest ${e.rest}`; })].join('\n'); },
+  text() {
+    const out = [`My workout, about ${this.minutes()} min`]; let part; plan.forEach((x, i) => { const e = EXERCISES[x.id]; if (x.part !== part || !i) out.push('', ...(x.part ? [x.part] : [])); part = x.part; out.push(`${i + 1}. ${e.name}: ${x.sets} × ${facts(x.id).reps}, rest ${x.rest ? pause(x.rest) : e.rest}`); }); return out.join('\n');
+  },
 };

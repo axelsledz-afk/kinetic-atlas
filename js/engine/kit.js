@@ -52,7 +52,7 @@ export function rbox(w, h, d, r = 0.02, s = 4, crown = 0) {
 export const cyl = (r, h, seg = 24, r2) => { const g = new CylinderGeometry(r2 === undefined ? r : r2, r, h, seg); g.deleteAttribute('uv'); return g; };
 const lathe = (pts, seg = 40) => { const g = new LatheGeometry(pts.map((p) => new Vector2(p[0], p[1])), seg); g.deleteAttribute('uv'); return g; };
 
-const UP = V(0, 1, 0), _q = new Quaternion(), _a = V(), _b = V();
+const UP = V(0, 1, 0), _a = V();
 
 export class Kit {
   constructor() { this.root = new Group(); this.pend = new Map(); this.cables = []; this.bake = this.bake.bind(this); }
@@ -107,7 +107,7 @@ export class Kit {
   }
   /** Urethane dumbbell, handle along X. */
   dumbbell(rad = 0.062, w = 0.072) { const g = this.part(); this.add(cyl(0.0155, 0.13, 20), 'chrome', { r: [0, 0, 90], to: g }); for (const s of [-1, 1]) { const y = w / 2, b = 0.009; const h = lathe([[0.001, -y], [rad - b, -y], [rad - b * 0.3, -y + b * 0.3], [rad, -y + b], [rad, y - b], [rad - b * 0.3, y - b * 0.3], [rad - b, y], [rad * 0.6, y], [rad * 0.57, y - 0.004], [0.001, y - 0.004]], 40); h.rotateZ(-s * Math.PI / 2); this.add(h, 'iron', { p: [s * (0.065 + y), 0, 0], to: g }); const m = lathe([[rad * 0.60, 0], [rad * 0.63, 0.0008], [rad * 0.66, 0]], 40); m.rotateZ(-s * Math.PI / 2); this.add(m, 'mark', { p: [s * (0.065 + w), 0, 0], to: g }); } return g; }
-  kettlebell() { const g = this.part(); this.add(lathe([[0.001, -0.225], [0.055, -0.225], [0.085, -0.205], [0.103, -0.165], [0.1, -0.12], [0.078, -0.085], [0.045, -0.07], [0.001, -0.066]], 36), 'iron', { to: g }); this.add(sweep([[-0.055, -0.085, 0], [-0.068, -0.035, 0], [-0.045, 0, 0], [0.045, 0, 0], [0.068, -0.035, 0], [0.055, -0.085, 0]], { r: 0.0165, bend: 0.035, seg: 14 }), 'iron', { to: g }); return g; }
+  kettlebell() { const g = this.part(); const R = 0.099, ball = Array.from({ length: 22 }, (_, i) => { const a = (49 + i / 21 * 131) * Math.PI / 180; return [Math.max(0.001, R * Math.sin(a)), -0.161 - R * Math.cos(a)]; }); this.add(lathe([[0.001, -0.226], [0.069, -0.226], ...ball], 48), 'iron', { to: g }); this.add(sweep([[-0.055, -0.085, 0], [-0.068, -0.035, 0], [-0.045, 0, 0], [0.045, 0, 0], [0.068, -0.035, 0], [0.055, -0.085, 0]], { r: 0.0165, bend: 0.035, seg: 14 }), 'iron', { to: g }); return g; }
 
   // --- cables ---
   cable(r = 0.0032) { const m = new Mesh(cyl(1, 1, 8), MAT.cable); m.castShadow = false; m.userData.r = r; this.root.add(m); return m; }
@@ -139,11 +139,32 @@ export class Kit {
   straightbar(len = 0.5) { const g = this.part(); this.add(cyl(0.0135, len, 18), 'chrome', { r: [0, 0, 90], to: g }); for (const s of [-1, 1]) this.grip(len * 0.3, { p: [s * len * 0.34, 0, 0], rad: 0.0155, to: g }); this.add(sweep([[0, 0, 0], [0, 0.05, 0]], { r: 0.009, bend: 0 }), 'chrome', { to: g }); g.userData.top = 0.055; return g; }
   latbar(len = 1.2) { const g = this.part(), a = len / 2; this.add(sweep([[-a, -0.07, 0], [-a + 0.2, 0, 0], [a - 0.2, 0, 0], [a, -0.07, 0]], { r: 0.0135, bend: 0.06, seg: 16 }), 'chrome', { to: g }); for (const s of [-1, 1]) this.grip(0.2, { p: [s * (a - 0.105), -0.036, 0], r: [0, 0, s * -19.3], rad: 0.0158, to: g }); this.add(sweep([[0, 0, 0], [0, 0.055, 0]], { r: 0.009, bend: 0 }), 'chrome', { to: g }); g.userData.top = 0.06; return g; }
   /** Bar with two parallel (palms-facing) grips, `w` apart. */
-  neutralbar(w = 0.2) { const g = this.part(), a = w / 2; this.add(sweep([[-a, 0, 0], [-a, 0.05, 0], [-a * 0.3, 0.1, 0], [a * 0.3, 0.1, 0], [a, 0.05, 0], [a, 0, 0]], { r: 0.0115, bend: 0.03, seg: 12 }), 'chrome', { to: g }); for (const s of [-1, 1]) this.grip(0.13, { p: [s * a, 0, 0], r: [0, 90, 0], to: g }); this.add(new SphereGeometry(0.012, 12, 8), 'chrome', { p: [0, 0.112, 0], to: g }); g.userData.top = 0.12; return g; }
+  neutralbar(w = 0.2) { const g = this.part(), a = w / 2, h = 0.088; for (const s of [-1, 1]) { this.add(sweep([[s * a, 0, 0.066], [s * a, h * 0.45, 0.07], [s * a * 0.94, h, 0.03], [s * a * 0.94, h, -0.03], [s * a, h * 0.45, -0.07], [s * a, 0, -0.066]], { r: 0.0065, bend: 0.03, seg: 10 }), 'chrome', { to: g }); this.grip(0.128, { p: [s * a, 0, 0], r: [0, 90, 0], to: g }); } this.add(sweep([[-a * 0.94 - 0.004, h, 0], [a * 0.94 + 0.004, h, 0]], { r: 0.0115, bend: 0, seg: 12 }), 'chrome', { to: g }); this.add(new SphereGeometry(0.013, 12, 8), 'chrome', { p: [0, h + 0.012, 0], to: g }); g.userData.top = h + 0.02; return g; }
 }
-/** Two rope ends that follow the hands. */
+/** A tube that is bent again every frame: ropes, bands and chains. Its centre line runs through `pts`. */
+export class Flex {
+  constructor(kit, r = 0.0135, mat = 'rope', n = 26, m = 10) {
+    this.r = r; this.n = n; this.m = m; const g = this.geo = new BufferGeometry(), I = []; g.setAttribute('position', new BufferAttribute(new Float32Array(n * m * 3), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(n * m * 3), 3));
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < m; k++) { const a = i * m + k, b = i * m + (k + 1) % m; I.push(a, b, a + m, b, b + m, a + m); } g.setIndex(I);
+    this.mesh = new Mesh(g, MAT[mat]); this.mesh.castShadow = true; this.mesh.frustumCulled = false; kit.root.add(this.mesh); (kit.flex || (kit.flex = [])).push(this); this.line = Array.from({ length: n }, () => V());
+  }
+  /** Smooth curve through the points (Catmull-Rom). */
+  set(pts) {
+    const { n, m, r, line } = this, P = this.geo.attributes.position, N = this.geo.attributes.normal, c = pts.length - 1;
+    for (let i = 0; i < n; i++) { const t = i / (n - 1) * c, k = Math.min(c - 1, Math.floor(t)), u = t - k, a = pts[Math.max(0, k - 1)], b = pts[k], d = pts[k + 1], e = pts[Math.min(c, k + 2)]; for (const x of ['x', 'y', 'z']) line[i][x] = 0.5 * (2 * b[x] + (d[x] - a[x]) * u + (2 * a[x] - 5 * b[x] + 4 * d[x] - e[x]) * u * u + (3 * b[x] - a[x] - 3 * d[x] + e[x]) * u * u * u); }
+    _y.set(0.31, 0.21, 0.93); for (let i = 0; i < n; i++) { _t.copy(line[Math.min(n - 1, i + 1)]).sub(line[Math.max(0, i - 1)]).normalize(); _y.addScaledVector(_t, -_y.dot(_t)).normalize(); _x.crossVectors(_y, _t); for (let k = 0; k < m; k++) { const a = k / m * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a), o = i * m + k, nx = _x.x * ca + _y.x * sa, ny = _x.y * ca + _y.y * sa, nz = _x.z * ca + _y.z * sa; N.setXYZ(o, nx, ny, nz); P.setXYZ(o, line[i].x + nx * r, line[i].y + ny * r, line[i].z + nz * r); } }
+    P.needsUpdate = N.needsUpdate = true; return this;
+  }
+}
+const _t = V(), _x = V(), _y = V();
+/** Triceps rope: two ends that run through the fists and bend towards the cable. `from`: 1 = the rope enters the fist on the thumb side, -1 = on the little-finger side. */
 export class Rope {
-  constructor(kit) { this.kit = kit; this.seg = [0, 1].map(() => { const m = new Mesh(cyl(1, 1, 12), MAT.rope); m.castShadow = true; m.userData.r = 0.0135; kit.root.add(m); return m; }); this.end = [0, 1].map(() => { const g = kit.part(); kit.add(lathe([[0.001, -0.022], [0.018, -0.022], [0.021, -0.012], [0.021, 0.014], [0.015, 0.022], [0.001, 0.022]], 20), 'rubber', { to: g }); return g; }); this.knot = kit.part(); kit.add(new SphereGeometry(0.02, 14, 10), 'chrome', { to: this.knot }); }
-  /** top = cable end, hands = [grip, axis] per side; the rope runs through the fist. */
-  set(top, hands) { this.knot.position.copy(top); hands.forEach(([g, ax], i) => { const t = _b.copy(g).addScaledVector(ax, -0.075); this.kit.span(this.seg[i], top, t); this.end[i].position.copy(t); this.end[i].quaternion.copy(_q.setFromUnitVectors(UP, _a.copy(ax))); }); }
+  constructor(kit, { from = 1 } = {}) {
+    this.from = from; this.seg = [0, 1].map(() => new Flex(kit)); this.end = [0, 1].map(() => { const g = kit.part(); kit.add(lathe([[0.001, -0.022], [0.018, -0.022], [0.021, -0.012], [0.021, 0.014], [0.015, 0.022], [0.001, 0.022]], 20), 'rubber', { to: g }); return g; }); this.knot = kit.part(); kit.add(new SphereGeometry(0.02, 14, 10), 'chrome', { to: this.knot });
+  }
+  /** top = cable end, hands = grips with centre g and axis a. `bow`: how far both arms of the rope swing out, to pass beside the head. */
+  set(top, hands, bow = 0) {
+    this.knot.position.copy(top); const mid = hands[0].g.clone().add(hands[1].g).multiplyScalar(0.5);
+    hands.forEach(({ g, a }, i) => { const d = this.from, at = (s) => g.clone().addScaledVector(a, s * d), l = top.distanceTo(g), out = at(0.05), bend = at(0.05 + Math.min(0.055, l * 0.24)).lerp(top, 0.2), t = at(-0.066); const s = g.clone().sub(mid).normalize(), far = (q, b) => bend.clone().lerp(top, q).addScaledVector(s, bow * b); this.seg[i].set(bow ? [at(-0.05), g.clone(), out, far(0, 0.35), far(0.42, 1), far(0.78, 0.7), top.clone()] : [at(-0.05), g.clone(), out, bend, far(0.55, 0), top.clone()]); this.end[i].position.copy(t); this.end[i].quaternion.setFromUnitVectors(UP, _a.copy(a).multiplyScalar(d)); });
+  }
 }

@@ -11,10 +11,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..750&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
-  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <!-- The number after v= keeps old and new files apart in the browser's cache. Changed a script or the styles? Raise it everywhere in this file. -->
+  <link rel="stylesheet" href="styles.css?v=4" />
+  <script type="importmap">{ "imports": {
+    "three": "./vendor/three.module.min.js",
+    "./js/combo.js": "./js/combo.js?v=4", "./js/plan.js": "./js/plan.js?v=4", "./js/workout.js": "./js/workout.js?v=4",
+    "./js/data/core.js": "./js/data/core.js?v=4", "./js/data/exercises.js": "./js/data/exercises.js?v=4", "./js/data/gear.js": "./js/data/gear.js?v=4", "./js/data/legs.js": "./js/data/legs.js?v=4",
+    "./js/data/muscles.js": "./js/data/muscles.js?v=4", "./js/data/pull.js": "./js/data/pull.js?v=4", "./js/data/push.js": "./js/data/push.js?v=4", "./js/data/sources.js": "./js/data/sources.js?v=4",
+    "./js/engine/body.js": "./js/engine/body.js?v=4", "./js/engine/gym.js": "./js/engine/gym.js?v=4", "./js/engine/kit.js": "./js/engine/kit.js?v=4", "./js/engine/moves-arms.js": "./js/engine/moves-arms.js?v=4",
+    "./js/engine/moves-core.js": "./js/engine/moves-core.js?v=4", "./js/engine/moves-legs.js": "./js/engine/moves-legs.js?v=4", "./js/engine/moves-more.js": "./js/engine/moves-more.js?v=4", "./js/engine/moves-press.js": "./js/engine/moves-press.js?v=4",
+    "./js/engine/moves-pull.js": "./js/engine/moves-pull.js?v=4", "./js/engine/moves.js": "./js/engine/moves.js?v=4", "./js/engine/overlay.js": "./js/engine/overlay.js?v=4", "./js/engine/player.js": "./js/engine/player.js?v=4",
+    "./js/engine/rig.js": "./js/engine/rig.js?v=4", "./js/engine/stage.js": "./js/engine/stage.js?v=4", "./js/engine/tension.js": "./js/engine/tension.js?v=4",
+    "./js/ui/curve.js": "./js/ui/curve.js?v=4", "./js/ui/panels.js": "./js/ui/panels.js?v=4", "./js/ui/plans.js": "./js/ui/plans.js?v=4"
+  } }</script>
   <link rel="modulepreload" href="vendor/three.module.min.js" />
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </head>
 <body>
   <div class="app" id="app" data-mode="atlas">
@@ -75,6 +86,7 @@
         <button type="button" class="ask" id="ask" aria-haspopup="dialog" aria-label="How to read this atlas"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg><span>Help</span></button>
       </nav>
       <div class="scroll" id="scroll"><div class="page" id="page"></div></div>
+      <div class="dock" id="dock" role="group" aria-label="Your choice" aria-live="polite" hidden></div>
     </aside>
   </div>
 
@@ -91,6 +103,7 @@
     <symbol id="i-pose" viewBox="0 0 24 24"><circle cx="12" cy="4.800" r="2.100"/><path d="M5.500 9.800h13M12 9.800v5.200M12 15l-3.600 6M12 15l3.600 6"/></symbol>
     <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.300"/><path d="m15.300 15.300 5 5M10.500 7.900v5.200M7.900 10.500h5.200"/></symbol>
     <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3.500v4.200h-4.200"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.500h15M15 4.500l4 4-4 4M20 15.500H5M9 11.500l-4 4 4 4"/></symbol>
     <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></symbol>
     <symbol id="i-body" viewBox="0 0 24 24"><circle cx="12" cy="4.600" r="2.200"/><path d="M7.200 9.200c3-1 6.600-1 9.600 0l1.600 6M7.200 9.200l-1.600 6M9.300 9.200l-.3 12M14.700 9.200l.3 12M9.200 15.200h5.600"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M3.500 9.500v5M6.500 7v10M17.500 7v10M20.500 9.500v5M6.500 12h11"/></symbol>

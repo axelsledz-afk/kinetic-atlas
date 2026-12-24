@@ -37,5 +37,9 @@ export const SOURCES = {
   'kinoshita-calf': ['Kinoshita et al., 2023', 'Triceps surae hypertrophy is greater after standing versus seated calf raises', 'https://pubmed.ncbi.nlm.nih.gov/38156065/'],
   conley: ['Conley et al., 1997', 'Specificity of resistance training responses in neck muscle size and strength', 'https://pubmed.ncbi.nlm.nih.gov/9189733/'],
   vigotsky: ['Vigotsky et al., 2022', 'Surface EMG amplitude is not a validated predictor of muscle hypertrophy', 'https://pubmed.ncbi.nlm.nih.gov/35006527/'],
+  iversen: ['Iversen et al., 2021', 'No time to lift? Designing time-efficient training programs for strength and hypertrophy', 'https://pubmed.ncbi.nlm.nih.gov/34125411/'],
+  singer: ['Singer et al., 2024', 'Give it a rest: rest between sets and muscle growth, systematic review and meta-analysis', 'https://pubmed.ncbi.nlm.nih.gov/39205815/'],
+  remmert: ['Remmert et al., 2025, preprint', 'Is there too much of a good thing? Sets per session, muscle growth and strength', 'https://sportrxiv.org/index.php/server/preprint/view/537'],
+  nunes: ['Nunes et al., 2021', 'Exercise order, strength and muscle growth: systematic review and meta-analysis', 'https://pubmed.ncbi.nlm.nih.gov/32077380/'],
   wolf: ['Wolf et al., 2025', 'Lengthened partial repetitions versus full range of motion', 'https://pubmed.ncbi.nlm.nih.gov/39959841/'],
 };
