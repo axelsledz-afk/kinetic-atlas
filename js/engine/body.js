@@ -52,7 +52,7 @@ vec3 fibre(vec2 z, float K, float jit){
 
 const FRAG_PARS = /* glsl */`
 varying vec4 vAux; varying vec2 vZ; varying vec4 vPart; varying vec3 vRest; flat varying float vId, vK;
-uniform float uMute, uTime, uZoom, uGlow; uniform vec3 uHot; uniform vec2 uRA;
+uniform float uMute, uTime, uZoom, uGlow, uTendonGlow, uIsoPulse; uniform vec3 uHot, uHotLo, uHotHi; uniform vec2 uRA;
 vec3 gF; float gAct, gSel, gTen, gAO;
 ` + FIBRE;
 
@@ -67,23 +67,25 @@ const MUSCLE_COLOR = /* glsl */`
   vec3 deep = rest * vec3(.46, .36, .36);
   vec3 flesh = mix(deep, rest * 1.18, hh) * (.86 + .28 * n1);
   float a1 = smoothstep(.02, .85, gAct);
-  vec3 hot = mix(vec3(.46, .022, .012), vec3(.86, .022, .008), smoothstep(.3, 1., gAct)) * (.40 + .72 * hh);
+  vec3 hot = mix(uHotLo, uHotHi, smoothstep(.3, 1., gAct)) * (.40 + .72 * hh);
   flesh = mix(flesh, hot, a1);
   vec3 tend = vec3(.60, .515, .42) * (.80 + .26 * gF.x) * mix(1., .72, uMute);
-  tend = mix(tend, tend * vec3(1.05, .55, .46), a1 * .55);
+  tend = mix(tend, mix(tend * 1.1, uHotHi * 1.15, .68), a1 * (.38 + .54 * uTendonGlow));
   vec3 col = mix(flesh, tend, gTen * .92);
   col *= mix(1., .80, uMute * (1. - a1));
   col *= mix(vec3(.55,.42,.42), vec3(1.), smoothstep(.0, .75, gAO));
-  col = mix(col, col * 1.5 + vec3(.035,.008,.006), clamp(gSel, 0., 1.) * .55);
+  col = mix(col, col * 1.45 + uHot * .05, clamp(gSel, 0., 1.) * .55);
   diffuseColor.rgb = col;
 `;
 const MUSCLE_EMIS = /* glsl */`
   { float fr = clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
-    float e = pow(clamp(gAct, 0., 1.3), 1.9) * (1. - gTen * .8) * mix(.05, 1., pow(gF.x, 1.7)) * mix(.30, 1., smoothstep(.05, .7, gAO)) * (.86 + .28 * vn(vRest * 34.));
+    float tenKeep = 1. - gTen * mix(.80, .14, uTendonGlow);
+    float e = pow(clamp(gAct, 0., 1.3), 1.85) * tenKeep * mix(.08, 1., pow(gF.x, 1.55)) * mix(.32, 1., smoothstep(.05, .7, gAO)) * (.86 + .28 * vn(vRest * 34.));
     float pulse = 1.;
-    if (uZoom > .01) { float w = vAux.z * 6. - uTime * (.45 + .9 * gAct), b = .5 + .5 * sin(w * 6.2831); pulse = mix(1., .80 + .46 * b * b, uZoom * smoothstep(.05, .4, gAct)); }
-    totalEmissiveRadiance += uHot * e * uGlow * pulse * (.36 + .84 * fr * fr) * 1.12;
-    totalEmissiveRadiance += vec3(.9, .16, .12) * clamp(gSel, 0., 1.) * pow(1. - fr, 2.2) * .55; }
+    float pAmt = max(uZoom, uIsoPulse * .78);
+    if (pAmt > .01) { float w = vAux.z * 6. - uTime * (.45 + .9 * gAct), b = .5 + .5 * sin(w * 6.2831); pulse = mix(1., .80 + .46 * b * b, pAmt * smoothstep(.05, .4, gAct)); }
+    totalEmissiveRadiance += uHot * e * uGlow * pulse * (.38 + .82 * fr * fr) * 1.12;
+    totalEmissiveRadiance += uHot * clamp(gSel, 0., 1.) * pow(1. - fr, 2.2) * .60; }
 `;
 const NORMAL_BUMP = /* glsl */`
   { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * faceDirection;
@@ -119,7 +121,7 @@ function hook(mat, uniforms, { depth = false, bone = false } = {}) {
     if (!depth) f = f.replace('#include <aomap_fragment>', `{ float ao = smoothstep(-.05, .95, gAO); reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao; reflectedLight.directSpecular *= smoothstep(.05,.6,gAO) * (1. - .55 * smoothstep(.2, .9, gAct)); reflectedLight.indirectSpecular *= 1. - .5 * smoothstep(.2, .9, gAct); reflectedLight.directDiffuse *= mix(.45, 1., ao); }`);
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => (depth ? 'd' : bone ? 'b' : 'm') + 'katl3';
+  mat.customProgramCacheKey = () => (depth ? 'd' : bone ? 'b' : 'm') + 'katl4';
   return mat;
 }
 
@@ -161,7 +163,9 @@ export class Body {
     if (eye) { const mn = [9, 9, 9], mx = [-9, -9, -9]; for (let i = eye.v[0]; i < eye.v[0] + eye.v[1]; i++) for (let k = 0; k < 3; k++) { const x = d.P[i * 4 + k] / 65535 * head.ext + head.min[k]; mn[k] = Math.min(mn[k], x); mx[k] = Math.max(mx[k], x); } ec.set((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2); }
 
     this.shared = { tBones: { value: this.boneTex }, tPart: { value: this.partTex }, uNT: { value: head.nt }, uMin: { value: new Vector3(...head.min) }, uExt: { value: head.ext },
-      uMute: { value: 0 }, uTime: { value: 0 }, uZoom: { value: 0 }, uGlow: { value: 1.0 }, uHot: { value: new Color(1.0, .020, .010) }, uBump: { value: 1 }, uEye: { value: ec }, uRA: { value: new Vector2(...['upper-abs', 'lower-abs'].map((id) => head.parts.findIndex((p) => head.app[p.a] === id && /rectus/.test(p.n)))) } };
+      uMute: { value: 0 }, uTime: { value: 0 }, uZoom: { value: 0 }, uGlow: { value: 1.0 }, uTendonGlow: { value: 0.0 }, uIsoPulse: { value: 0.0 },
+      uHot: { value: new Color(1.0, 0.04, 0.14) }, uHotLo: { value: new Color(0.46, 0.025, 0.055) }, uHotHi: { value: new Color(0.88, 0.045, 0.155) },
+      uBump: { value: 1 }, uEye: { value: ec }, uRA: { value: new Vector2(...['upper-abs', 'lower-abs'].map((id) => head.parts.findIndex((p) => head.app[p.a] === id && /rectus/.test(p.n)))) } };
     const isB = (p) => p.l === 'b';
     // buried muscles that are only drawn when the layer above them is made see-through
     head.parts.forEach((p) => { p.deep = /pectoralis minor|rhomboid|internal oblique|quadratus lumborum|multifidus/i.test(p.n) && p.l === 'd'; });

@@ -51,6 +51,9 @@ const PROFILE = {
   'pendulum|hip': [0.5, 0.8, 1], 'donkeyCalf|ankle': [0.8, 1, 0.85], 'dbCalf|ankle': [0.8, 1, 0.85], 'shinRaise|ankle': [0.7, 0.9, 1], 'wristBack|wrist': [0.75, 1, 0.8], 'neckMachine|neck': [0.85, 1, 0.9],
   'heelTaps|spine': [1, 0.7, 1], 'wipers|spine': [1, 0.55, 1], 'landmineTwist|spine': [1, 0.6, 1], 'sideBend45|spine': [0.75, 1, 0.7],
   'preacherCurl|elbow': [0.95, 1, 0.5], 'wristCurl|wrist': [0.75, 1, 0.8], 'handstand|shoulder': [0.55, 0.9, 1], 'benchDip|shoulder': [0.4, 0.8, 1],
+  'plyoJump|knee': [0.55, 1, 0.72], 'plyoJump|hip': [0.52, 1, 0.70], 'plyoJump|ankle': [0.65, 1, 0.82], 'plyoJump|spine': [0.6, 0.9, 0.75],
+  'plyoUpper|shoulder': [0.5, 1, 0.65], 'plyoUpper|elbow': [0.5, 1, 0.68], 'plyoUpper|scap': [0.5, 1, 0.70], 'plyoUpper|spine': [0.55, 1, 0.72], 'plyoUpper|wrist': [0.65, 1, 0.80],
+  'stabMove|spine': [0.75, 1, 0.85], 'stabMove|shoulder': [0.68, 1, 0.82], 'stabMove|hip': [0.68, 1, 0.82], 'stabMove|knee': [0.65, 1, 0.80], 'stabMove|neck': [0.72, 1, 0.85],
 };
 const through = ([a, b, c], p) => (p < 0.5 ? lerp(a, b, p * 2) : lerp(b, c, p * 2 - 1));
 const soft = (k, p) => through(k, p) * 0.6 + through(k, clamp(p - 0.12)) * 0.2 + through(k, clamp(p + 0.12)) * 0.2;

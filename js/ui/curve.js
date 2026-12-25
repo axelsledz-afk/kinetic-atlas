@@ -6,13 +6,19 @@ const NS = 'http://www.w3.org/2000/svg', el = (t, a = {}) => { const e = documen
 export class Curve {
   constructor(box, { onScrub, onJump }) {
     this.box = box; this.on = { onScrub, onJump }; const s = this.svg = el('svg', { 'aria-hidden': 'true' }); box.append(s);
-    s.innerHTML = '<defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f5402c" stop-opacity=".42"/><stop offset="1" stop-color="#f5402c" stop-opacity=".04"/></linearGradient></defs>';
-    this.area = el('path', { fill: 'url(#cg)' }); this.line = el('path', { fill: 'none', stroke: '#f5402c', 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }); this.base = el('line', { stroke: 'rgba(255,255,255,.2)' });
-    this.peak = el('g', { class: 'pk' }); this.peakT = el('text', { 'text-anchor': 'middle' }); this.peakD = el('circle', { r: 3, fill: '#0b0c0e', stroke: '#f5402c', 'stroke-width': 2 }); this.peak.append(this.peakD, this.peakT);
+    s.innerHTML = '<defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f43f5e" stop-opacity=".42"/><stop offset="1" stop-color="#f43f5e" stop-opacity=".04"/></linearGradient></defs>';
+    this.stops = [...s.querySelectorAll('#cg stop')];
+    this.area = el('path', { fill: 'url(#cg)' }); this.line = el('path', { fill: 'none', stroke: '#f43f5e', 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }); this.base = el('line', { stroke: 'rgba(255,255,255,.2)' });
+    this.peak = el('g', { class: 'pk' }); this.peakT = el('text', { 'text-anchor': 'middle' }); this.peakD = el('circle', { r: 3, fill: '#0b0c0e', stroke: '#f43f5e', 'stroke-width': 2 }); this.peak.append(this.peakD, this.peakT);
     this.l = el('text', { x: 0 }); this.r = el('text', { 'text-anchor': 'end' }); this.head = el('g'); this.stem = el('line', { stroke: '#fff', 'stroke-width': 1.6 }); this.knob = el('circle', { r: 7, fill: '#fff' }); this.head.append(this.stem, this.knob); s.append(this.base, this.area, this.line, this.l, this.r, this.peak, this.head);
     let down = null; const x = (e) => { const b = box.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - b.left - this.m) / (b.width - 2 * this.m))); };
     box.addEventListener('pointerdown', (e) => { box.setPointerCapture(e.pointerId); down = e.clientX; const b = box.getBoundingClientRect(), y = e.clientY - b.top, v = x(e); if (y > b.height - 15 && (v < 0.24 || v > 0.76)) { this.on.onJump(v < 0.5 ? 0 : 1); down = null; } else if (this.pk !== null && y < 16 && Math.abs(v - this.pk) < 0.12) { this.on.onJump(this.pk); down = null; } else this.on.onScrub(v); });
     box.addEventListener('pointermove', (e) => { if (down !== null) this.on.onScrub(x(e)); }); const up = () => { down = null; }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); this.m = 8; new ResizeObserver(() => this.draw()).observe(box);
+  }
+  setColor(hex) {
+    for (const st of this.stops) st.setAttribute('stop-color', hex);
+    this.line.setAttribute('stroke', hex);
+    this.peakD.setAttribute('stroke', hex);
   }
   /** T: curve over phase p; flip: p runs from short to long. */
   set({ T, flip, peak, left, right, flat }) { this.d = { T, flip, left, right }; this.pk = flat ? null : flip ? 1 - peak : peak; this.draw(); }

@@ -22,12 +22,12 @@ const total = (sel) => sel.reduce((s, [, w]) => s + w, 0);
 export const weigh = (sel, get) => sel.reduce((s, [m, w]) => s + w * (get(m) || 0), 0) / (total(sel) || 1);
 
 const memo = new Map();
-/** {list: the ten best exercises that train every chosen muscle, split: a few exercises that cover them better together}. */
-export function comboOf(sel) {
-  const key = keyOf(sel); if (memo.has(key)) return memo.get(key);
-  const all = ranked().map((e) => ({ id: e.id, load: e.load, score: weigh(sel, (m) => e.load[m]) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score), list = all.filter((x) => sel.every(([m]) => x.load[m] >= WORKS)).slice(0, 10);
-  const r = { sel: sel.map((x) => [...x]), key, list: list.map((x) => ({ id: x.id, score: Math.round(x.score) })), split: sel.length > 1 ? cover(sel, all) : null };
-  if (r.split && list.length && r.split.score < r.list[0].score + 5) r.split = null; if (memo.size > 60) memo.clear(); memo.set(key, r); return r;
+/** {list: the ten best exercises that train every chosen muscle in the active modality, split: a few exercises that cover them better together}. */
+export function comboOf(sel, mod = 'strength') {
+  const key = keyOf(sel), mkey = `${mod}|${key}`; if (memo.has(mkey)) return memo.get(mkey);
+  const all = ranked(mod).map((e) => ({ id: e.id, load: e.load, score: weigh(sel, (m) => e.load[m]) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score), list = all.filter((x) => sel.every(([m]) => x.load[m] >= WORKS)).slice(0, 10);
+  const r = { sel: sel.map((x) => [...x]), key, mod, list: list.map((x) => ({ id: x.id, score: Math.round(x.score) })), split: sel.length > 1 ? cover(sel, all) : null };
+  if (r.split && list.length && r.split.score < r.list[0].score + 5) r.split = null; if (memo.size > 80) memo.clear(); memo.set(mkey, r); return r;
 }
 /** The best pair, and a third or fourth exercise only when that adds a lot. */
 function cover(sel, all) {

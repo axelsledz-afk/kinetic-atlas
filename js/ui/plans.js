@@ -1,7 +1,8 @@
 /** The workout builder in the panel: choosing time and muscles, and the finished plan. */
 import { EXERCISES } from '../data/exercises.js';
+import { MODALITIES } from '../data/modalities.js';
 import { SOURCES } from '../data/sources.js';
-import { EXAMPLES, KIT, MAIN, REST, TIMES, TRAIN, facts, names, target, writePlan } from '../plan.js';
+import { EXAMPLES, KIT, MAIN, PLAN_MODS, REST, TIMES, TRAIN, facts, names, target, writePlan } from '../plan.js';
 import { pause } from '../workout.js';
 import { esc, fold, icon, volume } from './panels.js';
 
@@ -16,6 +17,7 @@ export function build(cfg, half) {
   const two = cfg.parts.length > 1, each = cfg.min / cfg.parts.length, chip = (k) => { const at = cfg.parts.findIndex((p) => p.includes(k)); return `<button type="button" class="chip${at >= 0 && at !== half ? ' other' : ''}" data-grp="${k}" aria-pressed="${at === half}"${at >= 0 && at !== half ? ` aria-label="${esc(target(k)[0])}, in the ${PARTS[1][at].toLowerCase()}"` : ''}>${esc(target(k)[0])}${at >= 0 && at !== half ? `<sup>${at + 1}</sup>` : ''}</button>`; };
   const extra = cfg.parts.flat().filter((k) => !TRAIN[k]), more = [...REST, ...extra], open = more.some((k) => cfg.parts.flat().includes(k)), times = TIMES.includes(cfg.min) ? TIMES : [...TIMES, cfg.min].sort((a, b) => a - b);
   return `<h1 tabindex="-1">Build a workout</h1>
+    <section class="grp"><h2 id="b-focus">Training focus</h2><div class="chips" role="group" aria-labelledby="b-focus">${Object.entries(PLAN_MODS).map(([k, n]) => `<button type="button" class="chip" data-planmod="${k}" aria-pressed="${k === (cfg.mod || 'strength')}">${esc(n)}</button>`).join('')}</div></section>
     <section class="grp"><h2 id="b-time">Minutes</h2><div class="times" role="group" aria-labelledby="b-time">${times.map((m) => `<button type="button" data-min="${m}" aria-pressed="${m === cfg.min}" aria-label="${m} minutes">${m}</button>`).join('')}</div></section>
     <section class="grp"><div class="head"><h2>Muscles</h2><div class="seg" role="group" aria-label="One workout or two halves"><button type="button" data-halves="1" aria-pressed="${!two}">All together</button><button type="button" data-halves="2" aria-pressed="${two}">Two halves</button></div></div>
     ${two ? `<div class="halves" role="group" aria-label="Which half to fill">${cfg.parts.map((p, i) => `<button type="button" data-half="${i}" aria-pressed="${i === half}"><small>${PARTS[0][i]} ${+each.toFixed(1)} min</small><b${p.length ? '' : ' class="empty"'}>${p.length ? esc(names(p)) : 'Choose muscles'}</b></button>`).join('')}</div>` : ''}
@@ -35,8 +37,9 @@ const HOW = `<p>Every exercise costs minutes: setting up, the sets and the rest.
 /** The finished workout. */
 export function plan(p, cfg) {
   const back = `#/build/${writePlan({ ...cfg, v: 0, swaps: {} })}`, two = p.parts.length > 1, spare = p.parts.some((q) => q.enough), missed = p.parts.flatMap((q) => q.missed); let n = 0;
-  const row = (x, a, i) => { const e = EXERCISES[x.id]; n++; return `<li><a href="#/exercise/${x.id}" data-ex="${x.id}"><span class="pos">${n}</span><span><b>${esc(e.name)}</b><small>${esc(dose(x.id, x.sets))} · rest ${pause(x.rest)}</small></span></a><b class="mn">${x.min}<small>min</small></b><button type="button" class="rm" data-swap="${a}.${i}" aria-label="Swap ${esc(e.name)} for another exercise">${icon('swap')}</button></li>`; };
-  return `<a class="crumb" href="${back}">${icon('back')}Change</a><h1 tabindex="-1">${cfg.min} min workout</h1>
+  const row = (x, a, i) => { const e = EXERCISES[x.id], tag = cfg.mod === 'mix' ? `<span class="mod-tag" data-m="${e.mod}">${esc(MODALITIES[e.mod]?.short || e.mod)}</span>` : ''; n++; return `<li><a href="#/exercise/${x.id}" data-ex="${x.id}"><span class="pos">${n}</span><span><b>${esc(e.name)}${tag}</b><small>${esc(dose(x.id, x.sets))} · rest ${pause(x.rest)}</small></span></a><b class="mn">${x.min}<small>min</small></b><button type="button" class="rm" data-swap="${a}.${i}" aria-label="Swap ${esc(e.name)} for another exercise">${icon('swap')}</button></li>`; };
+  const focusLbl = PLAN_MODS[cfg.mod || 'strength'];
+  return `<a class="crumb" href="${back}">${icon('back')}Change</a><h1 tabindex="-1">${cfg.min} min ${esc(focusLbl.toLowerCase())}</h1>
     <p class="lead">${two ? '' : `${esc(names(p.parts[0].keys))}. `}${p.count} exercise${p.count > 1 ? 's' : ''}, ${p.sets} sets.</p>
     ${missed.length ? `<p class="note">No time left for ${esc(plenty(missed))}. Take more minutes or fewer muscles.</p>` : spare ? `<p class="note">${p.total} minutes ${two ? 'are' : 'is'} enough here. More sets for the same muscles add little, so add a muscle if you want to use all ${cfg.min}.</p>` : ''}
     ${p.parts.map((q, a) => `<section class="part">${two ? `<h2><span>${PARTS[1][a]}<b>${esc(names(q.keys))}</b></span><small>${q.used} min</small></h2>` : ''}<ul class="plan made"><li class="warm"><p><span class="pos"></span><span><b>${a ? 'Warm-up for this half' : 'Warm-up'}</b><small>${a ? 'A light set of the next exercise' : 'Easy cardio, then a light set of exercise\u00a01'}</small></span></p><b class="mn">${q.warm}<small>min</small></b></li>${q.items.map((x, i) => row(x, a, i)).join('')}</ul></section>`).join('')}

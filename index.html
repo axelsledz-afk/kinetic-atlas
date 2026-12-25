@@ -12,23 +12,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..750&display=swap" rel="stylesheet" />
   <!-- The number after v= keeps old and new files apart in the browser's cache. Changed a script or the styles? Raise it everywhere in this file. -->
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <script type="importmap">{ "imports": {
     "three": "./vendor/three.module.min.js",
-    "./js/combo.js": "./js/combo.js?v=5", "./js/plan.js": "./js/plan.js?v=5", "./js/workout.js": "./js/workout.js?v=5",
-    "./js/data/core.js": "./js/data/core.js?v=5", "./js/data/exercises.js": "./js/data/exercises.js?v=5", "./js/data/gear.js": "./js/data/gear.js?v=5", "./js/data/legs.js": "./js/data/legs.js?v=5",
-    "./js/data/muscles.js": "./js/data/muscles.js?v=5", "./js/data/pull.js": "./js/data/pull.js?v=5", "./js/data/push.js": "./js/data/push.js?v=5", "./js/data/sources.js": "./js/data/sources.js?v=5",
-    "./js/engine/body.js": "./js/engine/body.js?v=5", "./js/engine/gym.js": "./js/engine/gym.js?v=5", "./js/engine/kit.js": "./js/engine/kit.js?v=5", "./js/engine/moves-arms.js": "./js/engine/moves-arms.js?v=5",
-    "./js/engine/moves-core.js": "./js/engine/moves-core.js?v=5", "./js/engine/moves-legs.js": "./js/engine/moves-legs.js?v=5", "./js/engine/moves-more.js": "./js/engine/moves-more.js?v=5", "./js/engine/moves-press.js": "./js/engine/moves-press.js?v=5",
-    "./js/engine/moves-pull.js": "./js/engine/moves-pull.js?v=5", "./js/engine/moves.js": "./js/engine/moves.js?v=5", "./js/engine/overlay.js": "./js/engine/overlay.js?v=5", "./js/engine/player.js": "./js/engine/player.js?v=5",
-    "./js/engine/rig.js": "./js/engine/rig.js?v=5", "./js/engine/stage.js": "./js/engine/stage.js?v=5", "./js/engine/tension.js": "./js/engine/tension.js?v=5",
-    "./js/ui/curve.js": "./js/ui/curve.js?v=5", "./js/ui/panels.js": "./js/ui/panels.js?v=5", "./js/ui/plans.js": "./js/ui/plans.js?v=5"
+    "./js/combo.js": "./js/combo.js?v=6", "./js/plan.js": "./js/plan.js?v=6", "./js/workout.js": "./js/workout.js?v=6",
+    "./js/data/core.js": "./js/data/core.js?v=6", "./js/data/exercises.js": "./js/data/exercises.js?v=6", "./js/data/gear.js": "./js/data/gear.js?v=6", "./js/data/legs.js": "./js/data/legs.js?v=6",
+    "./js/data/modalities.js": "./js/data/modalities.js?v=6", "./js/data/modal-exercises.js": "./js/data/modal-exercises.js?v=6",
+    "./js/data/muscles.js": "./js/data/muscles.js?v=6", "./js/data/pull.js": "./js/data/pull.js?v=6", "./js/data/push.js": "./js/data/push.js?v=6", "./js/data/sources.js": "./js/data/sources.js?v=6",
+    "./js/engine/body.js": "./js/engine/body.js?v=6", "./js/engine/gym.js": "./js/engine/gym.js?v=6", "./js/engine/kit.js": "./js/engine/kit.js?v=6", "./js/engine/moves-arms.js": "./js/engine/moves-arms.js?v=6",
+    "./js/engine/moves-core.js": "./js/engine/moves-core.js?v=6", "./js/engine/moves-legs.js": "./js/engine/moves-legs.js?v=6", "./js/engine/moves-modal.js": "./js/engine/moves-modal.js?v=6", "./js/engine/moves-more.js": "./js/engine/moves-more.js?v=6", "./js/engine/moves-press.js": "./js/engine/moves-press.js?v=6",
+    "./js/engine/moves-pull.js": "./js/engine/moves-pull.js?v=6", "./js/engine/moves.js": "./js/engine/moves.js?v=6", "./js/engine/overlay.js": "./js/engine/overlay.js?v=6", "./js/engine/player.js": "./js/engine/player.js?v=6",
+    "./js/engine/rig.js": "./js/engine/rig.js?v=6", "./js/engine/stage.js": "./js/engine/stage.js?v=6", "./js/engine/tension.js": "./js/engine/tension.js?v=6",
+    "./js/ui/curve.js": "./js/ui/curve.js?v=6", "./js/ui/panels.js": "./js/ui/panels.js?v=6", "./js/ui/plans.js": "./js/ui/plans.js?v=6"
   } }</script>
   <link rel="modulepreload" href="vendor/three.module.min.js" />
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </head>
 <body>
-  <div class="app" id="app" data-mode="atlas">
+  <div class="app" id="app" data-mode="atlas" data-modality="strength">
 
     <main class="stage" id="stage" aria-label="3D view">
       <canvas id="gl" aria-label="3D body. The list next to it offers the same muscles."></canvas>
@@ -36,9 +37,10 @@
 
       <header class="top">
         <a class="brand" href="#/" aria-label="Kinetic Atlas, start">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.5c5.6 5.6 5.6 15.4 0 21-5.6-5.6-5.6-15.4 0-21Z" fill="#f5402c"/><path d="M12 3.5v17M9.6 6.2c-1.5 3.6-1.5 8 0 11.600M14.400 6.200c1.500 3.600 1.500 8 0 11.600" stroke="#0b0c0e" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1.5c5.6 5.6 5.6 15.4 0 21-5.6-5.6-5.6-15.4 0-21Z" fill="currentColor"/><path d="M12 3.5v17M9.6 6.2c-1.5 3.6-1.5 8 0 11.600M14.400 6.200c1.500 3.600 1.500 8 0 11.600" stroke="#0b0c0e" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>
           <span>Kinetic Atlas</span>
         </a>
+        <div class="focus-pill" id="focus-pill" aria-live="polite"><i class="dot"></i><span>Strength · 3/4 Focus</span></div>
         <a class="back-stage" id="back-stage" href="#/" hidden>
           <svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span></span>
         </a>
@@ -69,7 +71,7 @@
 
       <div class="play" id="play" hidden>
         <button type="button" class="pp" id="pp" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
-        <div class="now"><b id="now">0</b><span>tension</span></div>
+        <div class="now"><b id="now">0</b><span id="now-lbl">tension</span></div>
         <div class="curve" id="curve" role="slider" tabindex="0" aria-label="Position in the repetition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
         <button type="button" class="spd" id="spd" aria-label="Speed">1×</button>
       </div>
@@ -85,6 +87,14 @@
         <a href="#/workout" data-tab="workout"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span>Workout<sup id="count" hidden></sup></span></a>
         <button type="button" class="ask" id="ask" aria-haspopup="dialog" aria-label="How to read this atlas"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg><span>Help</span></button>
       </nav>
+      <div class="mod-wrap" id="mod-wrap">
+        <div class="mod-bar" id="mod-bar" role="group" aria-label="Training modality">
+          <button type="button" data-mod="strength" aria-pressed="true"><i class="mdot"></i><span class="mlong">Strength</span><span class="mshort">Strength</span></button>
+          <button type="button" data-mod="plyo" aria-pressed="false"><i class="mdot"></i><span class="mlong">Plyometrics</span><span class="mshort">Plyo</span></button>
+          <button type="button" data-mod="stab" aria-pressed="false"><i class="mdot"></i><span class="mlong">Stabilization</span><span class="mshort">Stabilize</span></button>
+          <button type="button" data-mod="iso" aria-pressed="false"><i class="mdot"></i><span class="mlong">Isometrics</span><span class="mshort">Isometric</span></button>
+        </div>
+      </div>
       <div class="scroll" id="scroll"><div class="page" id="page"></div></div>
       <div class="dock" id="dock" role="group" aria-label="Your choice" aria-live="polite" hidden></div>
     </aside>

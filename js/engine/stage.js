@@ -28,7 +28,7 @@ export class Stage {
     let last = performance.now();
     const loop = (t) => {
       requestAnimationFrame(loop); if (document.hidden || this.paused) { last = t; return; }
-      const dt = Math.min(0.05, (t - last) / 1000), raw = t - last; last = t; const moving = this.#moveCamera(dt);
+      const dt = Math.min(0.05, (t - last) / 1000), raw = t - last; last = t; const camMoving = this.#moveCamera(dt), themeMoving = this.#lerpTheme(dt), moving = camMoving || themeMoving;
       for (const f of this.tickers) f(dt, t / 1000);
       if (this.active || moving || this.dirty > 0) { this.dirty--; this.render(); this.#adapt(raw); }
     };
@@ -43,9 +43,10 @@ export class Stage {
     const sz = this.mobile ? 1024 : 2048; key.shadow.mapSize.set(sz, sz); const c = key.shadow.camera; c.left = c.bottom = -1.75; c.right = c.top = 1.75; c.near = .5; c.far = 9; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; key.shadow.radius = 5;
     rig.add(key, key.target);
     const fill = new DirectionalLight(0xc9d6ff, .55); fill.position.set(-3, 1.4, 2.4); rig.add(fill, fill.target);
-    const rimL = new DirectionalLight(0xffffff, 1.9); rimL.position.set(-2.6, 2.6, -3); rig.add(rimL, rimL.target);
-    const rimR = new DirectionalLight(0xdfe8ff, 1.5); rimR.position.set(3.2, 1.2, -2.6); rig.add(rimR, rimR.target);
+    const rimL = this.rimL = new DirectionalLight(0xffffff, 1.9); rimL.position.set(-2.6, 2.6, -3); rig.add(rimL, rimL.target);
+    const rimR = this.rimR = new DirectionalLight(0xdfe8ff, 1.5); rimR.position.set(3.2, 1.2, -2.6); rig.add(rimR, rimR.target);
     this.lights = [key, fill, rimL, rimR]; this.lightT = new Vector3(0, .95, 0);
+    this.themeGoal = null; this.themeBody = null;
     this.#studio();
   }
   /** Soft-box studio for reflections on steel, vinyl and moist muscle. */
@@ -68,8 +69,9 @@ export class Stage {
     const type = this.hdr ? HalfFloatType : UnsignedByteType; const mk = (s) => new WebGLRenderTarget(4, 4, { type, samples: s, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: s > 0, generateMipmaps: false });
     this.rt = mk(4); this.levels = [0, 1, 2, 3, 4].map(() => mk(0));
     const sm = (frag, u, extra = {}) => new ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: 'varying vec2 vUv;\n' + frag, uniforms: u, depthTest: false, depthWrite: false, blending: NoBlending, ...extra });
-    this.mDown = sm(`uniform sampler2D t; uniform vec2 px; uniform float first; vec3 s(vec2 o){ vec4 c = texture2D(t, vUv + o * px); if (first > .5) { c.rgb = min(c.rgb, vec3(12.)); float m = max(c.r, max(c.g, c.b)); float k = max(0., m - .92) * smoothstep(.45, .8, (c.r - max(c.g, c.b)) / max(c.r, 1e-3)); c.rgb *= k / max(m, 1e-4); } return c.rgb; }
-      void main(){ vec3 c = s(vec2(0.)) * 4.; c += s(vec2(-1.,-1.)) + s(vec2(1.,-1.)) + s(vec2(-1.,1.)) + s(vec2(1.,1.)); gl_FragColor = vec4(c / 8., 1.); }`, { t: { value: null }, px: { value: new Vector2() }, first: { value: 0 } });
+    this.mDown = sm(`uniform sampler2D t; uniform vec2 px; uniform float first; uniform vec3 uAccent;
+      vec3 s(vec2 o){ vec4 c = texture2D(t, vUv + o * px); if (first > .5) { c.rgb = min(c.rgb, vec3(12.)); float m = max(c.r, max(c.g, c.b)); float mn = min(c.r, min(c.g, c.b)); float sat = (m - mn) / max(m, 1e-4); float align = dot(c.rgb / max(length(c.rgb), 1e-4), normalize(uAccent)); float k = max(0., m - .86) * smoothstep(.28, .62, sat) * smoothstep(.55, .86, align); c.rgb *= k / max(m, 1e-4); } return c.rgb; }
+      void main(){ vec3 c = s(vec2(0.)) * 4.; c += s(vec2(-1.,-1.)) + s(vec2(1.,-1.)) + s(vec2(-1.,1.)) + s(vec2(1.,1.)); gl_FragColor = vec4(c / 8., 1.); }`, { t: { value: null }, px: { value: new Vector2() }, first: { value: 0 }, uAccent: { value: new Color(1.0, 0.12, 0.24) } });
     this.mUp = sm(`uniform sampler2D t; uniform vec2 px; uniform float k; vec3 s(vec2 o){ return texture2D(t, vUv + o * px).rgb; }
       void main(){ vec3 c = s(vec2(-2.,0.)) + s(vec2(2.,0.)) + s(vec2(0.,-2.)) + s(vec2(0.,2.)) + 2. * (s(vec2(-1.,1.)) + s(vec2(1.,1.)) + s(vec2(-1.,-1.)) + s(vec2(1.,-1.))); gl_FragColor = vec4(c / 12. * k, 1.); }`, { t: { value: null }, px: { value: new Vector2() }, k: { value: 1 } }, { blending: AdditiveBlending });
     this.mOut = sm(`uniform sampler2D t, b; uniform float bloom; uniform vec2 asp; uniform vec3 c0, c1; uniform vec2 cen;
@@ -135,6 +137,43 @@ export class Stage {
     for (const v of points) { const a = v.dot(r), b = v.dot(u), z = v.dot(f); e[0] = Math.max(e[0], z + (a + m) / tx); e[1] = Math.max(e[1], z - (a - m) / tx); e[2] = Math.max(e[2], z + (b + m) / ty); e[3] = Math.max(e[3], z - (b - m) / ty); } e.tx = tx; e.ty = ty; return e;
   }
   settle(e, r, u) { const s = e.tx * (e[0] - e[1]) / 2, q = e.ty * (e[2] - e[3]) / 2; return { depth: Math.max((e[0] + e[1]) / 2, (e[2] + e[3]) / 2), t: new Vector3().addScaledVector(r, s).addScaledVector(u, q) }; }
+  /** Smoothly transition 3D muscle glow, tendon sheen, HDR bloom hue and rim light (~300ms). */
+  setTheme(mod, body, { snap = false } = {}) {
+    this.themeBody = body || this.themeBody;
+    const goal = {
+      hot: new Color(...mod.hot3d),
+      lo: new Color(...mod.fleshLo),
+      hi: new Color(...mod.fleshHi),
+      bloom: new Color(...mod.bloomHue),
+      rimL: new Color(0xffffff).lerp(new Color(mod.rimHex), 0.34),
+      rimR: new Color(0xdfe8ff).lerp(new Color(mod.rimHex), 0.42),
+      tendon: mod.tendonGlow,
+    };
+    this.themeGoal = goal;
+    if (snap) this.#applyTheme(1);
+    this.invalidate(4);
+  }
+  #applyTheme(k) {
+    const g = this.themeGoal; if (!g) return false;
+    const s = this.themeBody?.shared;
+    this.mDown.uniforms.uAccent.value.lerp(g.bloom, k);
+    this.rimL.color.lerp(g.rimL, k);
+    this.rimR.color.lerp(g.rimR, k);
+    let diff = Math.abs(this.rimR.color.r - g.rimR.r) + Math.abs(this.rimR.color.g - g.rimR.g) + Math.abs(this.rimR.color.b - g.rimR.b);
+    if (s) {
+      s.uHot.value.lerp(g.hot, k);
+      s.uHotLo.value.lerp(g.lo, k);
+      s.uHotHi.value.lerp(g.hi, k);
+      s.uTendonGlow.value += (g.tendon - s.uTendonGlow.value) * k;
+      diff += Math.abs(s.uHot.value.r - g.hot.r) + Math.abs(s.uHot.value.g - g.hot.g) + Math.abs(s.uHot.value.b - g.hot.b) + Math.abs(s.uTendonGlow.value - g.tendon);
+    }
+    return diff > 0.004;
+  }
+  #lerpTheme(dt) {
+    if (!this.themeGoal) return false;
+    const k = 1 - Math.exp(-10 * dt);
+    return this.#applyTheme(k);
+  }
   #moveCamera(dt) {
     const v = this.view, g = this.goal, k = 1 - Math.exp(-this.speed * dt); const e = Math.abs(g.yaw - v.yaw) + Math.abs(g.pitch - v.pitch) + Math.abs(g.dist - v.dist) * 30 + v.t.distanceTo(g.t) * 60;
     v.yaw += (g.yaw - v.yaw) * k; v.pitch += (g.pitch - v.pitch) * k; v.dist += (g.dist - v.dist) * k; v.t.lerp(g.t, k); this.place(); return e > .02;

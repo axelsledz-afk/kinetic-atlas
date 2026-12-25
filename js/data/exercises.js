@@ -12,7 +12,9 @@ import push from './push.js';
 import pull from './pull.js';
 import legs from './legs.js';
 import core from './core.js';
+import modal from './modal-exercises.js';
 import { MUSCLE_IDS } from './muscles.js';
+import { MODALITY_IDS } from './modalities.js';
 
 const SCORE = {
   'upper-chest': 'incline-db-press:95 incline-barbell-press:94 smith-incline-press:92 machine-incline-press:90 low-to-high-cable-fly:86 incline-db-fly:82 decline-push-up:75 landmine-press:70 flat-db-bench-press:68 barbell-bench-press:67 pec-deck:62',
@@ -113,13 +115,31 @@ view(58, 10, 'dragon-flag reverse-crunch standing-cable-crunch table-top-crunch 
 view(40, 22, 'heel-taps windshield-wipers');
 view(22, 7, 'cable-rotation');
 view(72, 6, 'side-bend-45');
+// Modality exercise camera angles
+view(52, 8, 'plyo-countermovement-jump plyo-depth-jump plyo-box-jump plyo-broad-jump plyo-tuck-jump plyo-split-squat-jump plyo-sprint-bound plyo-kb-swing-speed plyo-pogo-hop plyo-single-leg-hop plyo-shin-snap-hop');
+view(18, 8, 'plyo-skater-bound plyo-lateral-speed-swing plyo-rotational-medball-throw plyo-band-pull-snap plyo-cuff-ball-drop plyo-neck-reactive-catch');
+view(48, 10, 'plyo-clap-pushup plyo-incline-pushup plyo-medball-chest-pass plyo-medball-overhead-throw plyo-push-press-speed plyo-serratus-wall-rebound plyo-triceps-overhead-snap plyo-medball-slam plyo-back-ext-throw plyo-plyo-dip-pop plyo-mountain-sprint');
+view(140, 7, 'plyo-explosive-pullup plyo-speed-cable-row plyo-high-pull-shrug plyo-prone-y-snap');
+view(42, 7, 'plyo-biceps-speed-curl plyo-hammer-cable-snap plyo-wrist-ball-catch plyo-explosive-vup');
+view(36, 8, 'stab-bottoms-up-kb-press stab-half-kneeling-landmine stab-single-arm-db-bench stab-waiters-walk stab-single-leg-curl-control stab-hammer-balance-curl stab-wrist-pronation-control stab-supinated-preacher-control');
+view(48, 11, 'stab-plank-shoulder-tap stab-pushup-plus-control stab-renegade-row stab-dead-bug stab-bird-dog stab-bear-hover-tap stab-neck-chin-tuck');
+view(22, 9, 'stab-scap-wall-slide stab-cuff-90-90-control stab-leaning-side-raise-control stab-suitcase-carry stab-pallof-press stab-side-plank-star stab-copenhagen-march stab-banded-monster-walk stab-cossack-control stab-band-neck-control');
+view(140, 7, 'stab-scapular-pullup stab-half-kneeling-pulldown stab-staggered-single-row stab-prone-ytw-control stab-single-calf-balance');
+view(56, 8, 'stab-triceps-split-overhead stab-kneeling-hip-flexor-march stab-single-leg-rdl stab-star-reach stab-single-leg-bridge-march stab-bulgarian-tempo stab-slider-hamstring-control stab-tibialis-balance-rock stab-reverse-nordic-control stab-seated-soleus-balance');
+view(38, 10, 'iso-incline-press-hold iso-pushup-bottom-hold iso-pec-fly-stretch-hold iso-ohp-mid-hold iso-serratus-protract-hold iso-dip-mid-hold iso-biceps-90-hold iso-preacher-short-hold iso-hammer-90-hold iso-dead-hang-grip iso-reverse-wrist-hold');
+view(22, 9, 'iso-lateral-raise-hold iso-cuff-er-hold iso-cuff-ir-hold iso-side-plank-hold iso-pallof-static-hold iso-glute-med-wall-push iso-copenhagen-hold');
+view(142, 7, 'iso-flexed-arm-hang iso-lat-pulldown-hold iso-mid-trap-row-hold iso-prone-y-hold iso-reverse-fly-hold iso-achilles-standing-hold');
+view(56, 8, 'iso-overhead-triceps-hold iso-imtp-shrug-hold iso-sorensen-back-hold iso-neck-extension-hold iso-neck-flexion-hold iso-rkc-plank iso-hollow-body-hold iso-lsit-hold iso-spanish-squat iso-split-squat-hold iso-leg-ext-60-hold iso-glute-bridge-hold iso-hamstring-bridge-hold iso-nordic-catch-hold iso-soleus-seated-hold iso-tibialis-dorsiflex-hold');
 
 export const EXERCISES = {};
 const parse = (s) => (s ? s.split(' ').map((x) => { const [m, v] = x.split(':'); return [m, +v]; }) : []);
 const add = (cat) => (id, name, gear, move, args, helpers, dose, rest, why, cues, mistakes) => {
-  EXERCISES[id] = { id, name, gear, cat, move: [move, args], load: Object.fromEntries(parse(helpers)), dose, rest, why, cues: cues.map((c) => { const [at, text] = c.split('|'); return { at, text }; }), mistakes };
+  EXERCISES[id] = { id, name, gear, cat, mod: 'strength', move: [move, args], load: Object.fromEntries(parse(helpers)), dose, rest, why, cues: cues.map((c) => { const [at, text] = c.split('|'); return { at, text }; }), mistakes };
 };
-push(add('Push')); pull(add('Pull')); legs(add('Legs')); core(add('Core'));
+const addMod = (mod, cat, id, name, gear, move, args, scores, dose, rest, kpi, roleNote, why, cues, mistakes) => {
+  EXERCISES[id] = { id, name, gear, cat, mod, move: [move, args], load: Object.fromEntries(parse(scores)), dose, rest, kpi, roleNote, why, cues: cues.map((c) => { const [at, text] = c.split('|'); return { at, text }; }), mistakes };
+};
+push(add('Push')); pull(add('Pull')); legs(add('Legs')); core(add('Core')); modal(addMod);
 
 /** Exercises that train the same thing in nearly the same way: shown together under “Similar exercises”. */
 const FAMILIES = [
@@ -174,12 +194,23 @@ const TWINS = new Set(('smith-bench-press assisted-dip neutral-pull-up underhand
   + 'low-bar-squat low-foot-leg-press high-foot-leg-press single-leg-press single-leg-extension single-leg-seated-curl barbell-reverse-lunge deficit-split-squat b-stance-hip-thrust barbell-glute-bridge smith-rdl deficit-deadlift '
   + 'captains-chair-leg-raise toes-to-bar cable-side-bend side-plank-dips').split(' '));
 
-/** The exercises that can appear in a ranking. */
-export const ranked = () => Object.values(EXERCISES).filter((e) => !TWINS.has(e.id));
-/** Per muscle: exercise ids, best first. */
+/** The exercises that can appear in a ranking (optionally filtered by modality). */
+export const ranked = (mod) => Object.values(EXERCISES).filter((e) => !TWINS.has(e.id) && (!mod || mod === 'all' || e.mod === mod));
+/** Per muscle: strength exercise ids, best first (backwards-compatible default). */
 export const RANK = {};
+/** Per modality -> per muscle: exercise ids, best first. */
+export const RANK_BY_MOD = Object.fromEntries(MODALITY_IDS.map((k) => [k, {}]));
 for (const m of MUSCLE_IDS) for (const [id, v] of parse(SCORE[m])) { if (!EXERCISES[id]) throw new Error(`Unknown exercise ${id}`); EXERCISES[id].load[m] = v; }
-for (const m of MUSCLE_IDS) RANK[m] = ranked().filter((e) => e.load[m] >= 50).sort((a, b) => b.load[m] - a.load[m]).slice(0, 10).map((e) => e.id);
+for (const mod of MODALITY_IDS) {
+  const pool = ranked(mod);
+  for (const m of MUSCLE_IDS) {
+    let list = pool.filter((e) => e.load[m] >= 50).sort((a, b) => b.load[m] - a.load[m]);
+    if (list.length < 2) list = pool.filter((e) => e.load[m] > 0).sort((a, b) => b.load[m] - a.load[m]);
+    RANK_BY_MOD[mod][m] = list.slice(0, 10).map((e) => e.id);
+  }
+}
+for (const m of MUSCLE_IDS) RANK[m] = RANK_BY_MOD.strength[m];
+export const rankFor = (m, mod = 'strength') => (RANK_BY_MOD[mod] || RANK_BY_MOD.strength)[m] || [];
 for (const e of Object.values(EXERCISES)) { e.top = Object.entries(e.load).sort((a, b) => b[1] - a[1]); e.view = VIEW[e.id] || [40, 7]; }
 
 export const TEMPLATES = {

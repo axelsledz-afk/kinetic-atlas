@@ -4,10 +4,10 @@ An interactive 3D muscle atlas for the gym. Tap a muscle on the body, see which 
 
 **Live:** https://axelsledz-afk.github.io/kinetic-atlas/
 
-- **35 muscles, 320 exercises.** Every muscle has a top 3 that opens to a top 10. Small muscles with few real options, such as the calves and neck, have a shorter list.
-- **Several muscles at once.** Choose the muscles you want to train together and see the exercises with the best weighted score. A muscle can count double or triple.
-- **A workout in your time.** Choose the minutes and the muscles, all together or in two halves, and get a complete workout with sets, rest and warm-up. Swap an exercise or ask for another version.
-- **Red means tension.** The redder and brighter a muscle, the more tension on it at that moment of the rep.
+- **35 muscles, 436 exercises across 4 training modalities.** Switch cleanly between **Strength** (Crimson Red), **Plyometrics** (Electric Cyan), **Stabilization** (Bio Emerald), and **Isometrics** (Amber Orange) with a single segmented bar—keeping visual calm with one active modality and accent color at a time.
+- **Automatic 3D camera & tendon focus modes.** Plyometrics zooms out to show the full kinetic chain, elastic tendon recoil, and upward Ground Reaction Force (GRF) impulse vectors; Isometrics zooms in on the statically loaded muscle & tendon insertion with a calm tension pulse and no distracting motion path; Stabilization co-illuminates synergists and core stabilizers; Strength keeps the classic 3/4 load-path studio.
+- **Dynamic 3-KPI cards per modality.** The same compact telemetry strip adapts automatically: Peak EMG / Hypertrophy / Sets × Reps (Strength), Explosive RFD / Contact & SSC / Contacts (Plyometrics), Co-Active / Stability / Control (Stabilization), and Tendon TUT / Joint Angle / Hold Time (Isometrics).
+- **Several muscles at once & Workout Maker (with Athletic Mix).** Multi-muscle rankings and the timed Workout Maker automatically filter by modality—or choose **Athletic mix** to sequence Plyometric primers, Strength compounds, and Stabilization/Isometric finishers in one session.
 - **Watch, turn, zoom.** Play or scrub the rep, turn the figure, or zoom in on the muscle to see it stretch and shorten.
 - **Forces and posture, on or off.** Forces show the load, the lever arm and the line of pull. Posture shows numbered cues on the body.
 - **Your own list.** Collect exercises yourself and see on the body which muscles you covered.
@@ -60,11 +60,11 @@ Plain HTML, CSS and ES modules with [three.js](https://threejs.org).
 | `js/combo.js` | Several muscles at once: the weighted score |
 | `js/plan.js` | The workout maker: minutes and muscles in, a workout out |
 | `js/workout.js` | The workout, saved in the browser |
-| `js/data/push.js`, `pull.js`, `legs.js`, `core.js` | The exercises: movement, scores, texts |
-| `js/data/exercises.js` | Rankings, camera angles, similar exercises |
+| `js/data/push.js`, `pull.js`, `legs.js`, `core.js`, `modal-exercises.js`, `modalities.js` | Strength, Plyometrics, Stabilization & Isometrics exercises, modality themes, KPIs |
+| `js/data/exercises.js` | Modality rankings, camera angles, similar exercises |
 | `js/data/gear.js` | Equipment filters |
 | `js/data/muscles.js`, `sources.js` | Muscles and studies |
-| `js/engine/moves-*.js` | The movements |
+| `js/engine/moves-*.js` | The movements (including `moves-modal.js` for jumps, throws, stabilization & precision isometric holds) |
 | `js/engine/kit.js`, `gym.js` | Benches, racks, cables and machines |
 | `js/engine/rig.js` | The skeleton: joints, reach, limits |
 | `js/engine/body.js` | The anatomical model and the muscle shading |

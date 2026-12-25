@@ -14,8 +14,11 @@ import * as arms from './moves-arms.js';
 import * as legs from './moves-legs.js';
 import * as core from './moves-core.js';
 import * as more from './moves-more.js';
+import * as modalMoves from './moves-modal.js';
+import { MODALITIES } from '../data/modalities.js';
 
-const MOVES = { ...press, ...pull, ...arms, ...legs, ...core, ...more };
+const MOVES = { ...press, ...pull, ...arms, ...legs, ...core, ...more, ...modalMoves };
+modalMoves.setMoveRegistry(MOVES);
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), D = Math.PI / 180;
 const ease = (u) => u * u * (3 - 2 * u), inv = (y) => 0.5 - Math.sin(Math.asin(clamp(1 - 2 * y, -1, 1)) / 3);
 
@@ -36,11 +39,16 @@ export class Player {
   load(ex, { snap = true } = {}) {
     this.unload(); this.goalOff = null; this.spotKey = ''; if (this.o) this.o.last = {}; const kit = this.kit = new Kit(); kit.rig = this.body.rig; const mv = this.mv = MOVES[ex.move[0]](kit, ex.move[1] || {}); kit.bake(); this.stage.scene.add(kit.root); this.ex = ex;
     this.body.rig.solve(mv.pose(0)); this.body.setTension({}); this.a = analyse(ex, mv, this.body.rig, this.body); this.main = this.a.main; this.muscle = this.main;
-    const alt = mv.swap || (ex.move[0] === 'twist' && !mv.cam); this.isStill = !!mv.still || (mv.joint === 'spine' && /^(plank)$/.test(ex.move[0])); this.isWalk = !!mv.walk; this.alt = !!alt; this.stretch = mv.stretch ? 1 : 0;
-    this.gap = this.isWalk ? 0 : this.isStill ? 0.2 : alt ? 0.12 : 0.3; const up = 1.15, down = 2.0; this.dur = this.isWalk ? [0.6, 0.6] : this.isStill ? [2.4, 2.4] : alt ? [1.2, 1.2] : this.stretch ? [down, up] : [up, down];
-    this.seg = 0; this.u = 0; this.wait = 0.35; this.p = 0; this.tween = null; this.dirty = true; kit.root.updateMatrixWorld(true); this.kitBox = new Box3().setFromObject(kit.root); this.#side(); this.frame({ snap }); this.#tick(0); return this;
+    const alt = mv.swap || (ex.move[0] === 'twist' && !mv.cam); this.isStill = !!mv.still || ex.mod === 'iso' || (mv.joint === 'spine' && /^(plank)$/.test(ex.move[0])); this.isWalk = !!mv.walk; this.alt = !!alt; this.stretch = mv.stretch ? 1 : 0;
+    const mod = ex.mod || 'strength'; this.mod = MODALITIES[mod] || MODALITIES.strength;
+    this.body.shared.uIsoPulse.value = mod === 'iso' ? 1 : 0;
+    this.gap = this.isWalk ? 0 : mod === 'plyo' ? 0.16 : this.isStill ? 0.05 : alt ? 0.12 : 0.3;
+    const up = mod === 'plyo' ? 0.72 : mod === 'stab' ? 1.75 : 1.15;
+    const down = mod === 'plyo' ? 0.54 : mod === 'stab' ? 2.25 : 2.0;
+    this.dur = this.isWalk ? [0.6, 0.6] : this.isStill ? [2.8, 2.8] : alt ? (mod === 'plyo' ? [0.78, 0.78] : mod === 'stab' ? [1.85, 1.85] : [1.2, 1.2]) : this.stretch ? [down, up] : [up, down];
+    this.seg = 0; this.u = 0; this.wait = mod === 'plyo' ? 0.15 : 0.35; this.p = 0; this.tween = null; this.dirty = true; kit.root.updateMatrixWorld(true); this.kitBox = new Box3().setFromObject(kit.root); this.#side(); this.frame({ snap }); this.#tick(0); return this;
   }
-  unload() { if (!this.ex) return; this.setZoom(false, { quiet: true }); this.stage.scene.remove(this.kit.root); this.kit.dispose(); this.ex = this.kit = this.mv = this.a = null; this.playing = false; this.stage.active = false; this.o?.begin(); this.o.hits = []; }
+  unload() { if (!this.ex) return; this.setZoom(false, { quiet: true }); this.body.shared.uIsoPulse.value = 0; this.stage.scene.remove(this.kit.root); this.kit.dispose(); this.ex = this.kit = this.mv = this.a = null; this.playing = false; this.stage.active = false; this.o?.begin(); this.o.hits = []; }
 
   // ---- time ----
   play() { if (!this.ex) return; this.playing = true; this.tween = null; this.stage.active = true; this.onState?.(); }
@@ -59,12 +67,21 @@ export class Player {
     else if (this.playing) {
       const k = dt * this.speed; if (this.wait > 0) this.wait -= k; else { this.u += k / this.dur[this.seg]; if (this.u >= 1) { this.u = 0; this.seg ^= 1; this.wait = this.gap; this.p = this.seg; } else { const e = ease(this.u); this.p = this.seg ? 1 - e : e; } } this.dirty = true;
     }
-    const s = this.body.shared; if (this.show.zoom) { s.uTime.value += dt * (this.playing ? this.speed : 0.35); this.stage.invalidate(1); }
+    const s = this.body.shared; if (this.show.zoom || this.ex.mod === 'iso') { s.uTime.value += dt * (this.playing ? this.speed : 0.35); this.stage.invalidate(1); }
     if (this.dirty) { this.dirty = false; this.#pose(); }
   }
   #pose() {
     const { ex, mv, p, body } = this, rig = body.rig; rig.solve(mv.pose(p)); mv.sync?.(rig, p); const map = {};
-    for (const m in this.a.m) { const v = curve(this.a.m[m].T, p); this.live[m] = v; const s = sides(v, m, mv, p, ex); map[m] = Array.isArray(s) ? s.map(glow) : glow(s); }
+    const isStab = ex.mod === 'stab', isIso = ex.mod === 'iso';
+    const isoWave = isIso ? 0.90 + 0.10 * Math.sin(p * Math.PI * 2) : 1.0;
+    for (const m in this.a.m) {
+      let v = curve(this.a.m[m].T, p) * isoWave;
+      // In Stabilization, subtly co-illuminate assisting stabilizers & core synergists
+      if (isStab && m !== this.main && v > 0.22) v = Math.min(1, v * 1.12);
+      this.live[m] = v;
+      const s = sides(v, m, mv, p, ex);
+      map[m] = Array.isArray(s) ? s.map(glow) : glow(s);
+    }
     body.setTension(map); body.update(); if (this.show.zoom) this.#follow(); this.stage.invalidate(2); this.onFrame?.(this);
   }
   /** Current length of the followed muscle: 0 = its longest point in this repetition, 1 = its shortest. */
@@ -76,8 +93,17 @@ export class Player {
   frame({ yaw = this.ex.view[0], pitch = this.ex.view[1], snap = false } = {}) {
     const y = yaw * D, q = pitch * D, r = V(Math.cos(y), 0, -Math.sin(y)), f = V(Math.sin(y) * Math.cos(q), Math.sin(q), Math.cos(y) * Math.cos(q)), u = V().crossVectors(f, r), st = this.stage;
     const pts = this.a.box.concat(this.a.path), e = st.edges(pts, r, u, f, 0.07), b = this.kitBox; if (!b.isEmpty()) { const c = []; for (let i = 0; i < 8; i++) c.push(V(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z)); const k = st.edges(c, r, u, f, 0), w = st.mobile ? 0.1 : 0.28; for (let i = 0; i < 4; i++) e[i] += Math.max(0, k[i] - e[i]) * w; }
-    let near = -9, far = 9; for (const v of this.a.box) { const k = v.dot(f); near = Math.max(near, k); far = Math.min(far, k); } const { depth, t } = st.settle(e, r, u), mid = (near + far) / 2, dist = depth - mid; t.addScaledVector(f, mid);
-    this.view = [yaw, pitch]; this.home = { yaw, pitch, dist: Math.min(8.6, dist), t }; if (!this.show.zoom) this.stage.go(this.home, { snap, speed: 4.6 }); this.#side(); if (yaw !== this.ex.view[0] && this.mv.side === undefined) this.near = ((yaw % 360) + 360) % 360 < 180 ? 0 : 1; this.dirty = true;
+    let near = -9, far = 9; for (const v of this.a.box) { const k = v.dot(f); near = Math.max(near, k); far = Math.min(far, k); } const { depth, t } = st.settle(e, r, u), mid = (near + far) / 2;
+    const mod = this.mod || MODALITIES.strength;
+    let dist = (depth - mid) * mod.camMult;
+    t.addScaledVector(f, mid);
+    // Automatic focus mode for Isometrics: gently pull camera target toward the statically tensed target muscle & tendon
+    if (this.ex?.mod === 'iso' && this.main) {
+      const loc = this.body.locate(this.main, this.near);
+      if (loc) t.lerp(loc.c, 0.45);
+      dist = clamp(dist, 1.35, 3.8);
+    }
+    this.view = [yaw, pitch]; this.home = { yaw, pitch, dist: Math.min(8.8, dist), t }; if (!this.show.zoom) this.stage.go(this.home, { snap, speed: 4.2 }); this.#side(); if (yaw !== this.ex.view[0] && this.mv.side === undefined) this.near = ((yaw % 360) + 360) % 360 < 180 ? 0 : 1; this.dirty = true;
   }
   /** Close-up of one muscle; the camera travels along with it. */
   setZoom(on, { muscle = this.muscle, quiet = false } = {}) {
@@ -111,7 +137,24 @@ export class Player {
       if (L.ground) { const c = rig.joint('pelvis').lerp(rig.joint('thoracic'), 0.55); arrows.push([c, c.clone().add(V(0, -len, 0))]); }
       else { const a = far ? V(-L.at.x, L.at.y, L.at.z) : L.at.clone(), d = far ? V(-dir.x, dir.y, dir.z) : dir; arrows.push([a, a.clone().addScaledVector(d, len)]); if (L.both) { const e = V(-a.x, a.y, a.z), g = V(-d.x, d.y, d.z); arrows.push([e, e.clone().addScaledVector(g, len)]); } }
       const LL = far ? { ...L, at: V(-L.at.x, L.at.y, L.at.z), dir: V(-dir.x, dir.y, dir.z) } : { ...L, dir }; leverArm(ex, mv, rig, LL, m, sd, this.lv); const q = this.lv.F.clone().sub(LL.at), off = q.addScaledVector(LL.dir, -q.dot(LL.dir)).length();
-      const n = body.line(m, sd, this.lines[0]), v = this.live[m] ?? 0; o.forces({ at: LL.at, arrows: this.show.zoom && ex.move[0] !== 'wristCurl' ? arrows.slice(0, 1) : arrows, near: off < 0.06, name: loadName(ex, L), path: this.show.zoom || this.isStill || this.isWalk ? null : this.a.path, J: this.lv.J, F: this.lv.F, len: L.brace ? 0 : this.lv.len, lines: n > 1 ? [this.lines[0].slice(0, n)] : [], tension: v, muscle: 'Muscle pull', close: this.show.zoom }, !this.show.cues);
+      const n = body.line(m, sd, this.lines[0]), v = this.live[m] ?? 0;
+      // Ground Reaction Force (GRF) upward impulse arrows for Plyometrics on takeoff/landing
+      const grf = [];
+      if (ex.mod === 'plyo' && mv.grf && !this.show.zoom) {
+        const contact = Math.max(0, 1 - Math.abs(Math.sin(clamp((p - 0.28) / 0.56) * Math.PI)) * 1.6);
+        const impulse = 0.24 + 0.34 * contact;
+        const aL = rig.joint('ankle', 0).clone(); aL.y = Math.max(0.02, aL.y - 0.05);
+        grf.push([aL, aL.clone().add(V(0, impulse, 0))]);
+        if (mv.side === undefined) {
+          const aR = rig.joint('ankle', 1).clone(); aR.y = Math.max(0.02, aR.y - 0.05);
+          grf.push([aR, aR.clone().add(V(0, impulse, 0))]);
+        }
+      }
+      const isIso = ex.mod === 'iso' || this.mod?.hidePath;
+      const isStab = ex.mod === 'stab';
+      const pullLabel = isIso ? 'Muscle & tendon hold' : isStab ? 'Stabilizing pull' : ex.mod === 'plyo' ? 'Elastic drive' : 'Muscle pull';
+      const loadLabel = isIso ? 'Static resistance' : loadName(ex, L);
+      o.forces({ at: LL.at, arrows: this.show.zoom && ex.move[0] !== 'wristCurl' ? arrows.slice(0, 1) : arrows, grf, stabAt: isStab ? rig.joint('pelvis').clone() : null, near: off < 0.06, name: loadLabel, path: this.show.zoom || this.isStill || this.isWalk || isIso ? null : this.a.path, J: this.lv.J, F: this.lv.F, len: L.brace ? 0 : this.lv.len, lines: n > 1 ? [this.lines[0].slice(0, n)] : [], tension: v, muscle: pullLabel, close: this.show.zoom }, !this.show.cues);
     }
     if (this.show.cues && !this.show.zoom) { this.#spots(); o.cues(ex.cues.map((c, i) => ({ n: i + 1, at: this.anchor(c.at), off: this.off[i] })), this.active); } else { o.hits = []; this.spotKey = ''; }
   }

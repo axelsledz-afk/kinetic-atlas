@@ -7,11 +7,13 @@
  *   red     the direction in which the muscle pulls
  */
 import { Vector3 } from 'three';
+import { MODALITIES } from '../data/modalities.js';
 
 const V = () => new Vector3(), WHITE = '#fff', GREY = '#aeb4bf';
 
 export class Overlay {
-  constructor(canvas, stage) { this.c = canvas; this.x = canvas.getContext('2d'); this.stage = stage; this.a = V(); this.b = V(); this.pts = Array.from({ length: 24 }, V); this.hits = []; this.last = {}; }
+  constructor(canvas, stage) { this.c = canvas; this.x = canvas.getContext('2d'); this.stage = stage; this.a = V(); this.b = V(); this.pts = Array.from({ length: 24 }, V); this.hits = []; this.last = {}; this.theme = MODALITIES.strength; }
+  setTheme(mod) { this.theme = mod || MODALITIES.strength; }
   begin() {
     const { x: w, y: h } = this.stage.size, r = Math.min(3, window.devicePixelRatio || 1), W = Math.round(w * r), H = Math.round(h * r);
     if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; } this.x.setTransform(r, 0, 0, r, 0, 0); this.x.clearRect(0, 0, w, h); this.x.lineCap = 'round'; this.x.lineJoin = 'round'; this.k = Math.min(1.15, Math.max(0.82, Math.min(w, h) / 620)); this.boxes = this.keep?.() || [];
@@ -26,10 +28,10 @@ export class Overlay {
     const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, x = this.x; x.beginPath(); x.moveTo(q.x + ux * s * 0.62, q.y + uy * s * 0.62); x.lineTo(q.x - ux * s * 0.62 - uy * s * 0.52, q.y - uy * s * 0.62 + ux * s * 0.52); x.lineTo(q.x - ux * s * 0.32, q.y - uy * s * 0.32); x.lineTo(q.x - ux * s * 0.62 + uy * s * 0.52, q.y - uy * s * 0.62 - ux * s * 0.52); x.closePath();
     x.lineWidth = 2.4; x.strokeStyle = 'rgba(6,7,9,.62)'; x.stroke(); x.fillStyle = color; x.fill();
   }
-  /** Muscle pull: pale core in a red casing, readable on glowing muscle as well as on the dark. */
+  /** Muscle pull: pale core in active modality casing, readable on glowing muscle as well as on the dark. */
   pull(pts, w, s) {
-    const x = this.x, go = (c, l) => { x.strokeStyle = c; x.lineWidth = l; x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y))); x.stroke(); }, tri = (q, r, c, l) => { const dx = r.x - q.x, dy = r.y - q.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d; x.beginPath(); x.moveTo(q.x + ux * s, q.y + uy * s); x.lineTo(q.x - uy * s * 0.55, q.y + ux * s * 0.55); x.lineTo(q.x + uy * s * 0.55, q.y - ux * s * 0.55); x.closePath(); x.lineWidth = l; x.strokeStyle = c; x.stroke(); x.fillStyle = c; x.fill(); };
-    const n = pts.length, ends = [[pts[0], pts[1]], [pts[n - 1], pts[n - 2]]]; go('rgba(30,2,0,.75)', w + 6); ends.forEach(([q, r]) => tri(q, r, 'rgba(30,2,0,.75)', 7)); go('#e5301d', w + 3); ends.forEach(([q, r]) => tri(q, r, '#e5301d', 4)); go('#ffe3dd', Math.max(1.4, w * 0.62)); ends.forEach(([q, r]) => tri(q, r, '#ffe3dd', 0.6));
+    const x = this.x, th = this.theme, go = (c, l) => { x.strokeStyle = c; x.lineWidth = l; x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y))); x.stroke(); }, tri = (q, r, c, l) => { const dx = r.x - q.x, dy = r.y - q.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d; x.beginPath(); x.moveTo(q.x + ux * s, q.y + uy * s); x.lineTo(q.x - uy * s * 0.55, q.y + ux * s * 0.55); x.lineTo(q.x + uy * s * 0.55, q.y - ux * s * 0.55); x.closePath(); x.lineWidth = l; x.strokeStyle = c; x.stroke(); x.fillStyle = c; x.fill(); };
+    const n = pts.length, ends = [[pts[0], pts[1]], [pts[n - 1], pts[n - 2]]]; go('rgba(8,10,14,.78)', w + 6); ends.forEach(([q, r]) => tri(q, r, 'rgba(8,10,14,.78)', 7)); go(th.pullEdge, w + 3); ends.forEach(([q, r]) => tri(q, r, th.pullEdge, 4)); go(th.pullCore, Math.max(1.4, w * 0.62)); ends.forEach(([q, r]) => tri(q, r, th.pullCore, 0.6));
   }
   arrow(a, b, color, w = 4) { const l = Math.hypot(b.x - a.x, b.y - a.y); if (l < 5) return; const s = Math.min(l * 0.7, (8 + w * 2) * this.k), k = 1 - s * 0.45 / l, e = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; this.line([a, e], color, w * this.k); this.head(b, b.x - a.x, b.y - a.y, s, color); }
   dot(q, r, color, ring) { const x = this.x; x.beginPath(); x.arc(q.x, q.y, r, 0, 7); x.fillStyle = 'rgba(6,7,9,.7)'; x.fill(); if (ring) { x.lineWidth = 2; x.strokeStyle = color; x.stroke(); } else { x.beginPath(); x.arc(q.x, q.y, r - 1.4, 0, 7); x.fillStyle = color; x.fill(); } }
@@ -54,10 +56,23 @@ export class Overlay {
     const { x: W, y: H } = this.stage.size, { r, b: low } = this.stage.pad, seen = (q) => q.x > 4 && q.x < W - 4 && q.y > 4 && q.y < H - low * 0.8;
     // up close the load can lie outside the picture or under the buttons: then leave it out
     const arrows = f.arrows.map(([a, b]) => [P(a), P(b)]).filter(([, b]) => !f.close || (seen(b) && b.x < W - r - 8)); arrows.forEach(([a, b]) => this.arrow(a, b, WHITE, 4.6));
-    if (!labels) return; red.forEach((l) => this.block(l)); arrows.forEach((l) => this.block(l, 6)); if (J) this.block([J, F]);
+    // Plyometric Ground Reaction Force (GRF) impulse arrows
+    const grfArrows = (f.grf || []).map(([a, b]) => [P(a), P(b)]).filter(([, b]) => seen(b));
+    grfArrows.forEach(([a, b]) => this.arrow(a, b, this.theme.hex, 4.2));
+    // Stabilization anti-rotation / balance axis indicator
+    if (f.stabAt && !f.close) {
+      const sc = P(f.stabAt);
+      if (seen(sc)) {
+        const x = this.x, rr = 16 * k;
+        x.save(); x.strokeStyle = this.theme.hex; x.lineWidth = 2.2 * k; x.setLineDash([5, 4]);
+        x.beginPath(); x.arc(sc.x, sc.y, rr, 0, Math.PI * 2); x.stroke(); x.restore();
+      }
+    }
+    if (!labels) return; red.forEach((l) => this.block(l)); arrows.forEach((l) => this.block(l, 6)); grfArrows.forEach((l) => this.block(l, 6)); if (J) this.block([J, F]);
     if (arrows.length && seen(arrows[0][1])) { const [a, b] = arrows[0], s = b.y < a.y - 4 || Math.abs(b.y - a.y) < 14 ? -1 : 1; this.label('load', f.name, [[b.x, b.y + 21 * k * s, 'center'], [b.x + 15, b.y, 'left'], [b.x - 15, b.y, 'right'], [b.x, b.y - 21 * k * s, 'center']], WHITE); }
+    if (grfArrows.length) { const [, b] = grfArrows[0]; this.label('grf', 'GRF Impulse', [[b.x, b.y - 18 * k, 'center'], [b.x + 16, b.y, 'left'], [b.x - 16, b.y, 'right']], this.theme.labelText); }
     if (J) { const m = { x: (J.x + F.x) / 2, y: (J.y + F.y) / 2 }; if (Math.hypot(J.x - F.x, J.y - F.y) > 16 && seen(m)) this.label('lever', `Lever ${Math.round(f.len * 100)} cm`, [[m.x, m.y - 17 * k, 'center'], [m.x, m.y + 17 * k, 'center'], [Math.max(J.x, F.x) + 12, m.y, 'left'], [Math.min(J.x, F.x) - 12, m.y, 'right']], '#d9dde4'); }
-    if (red.length && Math.min(W, H) > 480) { const l = red[0], spots = []; for (const i of [0.5, 0.25, 0.75]) { const q = l[Math.round((l.length - 1) * i)]; spots.push([q.x + 13, q.y, 'left'], [q.x - 13, q.y, 'right']); } this.label('pull', f.muscle, spots, '#ff8475'); }
+    if (red.length && Math.min(W, H) > 480) { const l = red[0], spots = []; for (const i of [0.5, 0.25, 0.75]) { const q = l[Math.round((l.length - 1) * i)]; spots.push([q.x + 13, q.y, 'left'], [q.x - 13, q.y, 'right']); } this.label('pull', f.muscle, spots, this.theme.labelText); }
   }
 
   /** Numbered posture markers. list: [{n, at:Vector3, off:[dx, dy]}] */
