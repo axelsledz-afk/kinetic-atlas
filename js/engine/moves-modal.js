@@ -73,10 +73,10 @@ export function plyoJump(k, { kind = 'cmj', bound = false, dorsiflex = false } =
         const air = Math.sin(clamp((p - 0.18) / 0.64) * Math.PI);
         const dip = (1 - air) * (bound ? 0.20 : 0.26);
         const s = lerp(-1, 1, p);
-        const h = V(0, PEL - 0.05 - dip + air * (bound ? 0.36 : 0.30), bound ? lerp(-0.18, 0.28, p) : 0);
+        const h = V(0, PEL - 0.05 - dip + air * (bound ? 0.36 : 0.30), 0);
         const t = new Torso(h, bound ? 14 : 8, 0, s * 6);
-        const lZ = lerp(-0.32, 0.34, p) + (bound ? h.z : 0);
-        const rZ = lerp(0.34, -0.32, p) + (bound ? h.z : 0);
+        const lZ = lerp(bound ? -0.44 : -0.32, bound ? 0.44 : 0.34, p);
+        const rZ = lerp(bound ? 0.44 : 0.34, bound ? -0.44 : -0.32, p);
         const lY = air * (bound ? 0.36 : 0.26) + (p > 0.5 && bound ? air * 0.14 : 0);
         const rY = air * (bound ? 0.36 : 0.26) + (p < 0.5 && bound ? air * 0.14 : 0);
         const armL = { u: V(0.18, -0.55 + s * 0.45, -s * 0.72).normalize(), f: V(0.05, 0.45 + s * 0.3, 0.75 - s * 0.3).normalize(), pole: V(0.3, -0.7, -0.7), pron: 90, curl: 0.35 };
@@ -89,7 +89,7 @@ export function plyoJump(k, { kind = 'cmj', bound = false, dorsiflex = false } =
   }
 
   return {
-    stretch: 0, plyo: true, grf: true, side: isOne ? 0 : undefined,
+    stretch: 0, plyo: true, oneWay: true, fastLoop: isPogo || isOne || isTuck, grf: true, side: isOne ? 0 : undefined,
     pose: (p) => {
       const air = airOf(p);
       const pre = isDepth ? smooth(0.24, 0.38, p) * (1 - smooth(0.38, 0.52, p)) : Math.sin(clamp(p / 0.30) * Math.PI);
@@ -148,7 +148,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     else mat(k, 0.05);
     const toe = onToes(0.11, 0.006, -0.88);
     return {
-      stretch: 0, plyo: true, grf: true,
+      stretch: 0, plyo: true, oneWay: true, fastLoop: true, grf: true,
       pose: (p) => {
         const air = Math.sin(clamp((p - 0.34) / 0.42) * Math.PI);
         const drop = Math.sin(clamp(p / 0.34) * Math.PI);
@@ -173,7 +173,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
 
     if (kind === 'medSlam') {
       return {
-        stretch: 0, plyo: true, grf: true,
+        stretch: 0, plyo: true, oneWay: true, grf: true,
         pose: (p) => {
           const slam = smooth(0.34, 0.72, p), rec = smooth(0.76, 1.0, p);
           const down = slam * (1 - rec);
@@ -197,7 +197,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
 
     if (kind === 'medRot') {
       return {
-        stretch: 0, plyo: true, side: 0, both: true,
+        stretch: 0, plyo: true, oneWay: true, side: 0, both: true,
         pose: (p) => {
           const whip = smooth(0.24, 0.72, p) * (1 - smooth(0.78, 1.0, p));
           const yaw = lerp(-54, 48, whip);
@@ -224,7 +224,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     if (kind === 'medOverhead' || kind === 'backToss') {
       const isBack = kind === 'backToss';
       return {
-        stretch: 0, plyo: true, grf: true,
+        stretch: 0, plyo: true, oneWay: true, grf: true,
         pose: (p) => {
           const dip = Math.sin(clamp(p / 0.34) * Math.PI);
           const launch = smooth(0.32, 0.72, p) * (1 - smooth(0.78, 1.0, p));
@@ -251,7 +251,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
 
     // Default medChest: Ballistic Med-Ball Chest Pass
     return {
-      stretch: 0, plyo: true,
+      stretch: 0, plyo: true, oneWay: true,
       pose: (p) => {
         const push = smooth(0.26, 0.68, p) * (1 - smooth(0.74, 1.0, p));
         const s = stand({ w: 0.18, knee: 14, pitch: lerp(6, 12, push) });
@@ -275,7 +275,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const yb = 2.32;
     rack(k, { z: 0, h: yb + 0.03, x: 0.6, depth: 0.75 });
     return {
-      stretch: 0, plyo: true,
+      stretch: 0, plyo: true, oneWay: true,
       pose: (p) => {
         const pop = Math.sin(clamp((p - 0.14) / 0.72) * Math.PI);
         const yPel = lerp(1.16, 1.72, pop);
@@ -295,7 +295,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
   if (kind === 'highPull') {
     const bar = k.barbell({ plates: [0.18] });
     return {
-      stretch: 0, plyo: true, grf: true,
+      stretch: 0, plyo: true, oneWay: true, grf: true,
       pose: (p) => {
         const dip = Math.sin(clamp(p / 0.34) * Math.PI);
         const pull = smooth(0.32, 0.74, p) * (1 - smooth(0.78, 1.0, p));
@@ -319,7 +319,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const tw = k.tower({ p: [0, 0, 1.25], rot: 180, h: 1.15 }), h = k.dhandle(), e = V(); let rest = null;
     const s = stand({ w: 0.20, knee: 18, pitch: 12 });
     return {
-      stretch: 0, plyo: true,
+      stretch: 0, plyo: true, oneWay: true,
       pose: (p) => {
         const pull = Math.sin(clamp((p - 0.15) / 0.70) * Math.PI);
         const gz = lerp(0.58, 0.18, pull);
@@ -334,7 +334,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const band = k.cable(0.009);
     const s = stand({ w: 0.16, knee: 10 });
     return {
-      stretch: 0, plyo: true,
+      stretch: 0, plyo: true, oneWay: true,
       pose: (p) => {
         const snap = Math.sin(clamp((p - 0.15) / 0.70) * Math.PI);
         const gx = lerp(0.24, 0.62, snap), gz = lerp(0.58, 0.16, snap);
@@ -349,7 +349,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const tw = k.tower({ p: [-1.05, 0, -0.08], rot: 90, h: 0.90 }), h = k.dhandle(), e = V(); let rest = null;
     const s = stand({ w: 0.16, knee: 10 });
     return {
-      stretch: 0, plyo: true, side: 0,
+      stretch: 0, plyo: true, oneWay: true, side: 0,
       pose: (p) => {
         const snap = Math.sin(clamp((p - 0.16) / 0.68) * Math.PI);
         const gx = lerp(0.16, 0.72, snap), gy = lerp(0.92, 1.44, snap), gz = lerp(0.14, 0.22, snap);
@@ -368,7 +368,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const ball = k.part(); k.add(sphere(0.068, 20), 'rubber', { to: ball });
     const s = stand({ w: 0.16, knee: 10 });
     return {
-      stretch: 0, plyo: true, side: 0,
+      stretch: 0, plyo: true, oneWay: true, fastLoop: true, side: 0,
       pose: (p) => {
         const a = Math.sin(p * Math.PI * 2) * 26;
         const rad = (76 + a) * D;
@@ -390,7 +390,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const e = V(); let rest = null;
     const s = stand({ w: 0.16, knee: 12 });
     return {
-      stretch: 0, plyo: true,
+      stretch: 0, plyo: true, oneWay: true,
       pose: (p) => {
         const snap = Math.sin(clamp((p - 0.16) / 0.68) * Math.PI);
         const gy = lerp(0.86, 1.38, snap), gz = lerp(0.18, 0.30, Math.sin(snap * Math.PI));
@@ -409,7 +409,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const kb = k.kettlebell();
     const s = stand({ w: 0.16, knee: 10 });
     return {
-      stretch: 0, plyo: true, side: 0,
+      stretch: 0, plyo: true, oneWay: true, fastLoop: true, side: 0,
       pose: (p) => {
         const pop = Math.sin(p * Math.PI * 2);
         return {
@@ -426,7 +426,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
   if (kind === 'wallRebound') {
     k.add(rbox(1.1, 1.9, 0.06, 0.01, 2), 'dark', { p: [0, 0.95, 0.66] });
     return {
-      stretch: 0, plyo: true, grf: true,
+      stretch: 0, plyo: true, oneWay: true, fastLoop: true, grf: true,
       pose: (p) => {
         const hop = Math.sin(clamp((p - 0.25) / 0.50) * Math.PI);
         const lean = lerp(24, 14, hop);
@@ -445,7 +445,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
     const tw = k.tower({ p: [-1.05, 0, 0.02], rot: 90, h: 1.66 }), band = k.cable(0.008);
     const s = stand({ w: 0.16, knee: 10 });
     return {
-      stretch: 0, plyo: true, side: 0,
+      stretch: 0, plyo: true, oneWay: true, fastLoop: true, side: 0,
       pose: (p) => {
         const j = Math.sin(p * Math.PI * 4) * 5;
         return { root: s.t.root, spine: { f: -1 }, neck: { l: j, f: 2 }, arms: { L: { u: V(0.24, -1, 0.04).normalize(), f: V(0.14, -1, 0.12).normalize(), pole: V(0.3, 0, -1), pron: 45, curl: 0.2 } }, legs: s.legs };

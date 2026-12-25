@@ -41,12 +41,15 @@ export class Player {
     this.body.rig.solve(mv.pose(0)); this.body.setTension({}); this.a = analyse(ex, mv, this.body.rig, this.body); this.main = this.a.main; this.muscle = this.main;
     const alt = mv.swap || (ex.move[0] === 'twist' && !mv.cam); this.isStill = !!mv.still || ex.mod === 'iso' || (mv.joint === 'spine' && /^(plank)$/.test(ex.move[0])); this.isWalk = !!mv.walk; this.alt = !!alt; this.stretch = mv.stretch ? 1 : 0;
     const mod = ex.mod || 'strength'; this.mod = MODALITIES[mod] || MODALITIES.strength;
+    this.oneWay = !!mv.oneWay;
     this.body.shared.uIsoPulse.value = mod === 'iso' ? 1 : 0;
-    this.gap = this.isWalk ? 0 : mod === 'plyo' ? 0.16 : this.isStill ? 0.05 : alt ? 0.12 : 0.3;
-    const up = mod === 'plyo' ? 0.72 : mod === 'stab' ? 1.75 : 1.15;
-    const down = mod === 'plyo' ? 0.54 : mod === 'stab' ? 2.25 : 2.0;
-    this.dur = this.isWalk ? [0.6, 0.6] : this.isStill ? [2.8, 2.8] : alt ? (mod === 'plyo' ? [0.78, 0.78] : mod === 'stab' ? [1.85, 1.85] : [1.2, 1.2]) : this.stretch ? [down, up] : [up, down];
-    this.seg = 0; this.u = 0; this.wait = mod === 'plyo' ? 0.15 : 0.35; this.p = 0; this.tween = null; this.dirty = true; kit.root.updateMatrixWorld(true); this.kitBox = new Box3().setFromObject(kit.root); this.#side(); this.frame({ snap }); this.#tick(0); return this;
+    // Plyometrics: slightly slower for clear readability at 1x, and forward-only (never reversed!) for full-cycle jumps/throws
+    this.gap = this.isWalk ? 0 : this.oneWay ? (mv.fastLoop ? 0.18 : 0.42) : mod === 'plyo' ? 0.24 : this.isStill ? 0.05 : alt ? 0.12 : 0.3;
+    const up = mod === 'plyo' ? 0.94 : mod === 'stab' ? 1.75 : 1.15;
+    const down = mod === 'plyo' ? 0.76 : mod === 'stab' ? 2.25 : 2.0;
+    const oneWayDur = mv.fastLoop ? 0.96 : 1.24;
+    this.dur = this.isWalk ? [0.6, 0.6] : this.oneWay ? [oneWayDur, oneWayDur] : this.isStill ? [2.8, 2.8] : alt ? (mod === 'plyo' ? [1.02, 1.02] : mod === 'stab' ? [1.85, 1.85] : [1.2, 1.2]) : this.stretch ? [down, up] : [up, down];
+    this.seg = 0; this.u = 0; this.wait = mod === 'plyo' ? 0.22 : 0.35; this.p = 0; this.tween = null; this.dirty = true; kit.root.updateMatrixWorld(true); this.kitBox = new Box3().setFromObject(kit.root); this.#side(); this.frame({ snap }); this.#tick(0); return this;
   }
   unload() { if (!this.ex) return; this.setZoom(false, { quiet: true }); this.body.shared.uIsoPulse.value = 0; this.stage.scene.remove(this.kit.root); this.kit.dispose(); this.ex = this.kit = this.mv = this.a = null; this.playing = false; this.stage.active = false; this.o?.begin(); this.o.hits = []; }
 
@@ -60,12 +63,25 @@ export class Player {
   seek(p) { this.pause(); this.tween = null; this.p = clamp(p); this.#sync(); this.dirty = true; this.stage.invalidate(2); }
   /** Glide to a phase and stop there. */
   glide(p) { this.playing = false; this.tween = { a: this.p, b: clamp(p), t: 0, d: 0.25 + 0.5 * Math.abs(this.p - p) }; this.stage.active = true; this.onState?.(); }
-  #sync() { this.u = inv(this.seg ? 1 - this.p : this.p); this.wait = 0; }
+  #sync() { this.u = this.oneWay ? this.p : inv(this.seg ? 1 - this.p : this.p); this.wait = 0; }
   #tick(dt) {
     if (!this.ex) return;
     if (this.tween) { const w = this.tween; w.t = Math.min(1, w.t + dt / w.d); this.p = lerp(w.a, w.b, ease(w.t)); this.dirty = true; if (w.t >= 1) { this.tween = null; this.#sync(); this.stage.active = false; this.stage.invalidate(3); } }
     else if (this.playing) {
-      const k = dt * this.speed; if (this.wait > 0) this.wait -= k; else { this.u += k / this.dur[this.seg]; if (this.u >= 1) { this.u = 0; this.seg ^= 1; this.wait = this.gap; this.p = this.seg; } else { const e = ease(this.u); this.p = this.seg ? 1 - e : e; } } this.dirty = true;
+      const k = dt * this.speed;
+      if (this.wait > 0) {
+        this.wait -= k;
+        if (this.wait <= 0 && this.oneWay && this.p >= 0.99) this.p = 0;
+      } else if (this.oneWay) {
+        this.u += k / this.dur[0];
+        if (this.u >= 1) { this.u = 0; this.p = 1; this.wait = this.gap; }
+        else this.p = this.u;
+      } else {
+        this.u += k / this.dur[this.seg];
+        if (this.u >= 1) { this.u = 0; this.seg ^= 1; this.wait = this.gap; this.p = this.seg; }
+        else { const e = ease(this.u); this.p = this.seg ? 1 - e : e; }
+      }
+      this.dirty = true;
     }
     const s = this.body.shared; if (this.show.zoom || this.ex.mod === 'iso') { s.uTime.value += dt * (this.playing ? this.speed : 0.35); this.stage.invalidate(1); }
     if (this.dirty) { this.dirty = false; this.#pose(); }

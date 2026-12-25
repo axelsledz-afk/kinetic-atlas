@@ -195,7 +195,7 @@ function openExercise(id) {
   if (calm.matches) player.seek(player.a.m[player.main].peak); else player.play();
 }
 function setCurve() {
-  const a = player.a.m[player.muscle], lo = Math.min(...a.T), hi = Math.max(...a.T), flat = hi - lo < 0.04 || player.isStill || player.isWalk; const [left, right] = player.isStill ? ['Hold', ''] : player.isWalk ? ['Left step', 'Right step'] : player.alt ? ['One side', 'Other side'] : ['Stretched', 'Shortened'];
+  const a = player.a.m[player.muscle], lo = Math.min(...a.T), hi = Math.max(...a.T), flat = hi - lo < 0.04 || player.isStill || player.isWalk; const [left, right] = player.isStill ? ['Hold', ''] : player.oneWay ? ['Load', 'Land'] : player.isWalk ? ['Left step', 'Right step'] : player.alt ? ['One side', 'Other side'] : ['Stretched', 'Shortened'];
   curve.set({ T: a.T, flip: player.stretch, peak: a.peak, left, right, flat }); $('#close h2').textContent = MUSCLES[player.muscle].name; $$('.mus', page).forEach((b) => b.classList.toggle('on', player.show.zoom && b.dataset.mus === player.muscle)); closeEl.hidden = !player.show.zoom; closeEl.classList.toggle('same', S.trail?.name === MUSCLES[player.muscle].name); frame();
 }
 function tools() {
