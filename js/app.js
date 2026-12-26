@@ -9,7 +9,7 @@ import { MODALITIES, isModality } from './data/modalities.js';
 import { MUSCLES } from './data/muscles.js';
 import { Workout } from './workout.js';
 import { comboOf, keyOf, readSel, weigh } from './combo.js';
-import { EXAMPLES, groupOf, makePlan, readPlan, swapItem, target, writePlan } from './plan.js';
+import { EXAMPLES, groupOf, makePlan, normMods, readPlan, swapItem, target, writePlan } from './plan.js';
 import { Curve } from './ui/curve.js';
 import * as ui from './ui/panels.js';
 import * as pl from './ui/plans.js';
@@ -47,7 +47,7 @@ function setModality(nextMod) {
 
   // Sync Workout Builder focus when on Build screen
   if (S.mode === 'build') {
-    S.cfg.mod = nextMod;
+    S.cfg.mods = [nextMod];
     built();
     return;
   }
@@ -86,7 +86,7 @@ const here = (path) => history.replaceState(null, '', `#/${path}`);
 const TAB = { library: 'library', workout: 'workout', build: 'workout', plan: 'workout' };
 function route(first) {
   const r = parse(), was = { mode: S.mode, id: S.id }; if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
-  if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = ''; if (r.mode === 'plan') { if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) }; S.list = { href: `#/plan/${r.id}`, name: `${r.cfg.min} min workout`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; if (isModality(r.cfg.mod) && r.cfg.mod !== S.mod) { S.mod = r.cfg.mod; store('ka_mod', S.mod); } } else if (r.mode === 'workout') S.list = { href: '#/workout', name: 'Your workout' }; else if (r.mode === 'library') S.list = { href: '#/exercises', name: 'All exercises', tab: 'library', list: [] }; else if (r.mode !== 'exercise') S.list = null; if (r.mode === 'build' && was.mode !== 'build') { if (!location.hash.includes('mod=')) S.cfg.mod = S.mod; S.half = Math.max(0, S.cfg.parts.findIndex((p) => !p.length)); } if (r.mode === 'muscle') S.from = r.id; if (r.mode === 'exercise') { const e = EXERCISES[r.id]; if (e.mod && e.mod !== S.mod) { S.mod = e.mod; store('ka_mod', S.mod); } if (!S.from) S.from = e.top.map(([m]) => m).find((m) => rankFor(m, S.mod).includes(r.id)) || e.top[0][0]; }
+  if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = ''; if (r.mode === 'plan') { if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) }; S.list = { href: `#/plan/${r.id}`, name: `${r.cfg.min} min workout`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; const pm = normMods(r.cfg.mods); if (pm.length === 1 && pm[0] !== S.mod) { S.mod = pm[0]; store('ka_mod', S.mod); } } else if (r.mode === 'workout') S.list = { href: '#/workout', name: 'Your workout' }; else if (r.mode === 'library') S.list = { href: '#/exercises', name: 'All exercises', tab: 'library', list: [] }; else if (r.mode !== 'exercise') S.list = null; if (r.mode === 'build' && was.mode !== 'build') { if (!location.hash.includes('mod=')) S.cfg.mods = [S.mod]; S.half = Math.max(0, S.cfg.parts.findIndex((p) => !p.length)); } if (r.mode === 'muscle') S.from = r.id; if (r.mode === 'exercise') { const e = EXERCISES[r.id]; if (e.mod && e.mod !== S.mod) { S.mod = e.mod; store('ka_mod', S.mod); } if (!S.from) S.from = e.top.map(([m]) => m).find((m) => rankFor(m, S.mod).includes(r.id)) || e.top[0][0]; }
   app.dataset.mode = r.mode; syncModalityUI(first); if (TAB[r.mode] && r.mode !== 'build') setFull(false); render(); const back = (was.mode === 'exercise' && r.mode !== 'exercise' && !(was.mode === r.mode)); scroll.scrollTop = back ? S.pos[`${r.mode}/${r.id}`] || 0 : 0;
   $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (TAB[r.mode] || (S.list ? S.list.tab || 'workout' : 'atlas')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const name = r.mode === 'muscle' ? MUSCLES[r.id].name : r.mode === 'combo' ? r.sel.map(([m]) => MUSCLES[m].short).join(' + ') : r.mode === 'exercise' ? EXERCISES[r.id].name : { library: 'All exercises', workout: 'Your workout', pick: 'Pick muscles', build: 'Build a workout', plan: `${S.cfg.min} min workout` }[r.mode]; document.title = name ? `${name} · Kinetic Atlas` : 'Kinetic Atlas';
@@ -244,7 +244,7 @@ let toastT = 0;
 function toast(text, undo) { const t = $('#toast'); t.textContent = text; if (undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = () => { undo(); t.classList.remove('on'); }; t.append(b); } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), undo ? 6000 : 2200); }
 /** Clicks on the builder page and its bar. */
 function buildClick(d) {
-  const c = S.cfg; if (d.grp) { if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); } else if (d.planmod) { c.mod = d.planmod; if (isModality(d.planmod)) { S.mod = d.planmod; store('ka_mod', d.planmod); syncModalityUI(false); } built(); } else if (d.min) { c.min = +d.min; built(); } else if (d.halves) halves(+d.halves); else if (d.half) { S.half = +d.half; built(); } else if (d.kit) { c.gear = d.kit; built(); }
+  const c = S.cfg; if (d.grp) { if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); } else if (d.planmod) { const cur = normMods(c.mods); if (cur.includes(d.planmod)) { if (cur.length === 1) { toast('Keep at least one training focus'); return true; } c.mods = cur.filter((k) => k !== d.planmod); } else { c.mods = [...cur, d.planmod]; } const lead = c.mods.includes(S.mod) ? S.mod : c.mods[0]; if (lead !== S.mod) { S.mod = lead; store('ka_mod', lead); syncModalityUI(false); } built(); } else if (d.min) { c.min = +d.min; built(); } else if (d.halves) halves(+d.halves); else if (d.half) { S.half = +d.half; built(); } else if (d.kit) { c.gear = d.kit; built(); }
   else if (d.act === 'none') { c.parts = c.parts.map(() => []); S.half = 0; built(); } else if (d.example) { c.parts = Object.assign({}, ...EXAMPLES)[d.example].map((k) => k.split('+')); S.half = 0; built(); $('.btn', $('#dock'))?.focus({ preventScroll: true }); } else return false; return true;
 }
 $('#mod-bar').addEventListener('click', (e) => {

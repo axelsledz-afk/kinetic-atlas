@@ -110,6 +110,22 @@ h1 { font-size: 29px; font-weight: 700; font-stretch: 108%; line-height: 1.08; l
 .mod-tag[data-m="plyo"]     { background: rgba(0,229,255,.14); border-color: rgba(0,229,255,.4); color: #7df4ff; }
 .mod-tag[data-m="stab"]     { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.4); color: #6ee7b7; }
 .mod-tag[data-m="iso"]      { background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.42); color: #fcd34d; }
+.focus-chip { gap: 7px; border: 1px solid transparent; }
+.focus-chip .mdot { width: 7px; height: 7px; border-radius: 50%; flex: none; opacity: .65; transition: opacity .25s ease, box-shadow .25s ease; }
+.focus-chip[data-planmod="strength"] .mdot { background: #f43f5e; }
+.focus-chip[data-planmod="plyo"] .mdot     { background: #00e5ff; }
+.focus-chip[data-planmod="stab"] .mdot     { background: #10b981; }
+.focus-chip[data-planmod="iso"] .mdot      { background: #f59e0b; }
+.focus-chip[aria-pressed="true"] { color: var(--text); }
+.focus-chip[aria-pressed="true"] .mdot { opacity: 1; }
+.focus-chip[data-planmod="strength"][aria-pressed="true"] { background: rgba(244,63,94,.18); border-color: rgba(244,63,94,.48); }
+.focus-chip[data-planmod="strength"][aria-pressed="true"] .mdot { box-shadow: 0 0 8px #f43f5e; }
+.focus-chip[data-planmod="plyo"][aria-pressed="true"]     { background: rgba(0,229,255,.16); border-color: rgba(0,229,255,.48); }
+.focus-chip[data-planmod="plyo"][aria-pressed="true"] .mdot     { box-shadow: 0 0 8px #00e5ff; }
+.focus-chip[data-planmod="stab"][aria-pressed="true"]     { background: rgba(16,185,129,.17); border-color: rgba(16,185,129,.48); }
+.focus-chip[data-planmod="stab"][aria-pressed="true"] .mdot     { box-shadow: 0 0 8px #10b981; }
+.focus-chip[data-planmod="iso"][aria-pressed="true"]      { background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.50); }
+.focus-chip[data-planmod="iso"][aria-pressed="true"] .mdot      { box-shadow: 0 0 8px #f59e0b; }
 
 /* ---- score bars ---- */
 .bar { position: relative; display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .09); } .bar u { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 1%); border-radius: 2px; background: color-mix(in oklab, var(--accent-deep), var(--accent) calc((var(--v) - 40) * 1.9%)); transition: background .3s ease; }
@@ -159,7 +175,7 @@ dl div { display: flex; justify-content: space-between; gap: 16px; } dl div + di
 .loading { position: absolute; inset: auto 0 38%; display: grid; justify-items: center; gap: 12px; color: var(--mute); font-size: 14px; text-align: center; pointer-events: none; } .loading i { width: 140px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; } .loading u { display: block; height: 100%; background: var(--text); transform: scaleX(0); transform-origin: 0 0; transition: transform .2s; } .loading p { max-width: 34ch; padding: 0 20px; }
 
 @media (hover: hover) {
-  .rank:hover .nm b, .lib a:hover b, .plan a:hover b, .mus:hover span { text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 4px; text-decoration-thickness: 1px; } .chip:hover, .btn.ghost:hover, .btn[aria-pressed="true"]:hover { background: var(--raise-2); } .chip[aria-pressed="true"]:hover, .btn:not(.ghost, [aria-pressed="true"]):hover { background: #fff; } .crumb:hover, .link:hover, .all:hover, .seg > :hover:not([aria-current], [aria-pressed="true"]), .tabs > :hover, .turn button:not([aria-pressed="true"]):hover, .spd:hover { color: var(--text); }
+  .rank:hover .nm b, .lib a:hover b, .plan a:hover b, .mus:hover span { text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 4px; text-decoration-thickness: 1px; } .chip:hover, .btn.ghost:hover, .btn[aria-pressed="true"]:hover { background: var(--raise-2); } .chip:not(.focus-chip)[aria-pressed="true"]:hover, .btn:not(.ghost, [aria-pressed="true"]):hover { background: #fff; } .focus-chip[aria-pressed="true"]:hover { filter: brightness(1.16); } .crumb:hover, .link:hover, .all:hover, .seg > :hover:not([aria-current], [aria-pressed="true"]), .tabs > :hover, .turn button:not([aria-pressed="true"]):hover, .spd:hover { color: var(--text); }
 }
 @media (max-width: 899px) { .page { padding-top: 16px; } .app[data-mode="build"] .grp { margin-top: 18px; } .halves button { min-height: 58px; } .page > .crumb, .nav .crumb, .latin { display: none; } .nav { justify-content: flex-end; height: 0; } .pager { margin: 34px -10px 0 0; } .nav + h1 { padding-right: 128px; } h1 { font-size: 27px; } .lead { margin-top: 4px; } .app[data-mode="muscle"] .sec { margin-top: 16px; } .rank { padding: 9px 0 11px; row-gap: 7px; } #ranks li:first-child .rank { padding-top: 6px; } #ranks li:first-child .nm b { font-size: 19px; } #ranks li:first-child .sc { font-size: 28px; } }
 @media (max-width: 899px) and (max-height: 700px) { .app[data-mode="exercise"] { --stage: 56%; } .tools button { height: 52px; } .tools .i { width: 32px; height: 32px; padding: 6px; } }

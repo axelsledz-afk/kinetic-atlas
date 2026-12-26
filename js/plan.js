@@ -23,8 +23,20 @@ export const PLAN_MODS = {
   plyo: 'Plyometrics',
   stab: 'Stabilization',
   iso: 'Isometrics',
-  mix: 'Athletic mix',
 };
+export function normMods(v) {
+  if (!v) return ['strength'];
+  const raw = Array.isArray(v) ? v : v === 'mix' ? [...MODALITY_IDS] : String(v).split(/[+,]/);
+  const out = [];
+  for (const k of raw) if (Object.hasOwn(PLAN_MODS, k) && !out.includes(k)) out.push(k);
+  return out.length ? out : ['strength'];
+}
+export function focusTitle(mods) {
+  const m = normMods(mods);
+  if (m.length === 1) return PLAN_MODS[m[0]];
+  if (m.length === 4) return 'Full athletic mix';
+  return m.map((k) => MODALITIES[k]?.short || k).join(' + ');
+}
 
 /** What people train together: [name, share of each muscle]. */
 export const TRAIN = {
@@ -102,36 +114,37 @@ const ENOUGH = 11, FADE = 3.8, luck = (seed, id) => { if (!seed) return 1; let h
  * One part of the workout: the best exercises and sets for `keys` within
  * `budget` minutes. `done` is what an earlier part already did per muscle.
  */
-function solve(keys, budget, { gear, mod = 'strength', seed, cap, taken, done, worn }) {
+function solve(keys, budget, { gear, mods = ['strength'], seed, cap, taken, done, worn }) {
+  const activeMods = normMods(mods), multi = activeMods.length > 1, modSet = new Set(activeMods), onlyStrength = !multi && activeMods[0] === 'strength';
   const K = keys.length, size = keys.map((k) => SIZE[k] || 0.5), all = size.reduce((a, b) => a + b, 0), T = [], G = [];
   keys.forEach((k, i) => { const s = Object.entries(target(k)[1]), t = s.reduce((a, [, v]) => a + v, 0); for (const [m, v] of s) { T.push([m, (v / t) * (size[i] / all)]); G.push(i); } }); const n = T.length, spine = T.some(([m]) => m === 'lower-back');
 
-  // the candidates: filtered strictly by modality (or balanced across all 4 for Athletic mix)
+  // the candidates: filtered strictly to the chosen modalities (1 or more)
   const mine = (e, i) => T.reduce((s, [m], j) => (G[j] === i ? Math.max(s, e.load[m] || 0) : s), 0);
-  const srcPool = ranked(mod === 'mix' ? 'all' : mod);
+  const srcPool = ranked('all').filter((e) => modSet.has(e.mod));
   let fits = srcPool.filter((e) => KIT[gear][1](e) && !taken.has(e.id));
-  if (fits.length < 4 && mod !== 'strength') fits = srcPool.filter((e) => !taken.has(e.id));
+  if (fits.length < 4 && !onlyStrength) fits = srcPool.filter((e) => !taken.has(e.id));
   const picked = new Map();
   const make = (e) => {
     const k = luck(seed, e.id) * known(e, gear) * (1 - 0.32 * (worn[e.id] || 0)), g = T.map(([m]) => stim(e.load[m]) * k), f = facts(e.id), rest = restOf(e.id, cap), own = keys.map((_, i) => mine(e, i)), sum = e.top.reduce((s, [, v]) => s + v, 0), sets = [2, 3, 4].filter((s) => s >= f.least && s <= Math.max(4, f.sets[1]));
     return { id: e.id, mod: e.mod, kind: kindOf(e.id), kin: new Set(similar(e.id)), g, h: T.map(([m]) => hard(e.load[m])), rest, sets: sets.length ? sets : [3], own, t: [0, 1, 2, 3, 4].map((s) => (s ? minutes(e.id, s, rest) : 0)), worth: g.reduce((s, v, j) => s + v * T[j][1], 0), grp: own.indexOf(Math.max(...own)), first: keys.map((q) => e.top[0][0] in target(q)[1]),
       // what is left of a muscle's gain after 1–4 sets, for 0–4 exercises like it before
       left: [0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((s) => g.map((v) => Math.exp((-s * v * 0.82 ** r) / FADE)))),
-      lift: keys.map((q, i) => own[i] >= 80 && (BIG.test(q) ? e.top[0][0] in target(q)[1] && (mod !== 'strength' || compound(e)) : e.top.reduce((s, [m, v]) => (m in target(q)[1] ? s + v : s), 0) > 0.6 * sum)), tax: 0.0015 * e.top.reduce((s, [m, v]) => (v >= 75 && !T.some(([x]) => x === m) ? s + (v - 65) / 30 : s), 0), back: spine ? 0 : Math.max(0, (e.load['lower-back'] || 0) - 45) / 55 };
+      lift: keys.map((q, i) => own[i] >= 80 && (BIG.test(q) ? e.top[0][0] in target(q)[1] && (!onlyStrength || compound(e)) : e.top.reduce((s, [m, v]) => (m in target(q)[1] ? s + v : s), 0) > 0.6 * sum)), tax: 0.0015 * e.top.reduce((s, [m, v]) => (v >= 75 && !T.some(([x]) => x === m) ? s + (v - 65) / 30 : s), 0), back: spine ? 0 : Math.max(0, (e.load['lower-back'] || 0) - 45) / 55 };
   };
   keys.forEach((_, i) => {
-    if (mod === 'mix') {
-      // Ensure Athletic Mix pool carries top choices from Plyo, Strength, Stabilization, and Isometrics
-      for (const mKey of MODALITY_IDS) {
-        const sub = fits.filter((e) => e.mod === mKey && mine(e, i) >= 55);
-        const value = (x) => (T.reduce((s, [, w], j) => (G[j] === i ? s + w * x.g[j] : s), 0) + 0.3 * x.worth) / x.t[3] ** 0.5;
-        sub.map((e) => picked.get(e.id) || make(e)).sort((a, b) => value(b) - value(a)).slice(0, mKey === 'strength' ? 8 : 4).forEach((x) => picked.set(x.id, x));
+    const value = (x) => (T.reduce((s, [, w], j) => (G[j] === i ? s + w * x.g[j] : s), 0) + 0.3 * x.worth) / x.t[3] ** 0.5;
+    if (multi) {
+      // Ensure every selected modality contributes its strongest candidates for each muscle group
+      const perMod = activeMods.length === 2 ? 9 : 6;
+      for (const mKey of activeMods) {
+        const sub = fits.filter((e) => e.mod === mKey && mine(e, i) >= 52);
+        sub.map((e) => picked.get(e.id) || make(e)).sort((a, b) => value(b) - value(a)).slice(0, perMod).forEach((x) => picked.set(x.id, x));
       }
       return;
     }
     let L = fits.filter((e) => mine(e, i) >= 70 && T.some(([m]) => e.load[m] >= e.top[0][1] - (compound(e) ? 9 : 16)));
     if (L.length < 4) L = fits.filter((e) => mine(e, i) >= 50);
-    const value = (x) => (T.reduce((s, [, w], j) => (G[j] === i ? s + w * x.g[j] : s), 0) + 0.3 * x.worth) / x.t[3] ** 0.5;
     L.map((e) => picked.get(e.id) || make(e)).sort((a, b) => value(b) - value(a)).slice(0, 18).forEach((x) => picked.set(x.id, x));
   });
   const pool = [...picked.values()], lifts = keys.map((_, i) => pool.some((x) => x.lift[i])), firsts = keys.map((_, i) => pool.some((x) => x.first[i])), poor = size.map((s) => 0.05 + 0.35 * (s / all)), plain = size.map((s) => 0.02 + 0.16 * (s / all));
@@ -144,10 +157,10 @@ function solve(keys, budget, { gear, mod = 'strength', seed, cap, taken, done, w
     const r = x ? like(S, x) : 0, left = x && x.left[r][s]; let u = -S.cost - (x ? price(x, s, r) : 0) - 0.012 * Math.max(0, S.back + (x ? s * x.back : 0) - 4);
     for (let j = 0; j < n; j++) { if (x) { const h = S.h[j] + s * x.h[j]; if (h > ENOUGH + 0.5 && (S.o[j] || x.h[j] === 1)) return -9; } u += T[j][1] * (1 - S.e[j] * (x ? left[j] : 1)); }
     for (let i = 0; i < K; i++) { if (S.per[i] + (x && (firsts[i] ? x.first[i] : x.own[i] >= 50) ? s : 0) < 2) u -= poor[i]; if (!S.big[i] && !(x && x.lift[i])) u -= plain[i]; }
-    // In Athletic Mix, reward combining modalities (Plyo primer + Strength + Stab/Iso)
-    if (mod === 'mix') {
+    // When multiple training focuses are selected, reward including every chosen modality in the session
+    if (multi) {
       const mCount = S.mods.size + (x && !S.mods.has(x.mod) ? 1 : 0);
-      u += Math.min(3, mCount) * 0.095;
+      u += Math.min(activeMods.length, mCount) * 0.115;
     }
     return u;
   };
@@ -162,29 +175,29 @@ function solve(keys, budget, { gear, mod = 'strength', seed, cap, taken, done, w
     }
     if (!best) break; S = build(best.L); v = gain(S);
   }
-  return { items: order(S.L, keys, mod), used: S.t };
+  return { items: order(S.L, keys, multi), used: S.t };
 }
 /** Plyometric primers first (fresh CNS), heavy compounds next, stabilization/isometric & small muscles last. */
 const SMALL = /^(abs|calves|forearms|neck|tibialis|rotator-cuff|serratus|hip-flexors)$/;
 const MOD_RANK = { plyo: 0, strength: 1, stab: 2, iso: 3 };
-function order(L, keys, mod = 'strength') {
-  const tier = (x) => (mod === 'mix' ? (MOD_RANK[x.mod] ?? 1) * 10 : 0) + (SMALL.test(keys[x.grp]) ? 5 : 0) + (facts(x.id).rest[1] >= 150 ? 0 : facts(x.id).rest[1] >= 105 ? 1 : facts(x.id).rest[1] >= 85 ? 2 : 3), left = L.map(([x, k]) => ({ x, k, t: tier(x) })).sort((a, b) => a.t - b.t || b.k - a.k || b.x.worth - a.x.worth), out = [];
+function order(L, keys, multi = false) {
+  const tier = (x) => (multi ? (MOD_RANK[x.mod] ?? 1) * 10 : 0) + (SMALL.test(keys[x.grp]) ? 5 : 0) + (facts(x.id).rest[1] >= 150 ? 0 : facts(x.id).rest[1] >= 105 ? 1 : facts(x.id).rest[1] >= 85 ? 2 : 3), left = L.map(([x, k]) => ({ x, k, t: tier(x) })).sort((a, b) => a.t - b.t || b.k - a.k || b.x.worth - a.x.worth), out = [];
   while (left.length) { const t = left[0].t, last = out.at(-1)?.x.grp; let i = left.findIndex((q) => q.t === t && q.x.grp !== last); if (i < 0) i = 0; out.push(left.splice(i, 1)[0]); }
   return out.map(({ x, k }) => ({ id: x.id, sets: k, rest: x.rest, min: x.t[k], group: keys[x.grp] }));
 }
 
-/** cfg: {min, parts: [[keys], [keys]], gear, mod, v, swaps}. Returns the finished workout. Every next version avoids what the versions before it used. */
+/** cfg: {min, parts: [[keys], [keys]], gear, mods, v, swaps}. Returns the finished workout. Every next version avoids what the versions before it used. */
 export function makePlan({ v = 0, swaps = {}, ...cfg }) {
   const worn = {}, from = v - (v % 12); let p; for (let i = from; i <= v; i++) { p = compose(cfg, i && from, worn); for (const k in worn) worn[k] *= 0.8; for (const q of p.parts) for (const { id } of q.items) worn[id] = 1; }
   for (const k in swaps) { const [a, i] = k.split('.'); if (p.parts[a]?.items[i]) place(p, +a, +i, swaps[k]); } return finish(p);
 }
-function compose({ min, parts, gear = 'all', mod = 'strength' }, seed, worn) {
-  const full = parts.filter((k) => k.length), taken = new Set(), done = { stim: {}, hard: {} }, out = full.map((keys, i) => {
+function compose({ min, parts, gear = 'all', mods = ['strength'] }, seed, worn) {
+  const activeMods = normMods(mods), full = parts.filter((k) => k.length), taken = new Set(), done = { stim: {}, hard: {} }, out = full.map((keys, i) => {
     const total = min / full.length, warm = warmUp(min, i), each = total / keys.length, caps = [90, 120, 150, 180]; let at = each < 13 ? 0 : each < 21 ? 1 : 2, r;
-    for (;;) { r = solve(keys, Math.floor(total - warm), { gear, mod, seed, cap: caps[at], taken, done, worn }); if (at === 3 || r.used > (total - warm) * 0.88) break; at++; }
+    for (;;) { r = solve(keys, Math.floor(total - warm), { gear, mods: activeMods, seed, cap: caps[at], taken, done, worn }); if (at === 3 || r.used > (total - warm) * 0.88) break; at++; }
     for (const { id, sets } of r.items) { taken.add(id); for (const m in EXERCISES[id].load) { const x = EXERCISES[id].load[m]; done.stim[m] = (done.stim[m] || 0) + sets * stim(x); done.hard[m] = (done.hard[m] || 0) + sets * hard(x); } } return { keys, warm, items: r.items, budget: total };
   });
-  return { min, gear, mod, parts: out };
+  return { min, gear, mods: activeMods, parts: out };
 }
 /** Totals, sets per muscle, and what did not fit. */
 function finish(p) {
@@ -202,8 +215,8 @@ function place(p, part, i, id, seen = []) {
 /** Another exercise in the same place: the best one for the same muscles that was not shown there before. */
 export function swapItem(p, part, i) {
   const q = p.parts[part], old = q.items[i], used = new Set(p.parts.flatMap((x) => x.items.map((y) => y.id))), seen = old.seen?.length ? old.seen : [old.id], want = q.keys.flatMap((k) => { const s = Object.entries(target(k)[1]), t = s.reduce((a, [, v]) => a + v, 0); return s.map(([m, v]) => [m, v / t]); }), was = EXERCISES[seen[0]].load, near = new Set(similar(old.id)), room = q.budget - q.used + old.min;
-  const wantMod = p.mod && p.mod !== 'mix' ? p.mod : EXERCISES[old.id].mod;
-  const fit = (e) => { let s = 0; for (const [m, w] of want) s += w * Math.min(stim(e.load[m]), stim(was[m]) + 0.25); return (s + (near.has(e.id) ? 0.05 : 0)) * known(e, p.gear) * (minutes(e.id, facts(e.id).least, restOf(e.id, Math.max(90, old.rest))) > room ? 0.6 : 1); }, best = Object.values(EXERCISES).filter((e) => !used.has(e.id) && !seen.includes(e.id) && e.mod === wantMod && KIT[p.gear][1](e)).map((e) => [fit(e), e.id]).sort((a, b) => b[0] - a[0])[0];
+  const allowed = new Set(normMods(p.mods)), oldMod = EXERCISES[old.id].mod;
+  const fit = (e) => { let s = 0; for (const [m, w] of want) s += w * Math.min(stim(e.load[m]), stim(was[m]) + 0.25); return (s + (near.has(e.id) ? 0.05 : 0) + (e.mod === oldMod ? 0.04 : 0)) * known(e, p.gear) * (minutes(e.id, facts(e.id).least, restOf(e.id, Math.max(90, old.rest))) > room ? 0.6 : 1); }, best = Object.values(EXERCISES).filter((e) => !used.has(e.id) && !seen.includes(e.id) && allowed.has(e.mod) && KIT[p.gear][1](e)).map((e) => [fit(e), e.id]).sort((a, b) => b[0] - a[0])[0];
   let id = best?.[0] > 0.12 && seen.length < 12 ? best[1] : null, list = seen; if (!id) { id = seen.find((x) => x !== old.id && !used.has(x)); list = [seen[0]]; if (!id) return null; }
   place(p, part, i, id, [...list, id]); finish(p); return id;
 }
@@ -214,10 +227,11 @@ export function readPlan(text = '') {
   const [path, query = ''] = text.split('?'), [min, ...rest] = path.split('/'), q = Object.fromEntries(query.split('&').map((x) => x.split('='))), used = new Set(), swaps = {};
   const parts = rest.slice(0, 2).map((p) => { let t = p; try { t = decodeURIComponent(p); } catch { /* keep it as it is */ } return t.split('+').filter((k) => target(k) && !used.has(k) && used.add(k)); }), m = Math.round(+min / 5) * 5;
   for (const x of (q.x || '').split('_')) { const [a, i, id] = x.split('.'); if (Object.hasOwn(EXERCISES, id) && /^\d+$/.test(a + i) && !Object.values(swaps).includes(id)) swaps[`${+a}.${+i}`] = id; }
-  return { min: m >= 10 && m <= 180 ? m : 45, parts: parts.length ? parts : [[]], gear: Object.hasOwn(KIT, q.gear) ? q.gear : 'all', mod: Object.hasOwn(PLAN_MODS, q.mod) ? q.mod : 'strength', v: Math.min(999, Math.max(0, q.v | 0)), swaps };
+  return { min: m >= 10 && m <= 180 ? m : 45, parts: parts.length ? parts : [[]], gear: Object.hasOwn(KIT, q.gear) ? q.gear : 'all', mods: normMods(q.mod), v: Math.min(999, Math.max(0, q.v | 0)), swaps };
 }
-export function writePlan({ min, parts, gear = 'all', mod = 'strength', v = 0, swaps = {} }) {
-  const x = Object.entries(swaps).map(([k, id]) => `${k}.${id}`).join('_'), q = [mod !== 'strength' && `mod=${mod}`, gear !== 'all' && `gear=${gear}`, v && `v=${v}`, x && `x=${x}`].filter(Boolean).join('&'); return `${min}/${parts.map((p) => p.join('+') || '-').join('/')}${q ? `?${q}` : ''}`;
+export function writePlan({ min, parts, gear = 'all', mods = ['strength'], v = 0, swaps = {} }) {
+  const m = normMods(mods), mStr = m.length === 1 && m[0] === 'strength' ? '' : m.join('+');
+  const x = Object.entries(swaps).map(([k, id]) => `${k}.${id}`).join('_'), q = [mStr && `mod=${mStr}`, gear !== 'all' && `gear=${gear}`, v && `v=${v}`, x && `x=${x}`].filter(Boolean).join('&'); return `${min}/${parts.map((p) => p.join('+') || '-').join('/')}${q ? `?${q}` : ''}`;
 }
 
 /** One tap to see how it works: for one part, and for two halves. */
