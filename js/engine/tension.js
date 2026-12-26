@@ -82,14 +82,18 @@ export function analyse(ex, mv, rig, body, only) {
   // a lever only counts while the load works against the muscle
   for (const m of ids) { let k = 0; C[m].forEach((c, i) => { if (c.lengthSq() > C[m][k].lengthSq()) k = i; }); const r = C[m][k].clone().normalize(); C[m].forEach((c, i) => { const l = c.length(); M[m][i] = l * smooth(-0.35, 0.35, l > 1e-5 ? c.dot(r) / l : 1) * (kind === 'lunge' && mv.stretch ? lerp(0.5, 1, i / N) : 1); }); }
   if (body) for (const m of ids) for (let i = 1; i < N; i += 2) len[m][i] = (len[m][i - 1] + len[m][i + 1]) / 2;
+  const isStatic = ex.liveMode === 'static' || ex.mod === 'iso' || !!mv.still;
+  const isPlyoImpulse = ex.mod === 'plyo' && typeof mv.impulseAt === 'function';
+  const isStabCtrl = ex.mod === 'stab' && !isStatic;
   const out = {};
   for (const [m, score] of ex.top) {
     const jn = jointOf(m, mv, kind), mx = Math.max(...M[m]), grip = /^forearm/.test(m) && !/^wrist(Curl|Back)$/.test(kind),
       cam = mv.cam && !LEGS.test(kind) && jn === jointOf(main, mv, kind) ? mv.cam : null, shape = kind === 'twist' && cam ? null : PROFILE[`${kind}|${m}`] || PROFILE[`${kind}|${jn}`], prof = shape && mv.swap ? [1, shape[1], 1] : shape,   // left and right in turn: the same at both ends
-      hold = mv.still || HOLD.test(kind) || (grip && !/curl/i.test(kind)) || (LEGS.test(kind) && ARM.has(jn)) || (TRUNK.has(m) && !prof && mv.joint !== SP && !HINGE.test(kind) && !/^neck/.test(kind)) || (!ARM.has(jn) && jn !== SP && ARM.has(JOINT[main]) && !HINGE.test(kind)), T = new Float32Array(n);
-    const base = score >= 66 ? 0.3 : 0.45;
+      hold = isStatic || HOLD.test(kind) || (grip && !/curl/i.test(kind)) || (LEGS.test(kind) && ARM.has(jn)) || (TRUNK.has(m) && !prof && mv.joint !== SP && !HINGE.test(kind) && !/^neck/.test(kind)) || (!ARM.has(jn) && jn !== SP && ARM.has(JOINT[main]) && !HINGE.test(kind)), T = new Float32Array(n);
+    const base = isStabCtrl ? 0.68 : score >= 66 ? 0.3 : 0.45;
     for (let i = 0; i < n; i++) {
-      const p = i / N, s = hold ? 1 : prof ? soft(prof, p) : cam ? soft(cam, p) : mx < 0.05 ? 0.8 : M[m][i] / mx;
+      const p = i / N;
+      const s = hold ? 1 : isPlyoImpulse ? mv.impulseAt(p) : prof ? soft(prof, p) : cam ? soft(cam, p) : mx < 0.05 ? 0.8 : M[m][i] / mx;
       T[i] = score / 100 * (base + (1 - base) * s);
     }
     let pk = 0; for (let i = 1; i < n; i++) if (T[i] > T[pk] + 1e-4) pk = i; const top = T[pk] || 1, k = score / 100 / top; for (let i = 0; i < n; i++) T[i] *= k;

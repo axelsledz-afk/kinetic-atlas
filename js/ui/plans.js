@@ -1,10 +1,9 @@
 /** The workout builder in the panel: choosing time and muscles, and the finished plan. */
 import { EXERCISES } from '../data/exercises.js';
-import { MODALITIES } from '../data/modalities.js';
 import { SOURCES } from '../data/sources.js';
 import { EXAMPLES, KIT, MAIN, PLAN_MODS, REST, TIMES, TRAIN, facts, focusTitle, names, normMods, target, writePlan } from '../plan.js';
 import { pause } from '../workout.js';
-import { esc, fold, icon, loadCards, volume } from './panels.js';
+import { esc, fold, icon, loadCards, modDot, volume } from './panels.js';
 
 const PARTS = [['First', 'Second'], ['First half', 'Second half']];
 export const partName = (cfg, i) => (cfg.parts.filter((k) => k.length).length > 1 ? `${PARTS[1][i]}: ` : '') + names(cfg.parts.filter((k) => k.length)[i]);
@@ -18,7 +17,7 @@ export function build(cfg, half) {
   const extra = cfg.parts.flat().filter((k) => !TRAIN[k]), more = [...REST, ...extra], open = more.some((k) => cfg.parts.flat().includes(k)), times = TIMES.includes(cfg.min) ? TIMES : [...TIMES, cfg.min].sort((a, b) => a - b);
   const mods = normMods(cfg.mods);
   return `<h1 tabindex="-1">Build a workout</h1>
-    <section class="grp"><div class="head"><h2 id="b-focus">Training focus</h2><span class="fine">Select one or more</span></div><div class="chips" role="group" aria-labelledby="b-focus">${Object.entries(PLAN_MODS).map(([k, n]) => `<button type="button" class="chip focus-chip" data-planmod="${k}" aria-pressed="${mods.includes(k)}"><i class="mdot"></i>${esc(n)}</button>`).join('')}</div></section>
+    <section class="grp"><div class="head"><h2 id="b-focus">Training focus</h2><span class="fine">Select one or more</span></div><div class="chips" role="group" aria-labelledby="b-focus">${Object.entries(PLAN_MODS).map(([k, n]) => `<button type="button" class="chip focus-chip" data-planmod="${k}" data-tm="${k}" aria-pressed="${mods.includes(k)}"><i class="mdot"></i>${esc(n)}</button>`).join('')}</div></section>
     <section class="grp"><h2 id="b-time">Minutes</h2><div class="times" role="group" aria-labelledby="b-time">${times.map((m) => `<button type="button" data-min="${m}" aria-pressed="${m === cfg.min}" aria-label="${m} minutes">${m}</button>`).join('')}</div></section>
     <section class="grp"><div class="head"><h2>Muscles</h2><div class="seg" role="group" aria-label="One workout or two halves"><button type="button" data-halves="1" aria-pressed="${!two}">All together</button><button type="button" data-halves="2" aria-pressed="${two}">Two halves</button></div></div>
     ${two ? `<div class="halves" role="group" aria-label="Which half to fill">${cfg.parts.map((p, i) => `<button type="button" data-half="${i}" aria-pressed="${i === half}"><small>${PARTS[0][i]} ${+each.toFixed(1)} min</small><b${p.length ? '' : ' class="empty"'}>${p.length ? esc(names(p)) : 'Choose muscles'}</b></button>`).join('')}</div>` : ''}
@@ -32,14 +31,18 @@ export function buildDock(cfg, half) {
   return `<p>${gap < 0 ? `<b>${cfg.min} min</b><small>${cfg.parts.map((p) => esc(names(p))).join(' / ')}</small>` : `<b>${PARTS[1][gap]}</b><small>Choose its muscles</small>`}</p><button type="button" class="rm" data-act="none" aria-label="Clear the choice">${icon('x')}</button>${gap >= 0 && gap !== half ? `<button type="button" class="btn" data-half="${gap}">Next half</button>` : `<a class="btn" ${gap < 0 ? `href="#/plan/${writePlan(cfg)}"` : 'aria-disabled="true"'}>Make workout</a>`}`;
 }
 
-const HOW = `<p>Every exercise costs minutes: setting up, the sets and the rest. The builder looks for the mix that gives your muscles the most tension in the time you have.</p>
-  <ul class="bad"><li>Heavy exercises for several joints come first. You gain most strength in what you do first.</li><li>You rest at least a minute, and longer for heavy exercises.</li><li>It stops at about 11 hard sets per muscle. More adds little in one session.</li><li>Different movements beat repeating the same one, so a row goes with a pulldown.</li></ul>
+const HOW = `<p>Every exercise costs minutes: setting up, the sets and the rest. The builder looks for the mix that gives your muscles the most stimulus in the time you have.</p>
+  <ul class="bad"><li>Explosive drills come first while fresh, then heavy compounds, then stability and isolation work.</li><li>You rest at least a minute, and longer for heavy or ballistic work.</li><li>It stops at about 11 hard sets per muscle. More adds little in one session.</li><li>Different movements beat repeating the same one, so a row goes with a pulldown.</li></ul>
   <ul class="src">${['iversen', 'singer', 'remmert', 'nunes'].map((s) => { const [a, t, u] = SOURCES[s]; return `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>${esc(a)}</small></li>`; }).join('')}</ul>`;
+
 /** The finished workout. */
 export function plan(p, cfg) {
   const back = `#/build/${writePlan({ ...cfg, v: 0, swaps: {} })}`, two = p.parts.length > 1, spare = p.parts.some((q) => q.enough), missed = p.parts.flatMap((q) => q.missed); let n = 0;
   const mods = normMods(cfg.mods), multi = mods.length > 1;
-  const row = (x, a, i) => { const e = EXERCISES[x.id], tag = multi ? `<span class="mod-tag" data-m="${e.mod}">${esc(MODALITIES[e.mod]?.short || e.mod)}</span>` : ''; n++; return `<li><a href="#/exercise/${x.id}" data-ex="${x.id}"><span class="pos">${n}</span><span><b>${esc(e.name)}${tag}</b><small>${esc(dose(x.id, x.sets))} · rest ${pause(x.rest)}</small></span></a><b class="mn">${x.min}<small>min</small></b><button type="button" class="rm" data-swap="${a}.${i}" aria-label="Swap ${esc(e.name)} for another exercise">${icon('swap')}</button></li>`; };
+  const row = (x, a, i) => {
+    const e = EXERCISES[x.id]; n++;
+    return `<li><a href="#/exercise/${x.id}" data-ex="${x.id}"><span class="pos">${n}</span><span><b>${esc(e.name)}</b><small>${esc(dose(x.id, x.sets))} · rest ${pause(x.rest)}${multi ? ` · ${modDot(e.mod)}` : ''}</small></span></a><b class="mn">${x.min}<small>min</small></b><button type="button" class="rm" data-swap="${a}.${i}" aria-label="Swap ${esc(e.name)} for another exercise">${icon('swap')}</button></li>`;
+  };
   const focusLbl = focusTitle(mods);
   return `<a class="crumb" href="${back}">${icon('back')}Change</a><h1 tabindex="-1">${cfg.min} min ${esc(focusLbl.toLowerCase())}</h1>
     <p class="lead">${two ? '' : `${esc(names(p.parts[0].keys))}. `}${p.count} exercise${p.count > 1 ? 's' : ''}, ${p.sets} sets.</p>

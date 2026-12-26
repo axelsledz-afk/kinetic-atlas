@@ -40,9 +40,9 @@ export class Overlay {
   /** Write a label at the spot [x, y, align] that covers least. It sticks to its last spot, so it does not jump about. */
   label(key, text, spots, color) {
     const x = this.x, fs = Math.round(12.5 * Math.max(0.94, this.k)); x.font = `600 ${fs}px ${this.font || 'system-ui, sans-serif'}`; const w = x.measureText(text).width + 14, h = fs + 9, { x: W, y: H } = this.stage.size, pad = this.stage.pad;
-    const c = spots.map(([x0, y0, al]) => { const ax = al === 'right' ? x0 - w : al === 'center' ? x0 - w / 2 : x0, ay = y0 - h / 2, bx = Math.max(6 + pad.l, Math.min(W - w - 6 - pad.r, ax)), by = Math.max(6 + pad.t * 0.5, Math.min(H - h - 6 - pad.b, ay)); let v = 6 * Math.hypot(bx - ax, by - ay); for (const b of this.boxes) v += Math.max(0, Math.min(bx + w, b[0] + b[2]) - Math.max(bx, b[0])) * Math.max(0, Math.min(by + h, b[1] + b[3]) - Math.max(by, b[1])); return [bx, by, v]; });
-    let i = Math.min(this.last[key] || 0, c.length - 1); c.forEach((q, n) => { if (q[2] < c[i][2] - 150) i = n; }); this.last[key] = i; const [bx, by] = c[i];
-    this.boxes.push([bx, by, w, h]); x.fillStyle = 'rgba(10,11,13,.78)'; x.beginPath(); if (x.roundRect) x.roundRect(bx, by, w, h, h / 2); else x.rect(bx, by, w, h); x.fill(); x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText(text, bx + 7, by + h / 2 + 0.5);
+    const c = spots.map(([x0, y0, al]) => { const ax = al === 'right' ? x0 - w : al === 'center' ? x0 - w / 2 : x0, ay = y0 - h / 2, bx = Math.max(6 + pad.l, Math.min(W - w - 6 - pad.r, ax)), by = Math.max(6 + pad.t * 0.5, Math.min(H - h - 6 - pad.b, ay)); let v = 6 * Math.hypot(bx - ax, by - ay); for (const b of this.boxes) v += Math.max(0, Math.min(bx + w + 5, b[0] + b[2]) - Math.max(bx - 5, b[0])) * Math.max(0, Math.min(by + h + 5, b[1] + b[3]) - Math.max(by - 5, b[1])); return [bx, by, v]; });
+    let i = Math.min(this.last[key] || 0, c.length - 1); c.forEach((q, n) => { if (q[2] < c[i][2] - 120) i = n; }); this.last[key] = i; const [bx, by] = c[i];
+    this.boxes.push([bx - 4, by - 4, w + 8, h + 8]); x.fillStyle = 'rgba(10,11,13,.80)'; x.beginPath(); if (x.roundRect) x.roundRect(bx, by, w, h, h / 2); else x.rect(bx, by, w, h); x.fill(); x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText(text, bx + 7, by + h / 2 + 0.5);
   }
 
   /** f: {at, dir, both, name, path, J, F, len, lines:[polyline], tension, close} in world space. */
@@ -56,21 +56,21 @@ export class Overlay {
     const { x: W, y: H } = this.stage.size, { r, b: low } = this.stage.pad, seen = (q) => q.x > 4 && q.x < W - 4 && q.y > 4 && q.y < H - low * 0.8;
     // up close the load can lie outside the picture or under the buttons: then leave it out
     const arrows = f.arrows.map(([a, b]) => [P(a), P(b)]).filter(([, b]) => !f.close || (seen(b) && b.x < W - r - 8)); arrows.forEach(([a, b]) => this.arrow(a, b, WHITE, 4.6));
-    // Plyometric Ground Reaction Force (GRF) impulse arrows
+    // Plyometric Ground Reaction Force (GRF) contact-gated impulse vector
     const grfArrows = (f.grf || []).map(([a, b]) => [P(a), P(b)]).filter(([, b]) => seen(b));
-    grfArrows.forEach(([a, b]) => this.arrow(a, b, this.theme.hex, 4.2));
-    // Stabilization anti-rotation / balance axis indicator
+    grfArrows.forEach(([a, b]) => { this.dot(a, 4.4 * k, this.theme.hex, true); this.arrow(a, b, this.theme.hex, 3.8); });
+    // Stabilization subtle anti-rotation / pelvic balance ring
     if (f.stabAt && !f.close) {
       const sc = P(f.stabAt);
       if (seen(sc)) {
-        const x = this.x, rr = 16 * k;
-        x.save(); x.strokeStyle = this.theme.hex; x.lineWidth = 2.2 * k; x.setLineDash([5, 4]);
+        const x = this.x, rr = 15 * k;
+        x.save(); x.globalAlpha = 0.68; x.strokeStyle = this.theme.hex; x.lineWidth = 1.8 * k; x.setLineDash([4, 4]);
         x.beginPath(); x.arc(sc.x, sc.y, rr, 0, Math.PI * 2); x.stroke(); x.restore();
       }
     }
     if (!labels) return; red.forEach((l) => this.block(l)); arrows.forEach((l) => this.block(l, 6)); grfArrows.forEach((l) => this.block(l, 6)); if (J) this.block([J, F]);
-    if (arrows.length && seen(arrows[0][1])) { const [a, b] = arrows[0], s = b.y < a.y - 4 || Math.abs(b.y - a.y) < 14 ? -1 : 1; this.label('load', f.name, [[b.x, b.y + 21 * k * s, 'center'], [b.x + 15, b.y, 'left'], [b.x - 15, b.y, 'right'], [b.x, b.y - 21 * k * s, 'center']], WHITE); }
-    if (grfArrows.length) { const [, b] = grfArrows[0]; this.label('grf', 'GRF Impulse', [[b.x, b.y - 18 * k, 'center'], [b.x + 16, b.y, 'left'], [b.x - 16, b.y, 'right']], this.theme.labelText); }
+    if (arrows.length && seen(arrows[0][1])) { const [a, b] = arrows[0], s = b.y < a.y - 4 || Math.abs(b.y - a.y) < 14 ? -1 : 1; this.label('load', f.name, [[b.x, b.y + 21 * k * s, 'center'], [b.x + 16, b.y, 'left'], [b.x - 16, b.y, 'right'], [b.x, b.y - 21 * k * s, 'center']], WHITE); }
+    if (grfArrows.length) { const [a, b] = grfArrows[0]; this.label('grf', 'GRF', [[a.x + 16, a.y + 4, 'left'], [a.x - 16, a.y + 4, 'right'], [b.x + 16, b.y, 'left'], [b.x - 16, b.y, 'right'], [b.x, b.y - 18 * k, 'center']], this.theme.labelText); }
     if (J) { const m = { x: (J.x + F.x) / 2, y: (J.y + F.y) / 2 }; if (Math.hypot(J.x - F.x, J.y - F.y) > 16 && seen(m)) this.label('lever', `Lever ${Math.round(f.len * 100)} cm`, [[m.x, m.y - 17 * k, 'center'], [m.x, m.y + 17 * k, 'center'], [Math.max(J.x, F.x) + 12, m.y, 'left'], [Math.min(J.x, F.x) - 12, m.y, 'right']], '#d9dde4'); }
     if (red.length && Math.min(W, H) > 480) { const l = red[0], spots = []; for (const i of [0.5, 0.25, 0.75]) { const q = l[Math.round((l.length - 1) * i)]; spots.push([q.x + 13, q.y, 'left'], [q.x - 13, q.y, 'right']); } this.label('pull', f.muscle, spots, this.theme.labelText); }
   }

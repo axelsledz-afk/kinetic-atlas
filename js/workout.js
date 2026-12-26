@@ -1,11 +1,19 @@
 /** The visitor's own plan: kept in this browser only. */
 import { EXERCISES, TEMPLATES } from './data/exercises.js';
+import { MODALITIES } from './data/modalities.js';
 import { facts, loadSummary, minutes, warmUp } from './plan.js';
 
 const KEY = 'kinetic_atlas_workout_v1';
 let plan = read(); const subs = new Set();
 /** Seconds as people say them. */
 export const pause = (s) => (s < 120 ? `${s} s` : `${+(s / 60).toFixed(1)} min`);
+/** Format prescription cleanly for any modality (reps, contacts, seconds, distance). */
+const doseLabel = (id) => {
+  const e = EXERCISES[id], raw = facts(id).reps;
+  const [n, side] = raw.split(' / ');
+  const unit = /\d$/.test(n) ? (e?.mod === 'plyo' ? ' contacts' : ' reps') : '';
+  return `${n}${unit}${side ? ` / ${side}` : ''}`;
+};
 
 function read() { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter((x) => x && Object.hasOwn(EXERCISES, x.id)).map((x) => ({ id: x.id, sets: Math.min(12, Math.max(1, x.sets | 0 || 3)), ...(typeof x.part === 'string' && x.part && { part: x.part.slice(0, 80) }), ...(x.rest >= 30 && x.rest <= 600 && { rest: Math.round(x.rest) }) })) : []; } catch { return []; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(plan)); } catch { /* private mode: keep it in memory */ } subs.forEach((f) => f(plan)); }
@@ -28,6 +36,17 @@ export const Workout = {
   /** Full session load metrics (target/avg muscle load %, total load AU, muscles hit). */
   stats() { return loadSummary(plan); },
   text() {
-    const out = [`My workout, about ${this.minutes()} min`]; let part; plan.forEach((x, i) => { const e = EXERCISES[x.id]; if (x.part !== part || !i) out.push('', ...(x.part ? [x.part] : [])); part = x.part; out.push(`${i + 1}. ${e.name}: ${x.sets} × ${facts(x.id).reps}, rest ${x.rest ? pause(x.rest) : e.rest}`); }); return out.join('\n');
+    const out = [`My workout, about ${this.minutes()} min`];
+    const mods = new Set(plan.map((x) => EXERCISES[x.id]?.mod || 'strength'));
+    const showMod = mods.size > 1;
+    let part;
+    plan.forEach((x, i) => {
+      const e = EXERCISES[x.id];
+      if (x.part !== part || !i) out.push('', ...(x.part ? [x.part] : []));
+      part = x.part;
+      const tag = showMod ? ` [${MODALITIES[e.mod]?.short || e.mod}]` : '';
+      out.push(`${i + 1}. ${e.name}${tag}: ${x.sets} × ${doseLabel(x.id)}, rest ${x.rest ? pause(x.rest) : e.rest}`);
+    });
+    return out.join('\n');
   },
 };

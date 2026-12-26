@@ -5,63 +5,83 @@
  * when a browser cannot show it.
  */
 import { EXERCISES, rankFor } from './data/exercises.js';
-import { MODALITIES, isModality } from './data/modalities.js';
+import { MODALITIES, MODALITY_IDS, isModality, normMods } from './data/modalities.js';
 import { MUSCLES } from './data/muscles.js';
 import { Workout } from './workout.js';
 import { comboOf, keyOf, readSel, weigh } from './combo.js';
-import { EXAMPLES, groupOf, makePlan, normMods, readPlan, swapItem, target, writePlan } from './plan.js';
+import { EXAMPLES, groupOf, makePlan, readPlan, swapItem, target, writePlan } from './plan.js';
 import { Curve } from './ui/curve.js';
 import * as ui from './ui/panels.js';
 import * as pl from './ui/plans.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app'), stageEl = $('#stage'), page = $('#page'), scroll = $('#scroll'), tip = $('#tip'), closeEl = $('#close');
+const playEl = $('#play'), nowBox = $('#now-box'), curveEl = $('#curve'), phasesEl = $('#phases'), phaseRail = $('#phase-rail'), calmEl = $('#calm-play'), calmRail = $('#calm-rail');
 const small = matchMedia('(max-width: 899px)'), slim = matchMedia('(max-width: 1180px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-const initMod = isModality(store('ka_mod')) ? store('ka_mod') : 'strength';
-const S = { mode: '', mod: initMod, id: '', from: '', sel: [], combo: '', cfg: readPlan(), half: 0, plan: null, list: null, q: '', gear: 'All', wide: new Set(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null };
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* private mode */ } return null; }
+const press = (b, on) => b.setAttribute('aria-pressed', on);
+const orderMods = (mods) => { const set = new Set(normMods(mods)); return MODALITY_IDS.filter((k) => set.has(k)); };
+const initMods = orderMods(store('ka_mods') || store('ka_mod') || 'strength');
+
+const S = { mode: '', mods: initMods, id: '', from: '', sel: [], combo: '', cfg: readPlan(), half: 0, plan: null, list: null, q: '', gear: 'All', wide: new Set(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null };
 let stage, body, player, curve, V3, stand, glow, ghostFor, ready = false;
 
-const FOCUS_TAG = {
-  strength: 'Strength · 3/4 Studio',
-  plyo: 'Plyometrics · Full Chain & GRF',
-  stab: 'Stabilization · Co-Contraction',
-  iso: 'Isometrics · Muscle & Tendon Focus',
-};
+const DEFAULT_PHASES = [
+  { index: 0, label: 'Load', start: 0, end: 0.24, mid: 0.12 },
+  { index: 1, label: 'Take-off', start: 0.24, end: 0.42, mid: 0.33 },
+  { index: 2, label: 'Flight', start: 0.42, end: 0.72, mid: 0.57 },
+  { index: 3, label: 'Land', start: 0.72, end: 1.0, mid: 0.86 },
+];
+
+function saveMods(mods) {
+  const clean = orderMods(mods);
+  S.mods = clean;
+  store('ka_mods', clean.join('+'));
+  store('ka_mod', clean[0]);
+}
+
+function viewMods() {
+  if (S.mode === 'exercise') return [EXERCISES[S.id]?.mod || 'strength'];
+  if (S.mode === 'plan' || S.mode === 'build') return orderMods(S.cfg.mods);
+  if (S.mode === 'workout' && Workout.items.length) return orderMods(Workout.items.map((x) => EXERCISES[x.id]?.mod || 'strength'));
+  return S.mods;
+}
+
+function liveModeOf(ex) {
+  if (!ex) return 'rep';
+  if (player?.ex === ex && player.liveMode) return player.liveMode;
+  if (ex.liveMode) return ex.liveMode;
+  if (ex.mod === 'iso') return 'static';
+  if (ex.mod === 'plyo') return 'phase';
+  if (ex.mod === 'stab') return player?.isStill ? 'static' : 'control';
+  return 'rep';
+}
 
 function syncModalityUI(snap = false) {
-  const md = MODALITIES[S.mod] || MODALITIES.strength;
+  const mods = viewMods();
+  const multi = mods.length > 1;
+  const md = MODALITIES[mods[0]] || MODALITIES.strength;
   app.dataset.modality = md.id;
-  $$('#mod-bar button').forEach((b) => press(b, b.dataset.mod === md.id));
-  const fp = $('#focus-pill span'); if (fp) fp.textContent = FOCUS_TAG[md.id];
-  const nl = $('#now-lbl'); if (nl) nl.textContent = md.liveLabel;
+  app.dataset.multi = multi ? 'true' : 'false';
+  $$('#mod-bar button').forEach((b) => press(b, S.mods.includes(b.dataset.mod)));
   if (curve) curve.setColor(md.hex);
   if (player?.o) player.o.setTheme(md);
   if (ready && stage) stage.setTheme(md, body, { snap });
 }
 
-function setModality(nextMod) {
-  if (!isModality(nextMod) || nextMod === S.mod) return;
-  S.mod = nextMod;
-  store('ka_mod', nextMod);
-  syncModalityUI(false);
-
-  // Sync Workout Builder focus when on Build screen
-  if (S.mode === 'build') {
-    S.cfg.mods = [nextMod];
-    built();
+function toggleModality(mod) {
+  if (!isModality(mod)) return;
+  const has = S.mods.includes(mod);
+  if (has && S.mods.length === 1) {
+    toast('Keep at least one modality active');
     return;
   }
-  // If currently inspecting an exercise, smoothly switch to the top exercise for the active muscle in the new modality!
-  if (S.mode === 'exercise') {
-    const m = S.from || EXERCISES[S.id]?.top?.[0]?.[0] || 'mid-lower-chest';
-    const nextList = S.combo ? comboOf(readSel(S.combo), S.mod).list.map((x) => x.id) : rankFor(m, S.mod);
-    const targetId = nextList[0] || rankFor(m, S.mod)[0];
-    if (targetId && targetId !== S.id) {
-      location.hash = `#/exercise/${targetId}`;
-      return;
-    }
-  }
-  // Otherwise redraw current panel (Atlas, Muscle, Pick, Combo, Library) & smoothly adjust 3D focus distance!
+  const next = has ? S.mods.filter((k) => k !== mod) : [...S.mods, mod];
+  saveMods(next);
+  S.cfg.mods = [...S.mods];
+  syncModalityUI(false);
+  if (S.mode === 'build') { built(); return; }
   render();
   if (ready) {
     paint();
@@ -69,9 +89,6 @@ function setModality(nextMod) {
     stage.invalidate(4);
   }
 }
-
-function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* private mode */ } return null; }
-const press = (b, on) => b.setAttribute('aria-pressed', on);
 
 // ---------------------------------------------------------------- address
 function parse() {
@@ -86,7 +103,23 @@ const here = (path) => history.replaceState(null, '', `#/${path}`);
 const TAB = { library: 'library', workout: 'workout', build: 'workout', plan: 'workout' };
 function route(first) {
   const r = parse(), was = { mode: S.mode, id: S.id }; if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
-  if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = ''; if (r.mode === 'plan') { if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) }; S.list = { href: `#/plan/${r.id}`, name: `${r.cfg.min} min workout`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; const pm = normMods(r.cfg.mods); if (pm.length === 1 && pm[0] !== S.mod) { S.mod = pm[0]; store('ka_mod', S.mod); } } else if (r.mode === 'workout') S.list = { href: '#/workout', name: 'Your workout' }; else if (r.mode === 'library') S.list = { href: '#/exercises', name: 'All exercises', tab: 'library', list: [] }; else if (r.mode !== 'exercise') S.list = null; if (r.mode === 'build' && was.mode !== 'build') { if (!location.hash.includes('mod=')) S.cfg.mods = [S.mod]; S.half = Math.max(0, S.cfg.parts.findIndex((p) => !p.length)); } if (r.mode === 'muscle') S.from = r.id; if (r.mode === 'exercise') { const e = EXERCISES[r.id]; if (e.mod && e.mod !== S.mod) { S.mod = e.mod; store('ka_mod', S.mod); } if (!S.from) S.from = e.top.map(([m]) => m).find((m) => rankFor(m, S.mod).includes(r.id)) || e.top[0][0]; }
+  if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = '';
+  if (r.mode === 'plan') {
+    if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) };
+    S.list = { href: `#/plan/${r.id}`, name: `${r.cfg.min} min workout`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) };
+  } else if (r.mode === 'workout') S.list = { href: '#/workout', name: 'Your workout' };
+  else if (r.mode === 'library') S.list = { href: '#/exercises', name: 'All exercises', tab: 'library', list: [] };
+  else if (r.mode !== 'exercise') S.list = null;
+  if (r.mode === 'build' && was.mode !== 'build') {
+    if (location.hash.includes('mod=')) saveMods(r.cfg.mods);
+    else S.cfg.mods = [...S.mods];
+    S.half = Math.max(0, S.cfg.parts.findIndex((p) => !p.length));
+  }
+  if (r.mode === 'muscle') S.from = r.id;
+  if (r.mode === 'exercise') {
+    const e = EXERCISES[r.id];
+    if (!S.from) S.from = e.top.map(([m]) => m).find((m) => rankFor(m, S.mods).includes(r.id)) || e.top[0][0];
+  }
   app.dataset.mode = r.mode; syncModalityUI(first); if (TAB[r.mode] && r.mode !== 'build') setFull(false); render(); const back = (was.mode === 'exercise' && r.mode !== 'exercise' && !(was.mode === r.mode)); scroll.scrollTop = back ? S.pos[`${r.mode}/${r.id}`] || 0 : 0;
   $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (TAB[r.mode] || (S.list ? S.list.tab || 'workout' : 'atlas')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const name = r.mode === 'muscle' ? MUSCLES[r.id].name : r.mode === 'combo' ? r.sel.map(([m]) => MUSCLES[m].short).join(' + ') : r.mode === 'exercise' ? EXERCISES[r.id].name : { library: 'All exercises', workout: 'Your workout', pick: 'Pick muscles', build: 'Build a workout', plan: `${S.cfg.min} min workout` }[r.mode]; document.title = name ? `${name} · Kinetic Atlas` : 'Kinetic Atlas';
@@ -95,12 +128,12 @@ function route(first) {
 /** The way back from an exercise is the list it was opened from: a workout, all exercises, several muscles together, or one. Paging only works inside that list. */
 function trail() {
   const within = (list) => (list.includes(S.id) ? list : []); if (S.list) return { ...S.list, list: within(S.list.list || Workout.items.map((x) => x.id)) };
-  const c = S.combo ? comboOf(readSel(S.combo), S.mod) : null; if (c) return { href: `#/combo/${c.key}`, name: c.sel.length > 1 ? `${c.sel.length} muscles` : MUSCLES[c.sel[0][0]].name, list: within(c.list.map((x) => x.id)), sel: c.sel };
-  return { href: `#/muscle/${S.from}`, name: MUSCLES[S.from].name, list: within(rankFor(S.from, S.mod)) };
+  const c = S.combo ? comboOf(readSel(S.combo), S.mods) : null; if (c) return { href: `#/combo/${c.key}`, name: c.sel.length > 1 ? `${c.sel.length} muscles` : MUSCLES[c.sel[0][0]].name, list: within(c.list.map((x) => x.id)), sel: c.sel };
+  return { href: `#/muscle/${S.from}`, name: MUSCLES[S.from].name, list: within(rankFor(S.from, S.mods)) };
 }
 function render() {
   S.trail = S.mode === 'exercise' ? trail() : null; dock();
-  page.innerHTML = S.mode === 'atlas' ? ui.start(S.mod) : S.mode === 'pick' ? ui.pick(S.sel, S.mod) : S.mode === 'combo' ? ui.combo(S.sel, S.wide.has('combo'), S.mod) : S.mode === 'muscle' ? ui.muscle(S.id, S.wide.has(S.id), S.mod) : S.mode === 'exercise' ? ui.exercise(S.id, S.trail) : S.mode === 'library' ? ui.library(S.q, S.gear, S.mod) : S.mode === 'build' ? pl.build(S.cfg, S.half) : S.mode === 'plan' ? pl.plan(S.plan, S.cfg) : ui.workout();
+  page.innerHTML = S.mode === 'atlas' ? ui.start(S.mods) : S.mode === 'pick' ? ui.pick(S.sel, S.mods) : S.mode === 'combo' ? ui.combo(S.sel, S.wide.has('combo'), S.mods) : S.mode === 'muscle' ? ui.muscle(S.id, S.wide.has(S.id), S.mods) : S.mode === 'exercise' ? ui.exercise(S.id, S.trail) : S.mode === 'library' ? ui.library(S.q, S.gear, S.mods) : S.mode === 'build' ? pl.build(S.cfg, S.half) : S.mode === 'plan' ? pl.plan(S.plan, S.cfg) : ui.workout();
   page.style.animation = 'none'; void page.offsetWidth; page.style.animation = ''; const b = $('#back-stage'), t = S.trail || { muscle: { href: '#/', name: 'All muscles' }, combo: { href: `#/pick/${S.id}`, name: 'Change muscles' }, build: { href: '#/workout', name: 'Your workout' }, plan: { href: change(), name: 'Change' } }[S.mode]; b.hidden = !t; app.classList.toggle('back', !!t); if (t) { b.href = t.href; $('span', b).textContent = t.name; }
 }
 const DOCK = { pick: () => ui.dock(S.sel), build: () => pl.buildDock(S.cfg, S.half), plan: () => pl.planDock() }, change = () => `#/build/${writePlan({ ...S.cfg, v: 0, swaps: {} })}`;
@@ -119,7 +152,7 @@ const chosen = (id) => S.sel.some(([m]) => m === id);
 function choose(ids, on = !chosen(ids[0]), turn) { if (on && turn) face(ids); S.sel = on ? [...S.sel, ...ids.filter((m) => !chosen(m)).map((m) => [m, 1])] : S.sel.filter(([m]) => !ids.includes(m)); changed(); }
 function changed() {
   const k = keyOf(S.sel); if (S.mode === 'combo' && !k) { location.replace('#/pick'); return; } here(S.mode + (k ? `/${k}` : ''));
-  if (S.mode === 'combo') { S.id = S.combo = k; redraw(ui.combo(S.sel, S.wide.has('combo'), S.mod)); $('#back-stage').href = `#/pick/${k}`; } else { marks(); dock(); }
+  if (S.mode === 'combo') { S.id = S.combo = k; redraw(ui.combo(S.sel, S.wide.has('combo'), S.mods)); $('#back-stage').href = `#/pick/${k}`; } else { marks(); dock(); }
   if (ready) { paint(); if (S.mode === 'combo') frameBody(); }
 }
 /** Which chips are on; “All” turns into “None” when its whole group is chosen. */
@@ -128,7 +161,7 @@ const group = (b) => $$('[data-pick]', b.closest('.grp')).map((x) => x.dataset.p
 
 // ---------------------------------------------------------------- workout builder
 /** Any change of time, muscles, halves or equipment. */
-function built() { here(`build/${writePlan(S.cfg)}`); redraw(pl.build(S.cfg, S.half)); dock(); if (ready) paint(); }
+function built() { here(`build/${writePlan(S.cfg)}`); redraw(pl.build(S.cfg, S.half)); dock(); syncModalityUI(false); if (ready) paint(); }
 /** Put a group in the half that is being filled, or take it out. */
 function toggle(k) { const p = S.cfg.parts, was = p[S.half].includes(k); p.forEach((q, i) => { p[i] = q.filter((x) => x !== k); }); if (!was) p[S.half].push(k); built(); }
 function halves(n) { const p = S.cfg.parts; S.cfg.parts = n > 1 ? [p[0], p[1] || []] : [p.flat()]; S.half = n > 1 && p[0].length ? 1 : 0; built(); }
@@ -152,29 +185,40 @@ function toStand() { player.unload(); body.rig.solve(stand.pose); stand.on = tru
 /** What glows on the standing body: a muscle, a preview of an exercise, or the whole workout. */
 function paint(ex) {
   if (S.mode === 'exercise' || !ready) return; const map = {}, u = body.shared.uMute; let ghost = null;
-  if (ex) { for (const [m, v] of ex.top) map[m] = glow(v / 100); u.value = 0.6; }
-  else if (S.mode === 'muscle') {
+  if (ex) {
+    for (const [m, v] of ex.top) map[m] = glow(v / 100);
+    u.value = 0.6;
+    stage.setTheme(MODALITIES[ex.mod || 'strength'] || MODALITIES.strength, body, { snap: false });
+  } else if (S.mode === 'muscle') {
     map[S.id] = 0.94; u.value = 0.72; ghost = ghostFor(S.id);
-    // In Stabilization or Plyometrics, subtly show top kinetic-chain / stabilizer synergists on the atlas!
-    if (S.mod === 'stab' || S.mod === 'plyo') {
-      const topId = rankFor(S.id, S.mod)[0], topEx = topId && EXERCISES[topId];
-      if (topEx) for (const [m, v] of topEx.top) if (m !== S.id && v >= 72) map[m] = glow((v / 100) * (S.mod === 'stab' ? 0.56 : 0.48));
+    if (S.mods.length === 1 && (S.mods[0] === 'stab' || S.mods[0] === 'plyo')) {
+      const topId = rankFor(S.id, S.mods)[0], topEx = topId && EXERCISES[topId];
+      if (topEx) for (const [m, v] of topEx.top) if (m !== S.id && v >= 72) map[m] = glow((v / 100) * (S.mods[0] === 'stab' ? 0.56 : 0.48));
     }
   }
-  else if (S.mode === 'pick' || S.mode === 'combo') { for (const [m] of S.sel) map[m] = 0.9; u.value = !S.sel.length ? 0 : S.mode === 'combo' ? 0.72 : 0.5; if (S.mode === 'combo') { const g = S.sel.map(([m]) => ghostFor(m)).filter(Boolean); if (g.length) ghost = (app, name) => !chosen(app) && g.some((f) => f(app, name)); } }
+  else if (S.mode === 'pick' || S.mode === 'combo') { for (const [m] of S.sel) map[m] = 0.9; u.value = !S.sel.length ? 0 : S.mode === 'combo' ? 0.72 : 0.5; if (S.mode === 'combo') { const g = S.sel.map(([m]) => ghostFor(m)).filter(Boolean); if (g.length) ghost = (appId, name) => !chosen(appId) && g.some((f) => f(appId, name)); } }
   else if (S.mode === 'build') { S.cfg.parts.forEach((p, i) => { for (const k of p) for (const m in target(k)[1]) map[m] = i === S.half ? 0.9 : 0.42; }); u.value = Object.keys(map).length ? 0.5 : 0; }
   else if (S.mode === 'workout' || S.mode === 'plan') { const vol = S.mode === 'plan' ? S.plan.volume : Workout.volume(); for (const m in vol) map[m] = glow(0.25 + 0.75 * Math.min(1, vol[m] / 10)); u.value = 0.6; } else u.value = 0;
   body.setGhost(ghost); body.setTension(map); body.update(); stage.invalidate(4);
 }
 function frameBody(snap) {
-  stage.setPad(pads()); const m = S.mode === 'muscle' ? S.id : null, md = MODALITIES[S.mod] || MODALITIES.strength; let to;
-  if (m) { const l = body.locate(m, 0), y = Math.atan2(l.n.x, l.n.z) * 57.3, wide = (l.r * 2.7 + 0.42) * md.atlasMult; const fullDist = stage.fit(1.0, 1.86, 1.02); const d = S.mod === 'plyo' ? fullDist * 1.06 : Math.min(fullDist, stage.fit(wide, wide * 1.05)); to = { yaw: Math.abs(y) > 150 ? 180 - Math.sign(y) * -14 : y, pitch: Math.max(-4, Math.min(24, Math.asin(l.n.y) * 40 + 4)), dist: d, t: S.mod === 'plyo' ? new V3(0, 0.92, 0) : new V3(l.c.x * 0.55, l.c.y, l.c.z * 0.5) }; }
-  else if (S.mode === 'combo') {
-    // the angle from which every chosen muscle can be seen, and just close enough to hold them all
+  stage.setPad(pads());
+  const m = S.mode === 'muscle' ? S.id : null;
+  const singleMod = S.mods.length === 1 ? S.mods[0] : null;
+  const md = singleMod ? MODALITIES[singleMod] : MODALITIES.strength;
+  const atlasMult = singleMod ? md.atlasMult : 1.0;
+  const isPlyo = singleMod === 'plyo';
+  let to;
+  if (m) {
+    const l = body.locate(m, 0), y = Math.atan2(l.n.x, l.n.z) * 57.3, wide = (l.r * 2.7 + 0.42) * atlasMult;
+    const fullDist = stage.fit(1.0, 1.86, 1.02);
+    const d = isPlyo ? fullDist * 1.06 : Math.min(fullDist, stage.fit(wide, wide * 1.05));
+    to = { yaw: Math.abs(y) > 150 ? 180 - Math.sign(y) * -14 : y, pitch: Math.max(-4, Math.min(24, Math.asin(l.n.y) * 40 + 4)), dist: d, t: isPlyo ? new V3(0, 0.92, 0) : new V3(l.c.x * 0.55, l.c.y, l.c.z * 0.5) };
+  } else if (S.mode === 'combo') {
     const L = S.sel.map(([id]) => body.locate(id, 0)), lo = Math.min(...L.map((l) => l.c.y - l.r)), hi = Math.max(...L.map((l) => l.c.y + l.r)), cos = (d) => Math.cos(d / 57.3), ys = L.map((l) => Math.atan2(l.n.x, l.n.z) * 57.3); let best = [-9, 0];
     for (let y = 0; y <= 180; y += 10) { const s = ys.map((q) => Math.max(cos(y - q), cos(y + q))), v = Math.min(...s) + 0.4 * s.reduce((a, b) => a + b, 0) / s.length - (y % 180 ? 0 : 0.02); if (v > best[0] + 1e-3) best = [v, y]; }
-    to = { yaw: best[1], pitch: 4, dist: Math.min(stage.fit(1.0, 1.86, 1.02) * (S.mod === 'plyo' ? 1.08 : 1), stage.fit(Math.max(0.86, (hi - lo) * 0.7), Math.max(0.9, hi - lo + 0.44)) * md.atlasMult), t: new V3(0, Math.min(1.35, Math.max(0.5, (lo + hi) / 2)), 0) };
-  } else to = { yaw: S.mode === 'workout' || S.mode === 'plan' ? trained() : 0, pitch: 3, dist: stage.fit(0.98, 1.86, 1.02) * (S.mod === 'plyo' ? 1.06 : 1), t: new V3(0, 0.915, 0) };
+    to = { yaw: best[1], pitch: 4, dist: Math.min(stage.fit(1.0, 1.86, 1.02) * (isPlyo ? 1.08 : 1), stage.fit(Math.max(0.86, (hi - lo) * 0.7), Math.max(0.9, hi - lo + 0.44)) * atlasMult), t: new V3(0, Math.min(1.35, Math.max(0.5, (lo + hi) / 2)), 0) };
+  } else to = { yaw: S.mode === 'workout' || S.mode === 'plan' ? trained() : 0, pitch: 3, dist: stage.fit(0.98, 1.86, 1.02) * (isPlyo ? 1.06 : 1), t: new V3(0, 0.915, 0) };
   stage.go(to, { snap: !!snap, speed: 3.6 }); turnState(to.yaw);
 }
 /** How well weighted muscles show from an angle: 1 is straight on, below 0 is the far side. */
@@ -190,31 +234,156 @@ const turnState = (y) => { const a = ((y % 360) + 360) % 360, k = a < 45 || a > 
 
 // ---------------------------------------------------------------- exercise
 const VIEWS = [['Best view'], ['Front', 0, 5], ['Side', 90, 4], ['Back', 180, 6]];
+
 function openExercise(id) {
-  const ex = EXERCISES[id]; stand.on = false; stage.setPad(pads()); body.shared.uMute.value = 0.5; S.view = 0; player.active = 0; player.show.forces = S.forces; player.show.cues = false; player.load(ex); player.speed = S.speed; tools(); setCurve(); $('#full').hidden = false;
+  const ex = EXERCISES[id]; stand.on = false; stage.setPad(pads()); body.shared.uMute.value = 0.5; S.view = 0; player.active = 0; player.show.forces = S.forces; player.show.cues = false; player.load(ex); player.speed = S.speed; tools(); setupPlay(ex); $('#full').hidden = false;
   if (calm.matches) player.seek(player.a.m[player.main].peak); else player.play();
 }
-function setCurve() {
-  const a = player.a.m[player.muscle], lo = Math.min(...a.T), hi = Math.max(...a.T), flat = hi - lo < 0.04 || player.isStill || player.isWalk; const [left, right] = player.isStill ? ['Hold', ''] : player.oneWay ? ['Load', 'Land'] : player.isWalk ? ['Left step', 'Right step'] : player.alt ? ['One side', 'Other side'] : ['Stretched', 'Shortened'];
-  curve.set({ T: a.T, flip: player.stretch, peak: a.peak, left, right, flat }); $('#close h2').textContent = MUSCLES[player.muscle].name; $$('.mus', page).forEach((b) => b.classList.toggle('on', player.show.zoom && b.dataset.mus === player.muscle)); closeEl.hidden = !player.show.zoom; closeEl.classList.toggle('same', S.trail?.name === MUSCLES[player.muscle].name); frame();
+
+function setupPlay(ex) {
+  const lm = liveModeOf(ex), md = MODALITIES[ex.mod || 'strength'] || MODALITIES.strength;
+  playEl.dataset.live = lm;
+  nowBox.hidden = lm !== 'rep';
+  curveEl.hidden = lm !== 'rep';
+  phasesEl.hidden = lm !== 'phase';
+  calmEl.hidden = lm !== 'static' && lm !== 'control';
+  calmRail.hidden = lm !== 'control';
+  closeEl.classList.toggle('is-static', lm === 'static');
+  closeEl.classList.toggle('no-now', lm !== 'rep');
+  lastPhaseIdx = -1;
+  const tl = $('[data-t-lbl]', closeEl);
+  if (tl) tl.textContent = lm === 'static' ? (ex.mod === 'iso' ? 'Static load' : 'Stability') : lm === 'control' ? 'Stability' : lm === 'phase' ? 'Impulse' : 'Tension';
+
+  if (lm === 'rep') {
+    $('#now-lbl').textContent = 'tension';
+    curve.setColor(md.hex);
+  } else if (lm === 'phase') {
+    const phs = player.phases || DEFAULT_PHASES;
+    $$('button[data-phase]', phasesEl).forEach((b, i) => { if (phs[i]) b.textContent = phs[i].label; });
+  } else if (lm === 'static') {
+    const title = ex.mod === 'iso' ? (ex.meta?.angle || 'Isometric hold') : (ex.meta?.plane || 'Static hold');
+    const sub = ex.mod === 'iso' ? (ex.meta?.hold || `${ex.dose} · Rest ${ex.rest}`) : (ex.meta?.tempo || `${ex.dose} · Rest ${ex.rest}`);
+    $('#calm-title').textContent = title;
+    $('#calm-sub').textContent = sub;
+  } else if (lm === 'control') {
+    $('#calm-title').textContent = ex.meta?.plane || 'Controlled movement';
+    $('#calm-sub').textContent = ex.meta?.tempo || `${ex.dose} · Rest ${ex.rest}`;
+  }
+  setCurve();
 }
+
+function setCurve() {
+  const ex = player.ex; if (!ex) return;
+  const lm = liveModeOf(ex);
+  if (lm === 'rep') {
+    const a = player.a.m[player.muscle], lo = Math.min(...a.T), hi = Math.max(...a.T), flat = hi - lo < 0.04 || player.isStill || player.isWalk;
+    const [left, right] = player.isStill ? ['Hold', ''] : player.oneWay ? ['Load', 'Land'] : player.isWalk ? ['Left step', 'Right step'] : player.alt ? ['One side', 'Other side'] : ['Stretched', 'Shortened'];
+    curve.set({ T: a.T, flip: player.stretch, peak: a.peak, left, right, flat });
+  }
+  $('#close h2').textContent = MUSCLES[player.muscle].name;
+  $$('.mus', page).forEach((b) => b.classList.toggle('on', player.show.zoom && b.dataset.mus === player.muscle));
+  closeEl.hidden = !player.show.zoom;
+  closeEl.classList.toggle('same', S.trail?.name === MUSCLES[player.muscle].name);
+  frame(true);
+}
+
 function tools() {
   const t = (k) => $(`[data-tool="${k}"]`); press(t('forces'), player.show.forces); press(t('cues'), player.show.cues); press(t('zoom'), player.show.zoom); $('span', t('view')).textContent = VIEWS[S.view][0]; $('#spd').textContent = { 1: '1×', 0.5: '½×', 0.25: '¼×' }[S.speed];
   $$('[data-cue]', page).forEach((b) => b.classList.toggle('on', player.show.cues && +b.dataset.cue === player.active)); const c = $('#cap'), n = player.show.cues ? player.active : 0; c.hidden = !n; if (n) { $('b', c).textContent = n; $('span', c).textContent = player.ex.cues[n - 1].text; } const pp = $('#pp'); $('use', pp).setAttribute('href', player.playing ? '#i-pause' : '#i-play'); pp.setAttribute('aria-label', player.playing ? 'Pause' : 'Play');
 }
-let tick = 0;
-/** Every drawn frame: numbers and bars follow the movement. */
-function frame() {
-  if (!player.ex) return; const v = Math.round((player.live[player.muscle] || 0) * 100); curve.move(player.x); if (tick++ % 3 && player.playing) return; $('#now').textContent = v;
-  for (const b of $$('.mus', page)) { const n = (player.live[b.dataset.mus] || 0) * 100; b.style.setProperty('--n', n.toFixed(1)); $('b', b).textContent = Math.round(n); }
-  const sum = S.trail?.sel && $('#sum', page); if (sum) { const get = (m) => (player.live[m] || 0) * 100; $('b', sum).textContent = Math.round(weigh(S.trail.sel, get)); for (const u of $$('u', sum)) u.style.setProperty('--n', get(u.dataset.m).toFixed(1)); }
-  if (player.show.zoom) { const s = player.stretchNow; $('[data-t]').textContent = v; $('.m.t u').style.transform = `scaleX(${v / 100})`; $('[data-l]').textContent = `${s.pct}%`; $('.m.l u').style.transform = `translateX(${(s.rel * 100).toFixed(1)}%)`; }
+
+function phaseNow() {
+  if (player.phase) return player.phase;
+  const phs = player.phases || DEFAULT_PHASES, p = Math.min(1, Math.max(0, player.p));
+  let idx = phs.length - 1;
+  for (let i = 0; i < phs.length; i++) if (p < phs[i].end) { idx = i; break; }
+  return { index: idx, label: phs[idx].label, p };
 }
+
+let tick = 0, lastPhaseIdx = -1;
+/** Every drawn frame: Strength updates live bars/curve; Plyo updates 4-phase timeline; Control updates calm rail; Static holds steady. */
+function frame(force = false) {
+  if (!player.ex) return;
+  const ex = player.ex, lm = liveModeOf(ex);
+
+  if (lm === 'rep') {
+    curve.move(player.x);
+    if (!force && tick++ % 3 && player.playing) return;
+    const v = Math.round((player.live[player.muscle] || 0) * 100);
+    $('#now').textContent = v;
+    for (const b of $$('.mus:not(.static)', page)) {
+      const n = (player.live[b.dataset.mus] || 0) * 100;
+      b.style.setProperty('--n', n.toFixed(1));
+      $('b', b).textContent = Math.round(n);
+    }
+    const sum = S.trail?.sel && $('#sum', page);
+    if (sum) {
+      const get = (m) => (player.live[m] || 0) * 100;
+      $('b', sum).textContent = Math.round(weigh(S.trail.sel, get));
+      for (const u of $$('u', sum)) u.style.setProperty('--n', get(u.dataset.m).toFixed(1));
+    }
+    if (player.show.zoom) {
+      const s = player.stretchNow;
+      $('[data-t]').textContent = v; $('.m.t u').style.transform = `scaleX(${v / 100})`;
+      $('[data-l]').textContent = `${s.pct}%`; $('.m.l u').style.transform = `translateX(${(s.rel * 100).toFixed(1)}%)`;
+    }
+    return;
+  }
+
+  if (lm === 'phase') {
+    const ph = phaseNow();
+    phaseRail.style.setProperty('--p', ph.p.toFixed(4));
+    phaseRail.setAttribute('aria-valuenow', Math.round(ph.p * 100));
+    phaseRail.setAttribute('aria-valuetext', ph.label);
+    if (force || ph.index !== lastPhaseIdx) {
+      lastPhaseIdx = ph.index;
+      $$('button[data-phase]', phasesEl).forEach((b, i) => {
+        const on = i === ph.index;
+        b.classList.toggle('on', on);
+        if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+    }
+  } else if (lm === 'control') {
+    const x = Math.min(1, Math.max(0, player.x));
+    calmRail.style.setProperty('--p', x.toFixed(4));
+    calmRail.setAttribute('aria-valuenow', Math.round(x * 100));
+  }
+
+  // Close-up gauge on non-rep modes (steady static value on 'static'; clean length on dynamic)
+  if (player.show.zoom && (force || !(tick++ % 3) || !player.playing)) {
+    const v = lm === 'static' ? (ex.load[player.muscle] ?? Math.round((player.live[player.muscle] || 0) * 100)) : Math.round((player.live[player.muscle] || 0) * 100);
+    $('[data-t]').textContent = v;
+    $('.m.t u').style.transform = `scaleX(${v / 100})`;
+    if (lm !== 'static') {
+      const s = player.stretchNow;
+      $('[data-l]').textContent = `${s.pct}%`;
+      $('.m.l u').style.transform = `translateX(${(s.rel * 100).toFixed(1)}%)`;
+    }
+  }
+}
+
 function zoom(on, muscle) { player.show.zoom = on; if (on) { player.show.cues = false; player.active = 0; } stage.setPad(pads()); player.setZoom(on, { muscle: muscle || player.muscle }); setCurve(); tools(); }
 /** Posture: numbers beside the body and one line of advice at a time; 0 = off. */
 function cue(n) { const was = player.show.cues; if (player.show.zoom) zoom(false); player.show.cues = n > 0; player.active = n; stage.setPad(pads()); if (was !== player.show.cues) player.frame({ yaw: stage.goal.yaw, pitch: stage.goal.pitch }); tools(); stage.invalidate(3); }
 const nextCue = () => cue(player.active % player.ex.cues.length + 1);
 function setFull(on) { app.classList.toggle('large', on); press($('#full'), on); $('#full').setAttribute('aria-label', on ? 'Smaller 3D view' : 'Larger 3D view'); }
+
+// Interactive scrub helper for `#phase-rail` and `#calm-rail`
+function bindRail(el, onScrub) {
+  let down = false;
+  const xOf = (e) => { const b = el.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - b.left) / (b.width || 1))); };
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); down = true; onScrub(xOf(e)); });
+  el.addEventListener('pointermove', (e) => { if (down) onScrub(xOf(e)); });
+  const up = () => { down = false; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+bindRail(phaseRail, (x) => { if (player?.ex) player.seek(x); });
+bindRail(calmRail, (x) => { if (player?.ex) player.seek(player.toP(x)); });
+phasesEl.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-phase]'); if (!b || !player?.ex) return;
+  const phs = player.phases || DEFAULT_PHASES, ph = phs[+b.dataset.phase];
+  if (ph) player.glide(ph.mid);
+});
 
 // ---------------------------------------------------------------- pointing at the body
 const muscleAt = (x, y) => { const h = stage.pick(body, x, y); if (!h) return null; const id = body.app[body.parts[h.part].a]; return MUSCLES[id] ? id : null; };
@@ -227,7 +396,15 @@ const called = (id) => (S.mode === 'build' ? target(groupOf(id))[0] : MUSCLES[id
 function hover(x, y) {
   hoverXY = x < 0 ? null : [x, y]; if (hoverT) return; hoverT = setTimeout(() => {
     hoverT = 0; const id = hoverXY ? muscleAt(...hoverXY) : null; if (id !== S.hover) { S.hover = id; body.setFx(id ? lit(id) : {}); body.partTex.needsUpdate = true; stage.invalidate(2); $('#gl').style.cursor = id ? 'pointer' : ''; $$('.chip[data-m]', page).forEach((c) => c.classList.toggle('hot', c.dataset.m === id)); }
-    if (id) { const v = S.mode === 'exercise' ? player.live[id] : null; showTip(v ? `${called(id)} ${Math.round(v * 100)}` : called(id), hoverXY[0], hoverXY[1]); } else hideTip();
+    if (id) {
+      let lbl = called(id);
+      if (S.mode === 'exercise' && player?.ex) {
+        const lm = liveModeOf(player.ex);
+        const v = lm === 'rep' ? Math.round((player.live[id] || 0) * 100) : (player.ex.load[id] || 0);
+        if (v) lbl = `${lbl} ${v}`;
+      }
+      showTip(lbl, hoverXY[0], hoverXY[1]);
+    } else hideTip();
   }, 45);
 }
 function tap(x, y, type) {
@@ -244,12 +421,31 @@ let toastT = 0;
 function toast(text, undo) { const t = $('#toast'); t.textContent = text; if (undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = () => { undo(); t.classList.remove('on'); }; t.append(b); } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), undo ? 6000 : 2200); }
 /** Clicks on the builder page and its bar. */
 function buildClick(d) {
-  const c = S.cfg; if (d.grp) { if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); } else if (d.planmod) { const cur = normMods(c.mods); if (cur.includes(d.planmod)) { if (cur.length === 1) { toast('Keep at least one training focus'); return true; } c.mods = cur.filter((k) => k !== d.planmod); } else { c.mods = [...cur, d.planmod]; } const lead = c.mods.includes(S.mod) ? S.mod : c.mods[0]; if (lead !== S.mod) { S.mod = lead; store('ka_mod', lead); syncModalityUI(false); } built(); } else if (d.min) { c.min = +d.min; built(); } else if (d.halves) halves(+d.halves); else if (d.half) { S.half = +d.half; built(); } else if (d.kit) { c.gear = d.kit; built(); }
-  else if (d.act === 'none') { c.parts = c.parts.map(() => []); S.half = 0; built(); } else if (d.example) { c.parts = Object.assign({}, ...EXAMPLES)[d.example].map((k) => k.split('+')); S.half = 0; built(); $('.btn', $('#dock'))?.focus({ preventScroll: true }); } else return false; return true;
+  const c = S.cfg;
+  if (d.grp) { if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); }
+  else if (d.planmod) {
+    const cur = orderMods(c.mods);
+    if (cur.includes(d.planmod)) {
+      if (cur.length === 1) { toast('Keep at least one training focus'); return true; }
+      c.mods = cur.filter((k) => k !== d.planmod);
+    } else {
+      c.mods = orderMods([...cur, d.planmod]);
+    }
+    saveMods(c.mods);
+    built();
+  }
+  else if (d.min) { c.min = +d.min; built(); }
+  else if (d.halves) halves(+d.halves);
+  else if (d.half) { S.half = +d.half; built(); }
+  else if (d.kit) { c.gear = d.kit; built(); }
+  else if (d.act === 'none') { c.parts = c.parts.map(() => []); S.half = 0; built(); }
+  else if (d.example) { c.parts = Object.assign({}, ...EXAMPLES)[d.example].map((k) => k.split('+')); S.half = 0; built(); $('.btn', $('#dock'))?.focus({ preventScroll: true }); }
+  else return false;
+  return true;
 }
 $('#mod-bar').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-mod]');
-  if (b) setModality(b.dataset.mod);
+  if (b) toggleModality(b.dataset.mod);
 });
 $('#panel').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -267,13 +463,13 @@ $('#panel').addEventListener('click', async (e) => {
   else if (d.act === 'rm') Workout.remove(b.closest('li').dataset.id); else if (d.sets) { const id = b.closest('li').dataset.id; Workout.sets(id, +d.sets); $(`[data-id="${id}"] [data-sets="${d.sets}"]`)?.focus({ preventScroll: true }); }
   else if (d.act === 'clear') toast('Workout cleared', Workout.clear()); else if (d.tpl) { const had = Workout.items.length, undo = Workout.template(d.tpl); toast('Plan loaded', had ? undo : null); }
   else if (d.act === 'copy') { try { await navigator.clipboard.writeText(Workout.text()); toast('Copied'); } catch { toast('Copying is blocked in this browser'); } }
-  else if (d.gear) { S.gear = d.gear; $$('[data-gear]').forEach((x) => press(x, x === b)); $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mod); }
+  else if (d.gear) { S.gear = d.gear; $$('[data-gear]').forEach((x) => press(x, x === b)); $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mods); }
   else if (d.mus && ready && player.ex) { const on = !(player.show.zoom && player.muscle === d.mus); zoom(on, d.mus); } else if (d.cue && ready && player.ex) cue(player.show.cues && player.active === +d.cue ? 0 : +d.cue);
 });
-page.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mod); } });
+page.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mods); } });
 page.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return; const a = e.target.closest('[data-ex]'), c = e.target.closest('.chip[data-m], .chip[data-grp]'); if (a) paint(EXERCISES[a.dataset.ex]); else if (c) { body.setFx(lit(c.dataset.m || Object.keys(target(c.dataset.grp)[1])[0])); body.partTex.needsUpdate = true; stage.invalidate(2); } });
-page.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return; const t = e.relatedTarget?.closest?.('[data-ex],.chip[data-m],.chip[data-grp]'); if (t) return; body.setFx({}); body.partTex.needsUpdate = true; paint(); });
-Workout.onChange(() => { count(); if (S.mode === 'workout') { redraw(ui.workout()); if (ready) paint(); } });
+page.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return; const t = e.relatedTarget?.closest?.('[data-ex],.chip[data-m],.chip[data-grp]'); if (t) return; body.setFx({}); body.partTex.needsUpdate = true; stage.setTheme(MODALITIES[viewMods()[0]] || MODALITIES.strength, body, { snap: false }); paint(); });
+Workout.onChange(() => { count(); if (S.mode === 'workout') { syncModalityUI(false); redraw(ui.workout()); if (ready) paint(); } });
 
 // ---------------------------------------------------------------- stage buttons and keys
 $('#tools').addEventListener('click', (e) => {
@@ -286,9 +482,22 @@ $('#cap button').addEventListener('click', nextCue); $('#pp').addEventListener('
 $('#full').addEventListener('click', () => setFull(!app.classList.contains('large')));
 $('#ask').addEventListener('click', () => { const h = $('#help'); if (!h.innerHTML) h.innerHTML = ui.HELP; h.showModal(); }); $('#help').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || $('#help').open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; const k = e.key, slider = e.target.id === 'curve';
-  if (k === '/') { e.preventDefault(); location.hash = '#/exercises'; setTimeout(() => $('#q')?.focus(), 60); return; } if (k === 'Escape') { if (app.classList.contains('large')) setFull(false); else if (player?.show.zoom) zoom(false); return; } if (S.mode !== 'exercise' || !player?.ex) return;
-  if (k === ' ' && !e.target.closest('button, a, summary')) { e.preventDefault(); player.toggle(); } else if ((k === 'ArrowLeft' || k === 'ArrowRight') && (slider || e.target === document.body || e.target.tagName === 'H1')) { e.preventDefault(); player.seek(player.toP(Math.min(1, Math.max(0, player.x + (k === 'ArrowRight' ? 0.05 : -0.05))))); } else if (k === 'f') $('[data-tool="forces"]').click(); else if (k === 'z') $('[data-tool="zoom"]').click(); else if (k === 'p') $('[data-tool="cues"]').click();
+  if (e.metaKey || e.ctrlKey || e.altKey || $('#help').open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const k = e.key, slider = /^(curve|phase-rail|calm-rail)$/.test(e.target.id);
+  if (k === '/') { e.preventDefault(); location.hash = '#/exercises'; setTimeout(() => $('#q')?.focus(), 60); return; }
+  if (k === 'Escape') { if (app.classList.contains('large')) setFull(false); else if (player?.show.zoom) zoom(false); return; }
+  if (S.mode !== 'exercise' || !player?.ex) return;
+  const lm = liveModeOf(player.ex);
+  if (k === ' ' && !e.target.closest('button, a, summary')) { e.preventDefault(); player.toggle(); }
+  else if (lm !== 'static' && (k === 'ArrowLeft' || k === 'ArrowRight') && (slider || e.target === document.body || e.target.tagName === 'H1')) {
+    e.preventDefault();
+    const d = k === 'ArrowRight' ? 0.05 : -0.05;
+    if (lm === 'phase') player.seek(Math.min(1, Math.max(0, player.p + d)));
+    else player.seek(player.toP(Math.min(1, Math.max(0, player.x + d))));
+  }
+  else if (k === 'f') $('[data-tool="forces"]').click();
+  else if (k === 'z') $('[data-tool="zoom"]').click();
+  else if (k === 'p') $('[data-tool="cues"]').click();
 });
 
 // ---------------------------------------------------------------- start
@@ -301,7 +510,7 @@ addEventListener('hashchange', () => route()); count(); route(true);
     const phone = small.matches || matchMedia('(pointer: coarse)').matches; bar.style.transform = 'scaleX(.12)'; body = await loadBody(`assets/body-${phone ? 'lo' : 'hi'}.bin`, (p) => { bar.style.transform = `scaleX(${0.12 + p * 0.85})`; });
     V3 = three.Vector3; glow = P.glow; ghostFor = P.ghostFor; stage = new Stage($('#gl'), { mobile: phone }); stage.scene.add(body.group); const ov = new Overlay($('#ov'), stage); ov.keep = () => ['#full', '#tools', '#close', '#back-stage'].map((s) => $(s)).filter((f) => f.offsetParent).map((f) => [f.offsetLeft, f.offsetTop, f.offsetWidth, f.offsetHeight]); ov.font = "Archivo, system-ui, sans-serif"; player = new P.Player(stage, body, ov);
     stand = { on: false, pose: { arms: { L: { u: new V3(0.34, -1, 0.0), f: new V3(0.27, -1, 0.14), pole: new V3(0.3, 0, -1), pron: 38, curl: 0.22 } } } };
-    curve = new Curve($('#curve'), { onScrub: (x) => player.seek(player.toP(x)), onJump: (x) => player.glide(player.toP(x)) }); player.onFrame = frame; player.onState = tools; stage.onRender = () => player.draw(); stage.onTap = tap; stage.onHover = hover; stage.onDrag = hideTip;
+    curve = new Curve($('#curve'), { onScrub: (x) => player.seek(player.toP(x)), onJump: (x) => player.glide(player.toP(x)) }); player.onFrame = () => frame(false); player.onState = tools; stage.onRender = () => player.draw(); stage.onTap = tap; stage.onHover = hover; stage.onDrag = hideTip;
     stage.onResize = () => { if (!ready || !stage.hasView) return; stage.setPad(pads()); if (S.mode === 'exercise') { if (player.ex && !player.show.zoom) player.frame({ yaw: VIEWS[S.view][1], pitch: VIEWS[S.view][2], snap: true }); } else frameBody(true); };
     ready = true; syncModalityUI(true); stage.resize(); show(); load.remove(); window.__atlas = { stage, body, player, S };
   } catch (e) { console.error(e); fail('The 3D view could not start. Reload the page to try again. The exercise lists still work.'); }

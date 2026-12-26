@@ -16,7 +16,7 @@
 import { EXERCISES, ranked, similar } from './data/exercises.js';
 import { MUSCLES } from './data/muscles.js';
 import { gearOf } from './data/gear.js';
-import { MODALITIES, MODALITY_IDS } from './data/modalities.js';
+import { MODALITIES, MODALITY_IDS, modsTitle, normMods } from './data/modalities.js';
 
 export const PLAN_MODS = {
   strength: 'Strength',
@@ -24,18 +24,12 @@ export const PLAN_MODS = {
   stab: 'Stabilization',
   iso: 'Isometrics',
 };
-export function normMods(v) {
-  if (!v) return ['strength'];
-  const raw = Array.isArray(v) ? v : v === 'mix' ? [...MODALITY_IDS] : String(v).split(/[+,]/);
-  const out = [];
-  for (const k of raw) if (Object.hasOwn(PLAN_MODS, k) && !out.includes(k)) out.push(k);
-  return out.length ? out : ['strength'];
-}
+export { normMods };
 export function focusTitle(mods) {
   const m = normMods(mods);
   if (m.length === 1) return PLAN_MODS[m[0]];
-  if (m.length === 4) return 'Full athletic mix';
-  return m.map((k) => MODALITIES[k]?.short || k).join(' + ');
+  if (m.length === MODALITY_IDS.length) return 'Full athletic mix';
+  return modsTitle(m, { short: true });
 }
 
 /** What people train together: [name, share of each muscle]. */
@@ -83,9 +77,19 @@ const range = (s) => { const [a, b = a] = s.match(/\d+/g).map(Number); return [a
 const info = new Map();
 /** Sets, repetitions and seconds of an exercise, read from its own advice. */
 export function facts(id) {
-  if (info.has(id)) return info.get(id); const e = EXERCISES[id], [sets, rest] = e.dose.split('×').map((x) => x.trim()), side = / \/ side/.test(rest), [lo, hi] = range(rest), mid = (lo + hi) / 2;
-  const once = /times/.test(rest) ? 45 : /\d s\b|\d s$/.test(rest) ? mid : /\d m\b/.test(rest) ? mid * 1.1 : /steps/.test(rest) ? mid * 1.4 : mid * 3.4, k = /min/.test(e.rest) ? 60 : 1, [r0, r1] = range(e.rest).map((x) => x * k), heavy = /^(Barbell|Smith machine|Trap bar|T-bar|Landmine)$/.test(e.gear) || /leg-press|hack-squat|belt-squat|pendulum/.test(id), big = heavy && range(e.rest)[1] * k >= 150;
-  const f = { sets: range(sets), reps: rest, work: (side ? once * 2 + 6 : once) + 10, rest: [r0, r1], setup: big ? 180 : heavy ? 140 : gearOf(e) === 'Bodyweight' ? 70 : 100, least: big ? 3 : 2 }; info.set(id, f); return f;
+  if (info.has(id)) return info.get(id);
+  const e = EXERCISES[id], [sets, rest] = e.dose.split('×').map((x) => x.trim());
+  const cleanRest = rest.replace(/\s*\([^)]*\)/g, '').trim();
+  const mult = / \/ dir/.test(cleanRest) ? 3.2 : / \/ side/.test(cleanRest) ? 2 : 1;
+  const [lo, hi] = range(cleanRest), mid = (lo + hi) / 2;
+  const perRep = e.mod === 'plyo' ? 2.4 : e.mod === 'stab' ? 4.6 : 3.4;
+  const once = /times/.test(cleanRest) ? 45 : /^\d+(?:[–-]\d+)?\s*s\b/.test(cleanRest) ? mid : /^\d+(?:[–-]\d+)?\s*m\b/.test(cleanRest) ? mid * 1.1 : /steps/.test(cleanRest) ? mid * 1.4 : mid * perRep;
+  const k = /min/.test(e.rest) ? 60 : 1, [r0, r1] = range(e.rest).map((x) => x * k);
+  const heavy = /^(Barbell|Smith machine|Trap bar|T-bar|Landmine)$/.test(e.gear) || /leg-press|hack-squat|belt-squat|pendulum/.test(id);
+  const big = heavy && r1 >= 150;
+  const f = { sets: range(sets), reps: rest, work: (mult > 1 ? once * mult + 6 : once) + 10, rest: [r0, r1], setup: big ? 180 : heavy ? 140 : gearOf(e) === 'Bodyweight' ? 70 : 100, least: big ? 3 : 2 };
+  info.set(id, f);
+  return f;
 }
 /** Rest that fits the pace: at most `cap` seconds, but never under a minute, or two minutes for the heaviest exercises. */
 const restOf = (id, cap) => { const [a, b] = facts(id).rest; return Math.max(60, Math.min(a, 120), Math.min(cap, Math.round((cap >= 150 ? b : (a + b) / 2) / 15) * 15)); };
@@ -150,17 +154,23 @@ function solve(keys, budget, { gear, mods = ['strength'], seed, cap, taken, done
   const pool = [...picked.values()], lifts = keys.map((_, i) => pool.some((x) => x.lift[i])), firsts = keys.map((_, i) => pool.some((x) => x.first[i])), poor = size.map((s) => 0.05 + 0.35 * (s / all)), plain = size.map((s) => 0.02 + 0.16 * (s / all));
 
   // a state is a list of [exercise, sets] with its sums; gain() is the worth after adding one more
-  const start = () => ({ L: [], t: 0, cost: 0, back: 0, e: T.map(([m]) => Math.exp((-0.6 * (done.stim[m] || 0)) / FADE)), h: T.map(([m]) => 0.5 * (done.hard[m] || 0)), o: new Array(n).fill(false), per: new Array(K).fill(0), big: lifts.map((v) => !v), mods: new Set() });
+  const start = () => ({ L: [], t: 0, cost: 0, back: 0, e: T.map(([m]) => Math.exp((-0.6 * (done.stim[m] || 0)) / FADE)), h: T.map(([m]) => 0.5 * (done.hard[m] || 0)), o: new Array(n).fill(false), per: new Array(K).fill(0), big: lifts.map((v) => !v), mods: new Set(), modCount: {} });
   const like = (S, x) => { let r = 0; for (const [y] of S.L) r += x.kin.has(y.id) ? 3 : x.kind === y.kind ? 1 : 0; return Math.min(4, r); }, price = (x, s, r) => (s < 3 ? 0.012 : 0.006) + s * x.tax + (r > 2 ? 0.006 : 0);
-  const push = (S, [x, s]) => { const r = like(S, x), left = x.left[r][s]; for (let j = 0; j < n; j++) { S.e[j] *= left[j]; S.h[j] += s * x.h[j]; if (x.h[j] === 1) S.o[j] = true; } for (let i = 0; i < K; i++) { if (firsts[i] ? x.first[i] : x.own[i] >= 50) S.per[i] += s; if (x.lift[i]) S.big[i] = true; } S.t += x.t[s]; S.back += s * x.back; S.cost += price(x, s, r); S.mods.add(x.mod); S.L.push([x, s]); return S; };
+  const push = (S, [x, s]) => { const r = like(S, x), left = x.left[r][s]; for (let j = 0; j < n; j++) { S.e[j] *= left[j]; S.h[j] += s * x.h[j]; if (x.h[j] === 1) S.o[j] = true; } for (let i = 0; i < K; i++) { if (firsts[i] ? x.first[i] : x.own[i] >= 50) S.per[i] += s; if (x.lift[i]) S.big[i] = true; } S.t += x.t[s]; S.back += s * x.back; S.cost += price(x, s, r); S.mods.add(x.mod); S.modCount[x.mod] = (S.modCount[x.mod] || 0) + 1; S.L.push([x, s]); return S; };
   const gain = (S, x, s) => {
     const r = x ? like(S, x) : 0, left = x && x.left[r][s]; let u = -S.cost - (x ? price(x, s, r) : 0) - 0.012 * Math.max(0, S.back + (x ? s * x.back : 0) - 4);
     for (let j = 0; j < n; j++) { if (x) { const h = S.h[j] + s * x.h[j]; if (h > ENOUGH + 0.5 && (S.o[j] || x.h[j] === 1)) return -9; } u += T[j][1] * (1 - S.e[j] * (x ? left[j] : 1)); }
     for (let i = 0; i < K; i++) { if (S.per[i] + (x && (firsts[i] ? x.first[i] : x.own[i] >= 50) ? s : 0) < 2) u -= poor[i]; if (!S.big[i] && !(x && x.lift[i])) u -= plain[i]; }
-    // When multiple training focuses are selected, reward including every chosen modality in the session
+    // When multiple modalities are selected, reward including every chosen modality and keeping a balanced mix
     if (multi) {
       const mCount = S.mods.size + (x && !S.mods.has(x.mod) ? 1 : 0);
-      u += Math.min(activeMods.length, mCount) * 0.115;
+      u += Math.min(activeMods.length, mCount) * 0.145;
+      const totalItems = S.L.length + (x ? 1 : 0);
+      const softCap = Math.max(1, Math.ceil(totalItems / activeMods.length));
+      for (const mk of activeMods) {
+        const cnt = (S.modCount[mk] || 0) + (x && x.mod === mk ? 1 : 0);
+        if (cnt > softCap) u -= (cnt - softCap) * 0.032;
+      }
     }
     return u;
   };
@@ -199,12 +209,16 @@ function compose({ min, parts, gear = 'all', mods = ['strength'] }, seed, worn) 
   });
   return { min, gear, mods: activeMods, parts: out };
 }
-/** Totals, sets per muscle, total muscle load (0–100% & session AU), and what did not fit. */
+/** Totals, sets per muscle, total muscle load (0–100% & session AU), modality mix, and what did not fit. */
 export function loadSummary(items, targetKeys = null) {
-  const stimSum = {}, muscleLoad = {}, volume = {};
+  const stimSum = {}, muscleLoad = {}, volume = {}, byMod = {};
   let totalAU = 0, primarySet = new Set(), assistSet = new Set();
   for (const { id, sets } of items) {
     const e = EXERCISES[id]; if (!e) continue;
+    const mk = e.mod || 'strength';
+    if (!byMod[mk]) byMod[mk] = { count: 0, sets: 0 };
+    byMod[mk].count += 1;
+    byMod[mk].sets += sets;
     for (const [m, v] of e.top) {
       const k = hard(v);
       if (k) {
@@ -236,6 +250,7 @@ export function loadSummary(items, targetKeys = null) {
   return {
     volume,
     muscleLoad,
+    byMod,
     targetPct,
     au,
     auPct: Math.min(100, Math.round((au / 10000) * 100)),

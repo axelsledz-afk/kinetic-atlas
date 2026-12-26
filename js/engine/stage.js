@@ -167,7 +167,15 @@ export class Stage {
       s.uTendonGlow.value += (g.tendon - s.uTendonGlow.value) * k;
       diff += Math.abs(s.uHot.value.r - g.hot.r) + Math.abs(s.uHot.value.g - g.hot.g) + Math.abs(s.uHot.value.b - g.hot.b) + Math.abs(s.uTendonGlow.value - g.tendon);
     }
-    return diff > 0.004;
+    if (diff <= 0.004) {
+      this.mDown.uniforms.uAccent.value.copy(g.bloom);
+      this.rimL.color.copy(g.rimL);
+      this.rimR.color.copy(g.rimR);
+      if (s) { s.uHot.value.copy(g.hot); s.uHotLo.value.copy(g.lo); s.uHotHi.value.copy(g.hi); s.uTendonGlow.value = g.tendon; }
+      this.themeGoal = null;
+      return false;
+    }
+    return true;
   }
   #lerpTheme(dt) {
     if (!this.themeGoal) return false;

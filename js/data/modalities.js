@@ -1,10 +1,12 @@
 /**
  * Training modalities: Strength, Plyometrics, Stabilization, Isometrics.
  * Single source of truth for semantic studio colors, 3D shader uniforms,
- * camera focus behavior, and dynamic KPI card labels.
+ * camera focus behavior, multi-select helpers, and modality-tailored metadata.
  */
 
 export const MODALITY_IDS = ['strength', 'plyo', 'stab', 'iso'];
+
+export const PLYO_PHASES = ['Load', 'Take-off', 'Flight', 'Land'];
 
 export const MODALITIES = {
   strength: {
@@ -31,13 +33,13 @@ export const MODALITIES = {
     scoreLabel: 'Tension score',
     liveLabel: 'tension',
     kpiLabels: ['Peak EMG', 'Hypertrophy', 'Sets × Reps'],
-    scoreInfo: '<p>How well an exercise loads this muscle for strength and hypertrophy (0–100), weighing growth studies, EMG, and loaded stretch mechanics.</p>',
+    scoreInfo: '<p>How well an exercise loads this muscle for strength and hypertrophy (0–100), weighing muscle-growth studies first, then EMG and loaded-stretch mechanics.</p>',
   },
   plyo: {
     id: 'plyo',
     label: 'Plyometrics',
     short: 'Plyo',
-    tagline: 'Explosive RFD, elastic recoil & full kinetic chain',
+    tagline: 'Explosive impulse, elastic recoil & landing mechanics',
     hex: '#00e5ff',
     soft: '#7df4ff',
     deep: '#0a4c5e',
@@ -53,16 +55,16 @@ export const MODALITIES = {
     camMult: 1.24,
     atlasMult: 1.18,
     hidePath: false,
-    scoreLabel: 'Explosive RFD',
+    scoreLabel: 'Explosive impulse',
     liveLabel: 'impulse',
-    kpiLabels: ['Explosive RFD', 'Contact & SSC', 'Contacts'],
-    scoreInfo: '<p>Rate of Force Development (RFD) &amp; elastic Stretch-Shortening Cycle (SSC) score (0–100), emphasizing rapid ground-contact impulse, tendon spring return, and full-chain power.</p>',
+    kpiLabels: ['SSC & contact', 'Force & landing', 'Contacts & rest'],
+    scoreInfo: '<p>Rate of Force Development (RFD) and Stretch-Shortening Cycle (SSC) demand (0–100), emphasizing rapid impulse, elastic tendon return, and athletic landing control.</p>',
   },
   stab: {
     id: 'stab',
     label: 'Stabilization',
     short: 'Stabilize',
-    tagline: 'Joint control, co-contraction & anti-rotation',
+    tagline: 'Joint alignment, anti-rotation & neuromuscular control',
     hex: '#10b981',
     soft: '#6ee7b7',
     deep: '#0b4f3a',
@@ -80,14 +82,14 @@ export const MODALITIES = {
     hidePath: false,
     scoreLabel: 'Control score',
     liveLabel: 'stability',
-    kpiLabels: ['Co-Active', 'Stability', 'Control'],
-    scoreInfo: '<p>Joint stability &amp; neuromuscular co-contraction score (0–100), measuring how strongly this muscle and its synergists control alignment against imbalance or rotation.</p>',
+    kpiLabels: ['Control plane', 'Balance demand', 'Tempo & breath'],
+    scoreInfo: '<p>Joint stability and neuromuscular control demand (0–100), measuring how strongly this muscle and its synergists hold alignment against imbalance or unwanted rotation.</p>',
   },
   iso: {
     id: 'iso',
     label: 'Isometrics',
     short: 'Isometric',
-    tagline: 'Static time-under-tension & tendon loading',
+    tagline: 'Static joint-angle tension & tendon stiffness',
     hex: '#f59e0b',
     soft: '#fcd34d',
     deep: '#6b3a07',
@@ -103,28 +105,103 @@ export const MODALITIES = {
     camMult: 0.76,
     atlasMult: 0.76,
     hidePath: true,
-    scoreLabel: 'Tendon & TUT',
+    scoreLabel: 'Static load',
     liveLabel: 'hold tension',
-    kpiLabels: ['Tendon TUT', 'Joint Angle', 'Hold Time'],
-    scoreInfo: '<p>Static mechanical tension &amp; tendon-loading stimulus (0–100) at the target joint angle. Ideal for tendon stiffness, analgesia, and high-threshold motor-unit recruitment without joint shear.</p>',
+    kpiLabels: ['Joint angle', 'Hold & effort', 'Tissue target'],
+    scoreInfo: '<p>Static mechanical tension and tendon-loading stimulus (0–100) at the target joint angle. Effective for tendon stiffness, analgesia, and motor-unit recruitment without joint shear.</p>',
   },
 };
 
 export const isModality = (m) => Object.hasOwn(MODALITIES, m);
 
-/** Default KPI telemetry derived cleanly for existing strength exercises. */
+/** Normalize a single modality, delimiter string, 'all'/'mix', or array into 1–4 valid modality IDs. */
+export function normMods(v) {
+  if (!v) return ['strength'];
+  if (v === 'all' || v === 'mix') return [...MODALITY_IDS];
+  const raw = Array.isArray(v) ? v : String(v).split(/[+,]/);
+  const out = [];
+  for (const k of raw) {
+    const id = String(k).trim();
+    if (isModality(id) && !out.includes(id)) out.push(id);
+  }
+  return out.length ? out : ['strength'];
+}
+
+/** Human-readable title for 1–4 selected modalities. */
+export function modsTitle(mods, { short = false } = {}) {
+  const m = normMods(mods);
+  if (m.length === 1) return short ? MODALITIES[m[0]].short : MODALITIES[m[0]].label;
+  if (m.length === MODALITY_IDS.length) return short ? 'All' : 'All modalities';
+  return m.map((k) => (short ? MODALITIES[k].short : MODALITIES[k].label)).join(' + ');
+}
+
+/** Modality-tailored 3-row minimal summary for Stabilization, Isometrics, and Plyometrics (empty for Strength). */
+export function metaItems(ex) {
+  if (!ex || ex.mod === 'strength' || !ex.meta) return [];
+  if (ex.mod === 'stab') {
+    return [
+      { label: 'Control plane', value: ex.meta.plane },
+      { label: 'Balance demand', value: ex.meta.demand },
+      { label: 'Tempo & breath', value: ex.meta.tempo },
+    ];
+  }
+  if (ex.mod === 'iso') {
+    return [
+      { label: 'Joint angle', value: ex.meta.angle },
+      { label: 'Hold & effort', value: ex.meta.hold },
+      { label: 'Tissue target', value: ex.meta.tissue },
+    ];
+  }
+  if (ex.mod === 'plyo') {
+    return [
+      { label: 'SSC & contact', value: ex.meta.ssc },
+      { label: 'Force & landing', value: ex.meta.focus },
+      { label: 'Contacts & rest', value: ex.meta.dose },
+    ];
+  }
+  return [];
+}
+
+/** Partition an exercise's active muscles into primary drivers/stabilizers vs synergists. */
+export function muscleRoles(ex) {
+  const top = ex?.top || [];
+  if (!top.length) return { primary: [], synergists: [] };
+  const peak = top[0][1];
+  const cutoff = ex.mod === 'stab' ? Math.max(82, peak - 8) : Math.max(80, peak - 10);
+  const primary = [];
+  const synergists = [];
+  for (const entry of top) {
+    if (primary.length < 3 && (primary.length === 0 || entry[1] >= cutoff)) primary.push(entry);
+    else synergists.push(entry);
+  }
+  return { primary, synergists };
+}
+
+/** Backwards-compatible KPI summary derived cleanly from exercise metadata. */
 export function kpiOf(ex) {
-  if (ex.kpi) return ex.kpi;
+  const rows = metaItems(ex);
+  if (rows.length === 3) {
+    const topScore = ex.top?.[0]?.[1] || 85;
+    return {
+      v1: rows[0].value,
+      p1: topScore,
+      sub1: rows[0].label,
+      v2: rows[1].value,
+      p2: Math.max(60, topScore - 4),
+      sub2: rows[1].label,
+      v3: rows[2].value,
+      sub3: rows[2].label,
+    };
+  }
   const topScore = ex.top?.[0]?.[1] || 85;
-  const emg = Math.min(99, Math.max(52, Math.round(topScore * 0.98 + (ex.cat === 'Push' || ex.cat === 'Legs' ? 1 : 0))));
-  const hyp = Math.min(99, Math.max(55, topScore));
+  const emg = Math.min(96, Math.max(52, Math.round(topScore * 0.96 + (ex.cat === 'Push' || ex.cat === 'Legs' ? 1 : 0))));
   return {
     v1: `${emg}%`,
     p1: emg,
     sub1: '% MVIC estimate',
-    v2: `${hyp}`,
-    p2: hyp,
-    sub2: 'Stimulus / 100',
+    v2: `${topScore}`,
+    p2: topScore,
+    sub2: 'Tension / 100',
     v3: ex.dose,
     sub3: `Rest ${ex.rest}`,
   };
