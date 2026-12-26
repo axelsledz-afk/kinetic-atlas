@@ -134,16 +134,27 @@ export function hits(q, gear, mod = 'strength') {
 
 /** “8–12 reps”, “12–20 reps / side”, “20–60 s”. */
 export const reps = (id) => { const [n, side] = facts(id).reps.split(' / '); return `${n}${/\d$/.test(n) ? ' reps' : ''}${side ? ` / ${side}` : ''}`; };
-export const volume = (v) => `<ul class="vol">${Object.entries(v).sort((a, b) => b[1] - a[1]).map(([m, n]) => `<li ${heat(Math.min(100, n * 10))}><span>${esc(MUSCLES[m].name)}</span><b>${n % 1 ? n.toFixed(1) : n}</b><i class="bar"><u></u></i></li>`).join('')}</ul><p class="fine">An exercise that only helps a muscle counts as half a set. Around 10 sets per muscle per week is a good aim.</p>`;
+/** Session-level Total Muscle Load KPI strip (used in both generated plans and Your Workout). */
+export const loadCards = (s, targeted = false) => `<div class="kpis" aria-label="Total workout load">
+  <div class="kpi"><span class="kpi-lbl">${targeted ? 'Target load' : 'Muscle load'}</span><b class="kpi-val">${s.targetPct}%</b><span class="kpi-sub">${targeted ? 'Chosen muscles' : 'Primary average'}</span><i class="kpi-bar"><u style="width:${s.targetPct}%"></u></i></div>
+  <div class="kpi"><span class="kpi-lbl">Total load</span><b class="kpi-val">${s.au.toLocaleString('en-US')}</b><span class="kpi-sub">${esc(s.tier)}</span><i class="kpi-bar"><u style="width:${s.auPct}%"></u></i></div>
+  <div class="kpi"><span class="kpi-lbl">Muscles hit</span><b class="kpi-val">${s.hit}</b><span class="kpi-sub">${s.primary} primary · ${s.assist} assist</span></div>
+</div>`;
+export const volume = (v, loadMap = null) => `<ul class="vol">${Object.entries(v).sort((a, b) => b[1] - a[1]).map(([m, n]) => {
+  const pct = loadMap?.[m] ?? Math.min(100, Math.round(n * 10));
+  const setsTxt = n % 1 ? n.toFixed(1) : n;
+  return `<li ${heat(pct)}><span>${esc(MUSCLES[m].name)}</span><b>${setsTxt} sets · ${pct}%</b><i class="bar"><u></u></i></li>`;
+}).join('')}</ul><p class="fine">Shows effective hard sets and total muscle load (%) for this session. Assisting muscles count as half a set.</p>`;
 export function workout() {
   const p = Workout.items; const tpl = `<div class="chips">${Object.keys(TEMPLATES).map((k) => `<button type="button" class="chip" data-tpl="${k}">${TEMPLATES[k][0]}</button>`).join('')}</div>`;
   if (!p.length) return `<h1 tabindex="-1">Your workout</h1><p class="lead">Choose your time and muscles, and get a complete workout.</p><a class="btn wide" href="#/build">Build a workout</a><section class="grp"><h2>Or start from a plan</h2>${tpl}</section>`;
-  const n = p.reduce((s, x) => s + x.sets, 0), parted = p.some((x) => x.part), row = ({ id, sets, rest }) => { const e = EXERCISES[id]; return `<li data-id="${id}"><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button></li>`; };
+  const n = p.reduce((s, x) => s + x.sets, 0), stats = Workout.stats(), parted = p.some((x) => x.part), row = ({ id, sets, rest }) => { const e = EXERCISES[id]; return `<li data-id="${id}"><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button></li>`; };
   const blocks = []; for (const x of p) { if (!blocks.length || (x.part || '') !== blocks.at(-1).part) blocks.push({ part: x.part || '', list: [] }); blocks.at(-1).list.push(x); }
   return `<div class="head"><h1 tabindex="-1">Your workout</h1><a class="chip" href="#/build">${icon('plus')}Build new</a></div><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets, about ${Workout.minutes()} min.</p>
+    ${loadCards(stats, false)}
     ${blocks.map(({ part, list }) => `<section class="part">${parted ? `<h2>${esc(part || 'Added')}</h2>` : ''}<ul class="plan">${list.map(row).join('')}</ul></section>`).join('')}
     <div class="row"><button type="button" class="btn" data-act="copy">Copy as text</button><button type="button" class="btn ghost" data-act="clear">Clear</button></div>
-    <div class="folds">${fold('Sets per muscle', volume(Workout.volume()))}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
+    <div class="folds">${fold('Total load per muscle', volume(stats.volume, stats.muscleLoad))}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
 }
 
 export const HELP = `<form method="dialog"><h2 id="help-h" tabindex="-1" autofocus>How to read this</h2><button class="x" aria-label="Close">${icon('x')}</button></form>

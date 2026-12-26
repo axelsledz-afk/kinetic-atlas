@@ -4,7 +4,7 @@ import { MODALITIES } from '../data/modalities.js';
 import { SOURCES } from '../data/sources.js';
 import { EXAMPLES, KIT, MAIN, PLAN_MODS, REST, TIMES, TRAIN, facts, focusTitle, names, normMods, target, writePlan } from '../plan.js';
 import { pause } from '../workout.js';
-import { esc, fold, icon, volume } from './panels.js';
+import { esc, fold, icon, loadCards, volume } from './panels.js';
 
 const PARTS = [['First', 'Second'], ['First half', 'Second half']];
 export const partName = (cfg, i) => (cfg.parts.filter((k) => k.length).length > 1 ? `${PARTS[1][i]}: ` : '') + names(cfg.parts.filter((k) => k.length)[i]);
@@ -43,8 +43,9 @@ export function plan(p, cfg) {
   const focusLbl = focusTitle(mods);
   return `<a class="crumb" href="${back}">${icon('back')}Change</a><h1 tabindex="-1">${cfg.min} min ${esc(focusLbl.toLowerCase())}</h1>
     <p class="lead">${two ? '' : `${esc(names(p.parts[0].keys))}. `}${p.count} exercise${p.count > 1 ? 's' : ''}, ${p.sets} sets.</p>
+    ${loadCards(p.stats, true)}
     ${missed.length ? `<p class="note">No time left for ${esc(plenty(missed))}. Take more minutes or fewer muscles.</p>` : spare ? `<p class="note">${p.total} minutes ${two ? 'are' : 'is'} enough here. More sets for the same muscles add little, so add a muscle if you want to use all ${cfg.min}.</p>` : ''}
     ${p.parts.map((q, a) => `<section class="part">${two ? `<h2><span>${PARTS[1][a]}<b>${esc(names(q.keys))}</b></span><small>${q.used} min</small></h2>` : ''}<ul class="plan made"><li class="warm"><p><span class="pos"></span><span><b>${a ? 'Warm-up for this half' : 'Warm-up'}</b><small>${a ? 'A light set of the next exercise' : 'Easy cardio, then a light set of exercise\u00a01'}</small></span></p><b class="mn">${q.warm}<small>min</small></b></li>${q.items.map((x, i) => row(x, a, i)).join('')}</ul></section>`).join('')}
-    <div class="folds">${fold('Sets per muscle', volume(p.volume))}${fold('How this is made', HOW)}</div>`;
+    <div class="folds">${fold('Total load per muscle', volume(p.volume, p.stats.muscleLoad))}${fold('How this is made', HOW)}</div>`;
 }
 export const planDock = () => `<button type="button" class="btn ghost" data-act="again">${icon('turn')}Another version</button><button type="button" class="btn" data-act="save">Save workout</button>`;

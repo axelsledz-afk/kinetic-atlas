@@ -1,6 +1,6 @@
 /** The visitor's own plan: kept in this browser only. */
 import { EXERCISES, TEMPLATES } from './data/exercises.js';
-import { facts, minutes, warmUp } from './plan.js';
+import { facts, loadSummary, minutes, warmUp } from './plan.js';
 
 const KEY = 'kinetic_atlas_workout_v1';
 let plan = read(); const subs = new Set();
@@ -25,6 +25,8 @@ export const Workout = {
   minutes() { return plan.length ? warmUp(60) + 2 * new Set(plan.map((x) => x.part).filter(Boolean)).size - (plan.some((x) => x.part) ? 2 : 0) + plan.reduce((s, x) => s + minutes(x.id, x.sets, x.rest), 0) : 0; },
   /** Hard sets per muscle: a full set when the exercise loads it well, half a set when it helps. */
   volume() { const v = {}; for (const { id, sets } of plan) for (const [m, s] of EXERCISES[id].top) { const k = s >= 70 ? 1 : s >= 45 ? 0.5 : 0; if (k) v[m] = (v[m] || 0) + k * sets; } return v; },
+  /** Full session load metrics (target/avg muscle load %, total load AU, muscles hit). */
+  stats() { return loadSummary(plan); },
   text() {
     const out = [`My workout, about ${this.minutes()} min`]; let part; plan.forEach((x, i) => { const e = EXERCISES[x.id]; if (x.part !== part || !i) out.push('', ...(x.part ? [x.part] : [])); part = x.part; out.push(`${i + 1}. ${e.name}: ${x.sets} × ${facts(x.id).reps}, rest ${x.rest ? pause(x.rest) : e.rest}`); }); return out.join('\n');
   },

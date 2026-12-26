@@ -199,13 +199,64 @@ function compose({ min, parts, gear = 'all', mods = ['strength'] }, seed, worn) 
   });
   return { min, gear, mods: activeMods, parts: out };
 }
-/** Totals, sets per muscle, and what did not fit. */
+/** Totals, sets per muscle, total muscle load (0–100% & session AU), and what did not fit. */
+export function loadSummary(items, targetKeys = null) {
+  const stimSum = {}, muscleLoad = {}, volume = {};
+  let totalAU = 0, primarySet = new Set(), assistSet = new Set();
+  for (const { id, sets } of items) {
+    const e = EXERCISES[id]; if (!e) continue;
+    for (const [m, v] of e.top) {
+      const k = hard(v);
+      if (k) {
+        volume[m] = (volume[m] || 0) + k * sets;
+        totalAU += sets * k * v;
+        if (k === 1) primarySet.add(m); else assistSet.add(m);
+      }
+      const st = stim(v);
+      if (st > 0) stimSum[m] = (stimSum[m] || 0) + sets * st;
+    }
+  }
+  for (const m in stimSum) muscleLoad[m] = Math.min(99, Math.round(100 * (1 - Math.exp(-stimSum[m] / FADE))));
+  for (const m of primarySet) assistSet.delete(m);
+  let targetPct = 0;
+  if (targetKeys?.length) {
+    let wSum = 0, vSum = 0;
+    for (const k of targetKeys) {
+      const t = target(k); if (!t) continue;
+      const entries = Object.entries(t[1]), tot = entries.reduce((a, [, w]) => a + w, 0) || 1;
+      for (const [m, w] of entries) { const nw = w / tot; wSum += nw; vSum += nw * (muscleLoad[m] || 0); }
+    }
+    targetPct = wSum ? Math.round(vSum / wSum) : 0;
+  } else {
+    const vals = [...primarySet].map((m) => muscleLoad[m] || 0);
+    targetPct = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+  }
+  const au = Math.round(totalAU);
+  const tier = au >= 9000 ? 'Peak load' : au >= 6000 ? 'High load' : au >= 3000 ? 'Moderate load' : 'Light load';
+  return {
+    volume,
+    muscleLoad,
+    targetPct,
+    au,
+    auPct: Math.min(100, Math.round((au / 10000) * 100)),
+    tier,
+    primary: primarySet.size,
+    assist: assistSet.size,
+    hit: primarySet.size + assistSet.size,
+  };
+}
 function finish(p) {
-  p.volume = {}; p.total = p.count = p.sets = 0;
+  p.total = p.count = p.sets = 0;
+  const allItems = [];
+  const allKeys = [];
   for (const q of p.parts) {
     q.used = q.warm + q.items.reduce((s, x) => s + x.min, 0); q.enough = q.used < q.budget - 5; q.missed = q.keys.filter((k) => !q.items.some((x) => EXERCISES[x.id].top.some(([m, v]) => v >= 55 && m in target(k)[1]))); p.total += q.used; p.count += q.items.length;
-    for (const { id, sets } of q.items) { p.sets += sets; for (const m in EXERCISES[id].load) { const k = hard(EXERCISES[id].load[m]); if (k) p.volume[m] = (p.volume[m] || 0) + k * sets; } }
-  } return p;
+    allKeys.push(...q.keys);
+    for (const x of q.items) { p.sets += x.sets; allItems.push(x); }
+  }
+  p.stats = loadSummary(allItems, allKeys);
+  p.volume = p.stats.volume;
+  return p;
 }
 /** Put another exercise in a place, with as many sets as the time allows. */
 function place(p, part, i, id, seen = []) {
