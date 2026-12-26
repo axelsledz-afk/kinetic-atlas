@@ -1,10 +1,10 @@
 /**
- * Training modalities: Strength, Plyometrics, Stabilization, Isometrics.
+ * Training modalities: Strength, Plyometrics, Stabilization, Isometrics, Mobility.
  * Single source of truth for semantic studio colors, 3D shader uniforms,
  * camera focus behavior, multi-select helpers, and modality-tailored metadata.
  */
 
-export const MODALITY_IDS = ['strength', 'plyo', 'stab', 'iso'];
+export const MODALITY_IDS = ['strength', 'plyo', 'stab', 'iso', 'mobility'];
 
 export const PLYO_PHASES = ['Load', 'Take-off', 'Flight', 'Land'];
 
@@ -110,11 +110,36 @@ export const MODALITIES = {
     kpiLabels: ['Joint angle', 'Hold & effort', 'Tissue target'],
     scoreInfo: '<p>Static mechanical tension and tendon-loading stimulus (0–100) at the target joint angle. Effective for tendon stiffness, analgesia, and motor-unit recruitment without joint shear.</p>',
   },
+  mobility: {
+    id: 'mobility',
+    label: 'Mobility',
+    short: 'Mobility',
+    tagline: 'Active flexibility, joint ROM & end-range control',
+    hex: '#a855f7',
+    soft: '#d8b4fe',
+    deep: '#581c87',
+    pullCore: '#f3e8ff',
+    pullEdge: '#9333ea',
+    labelText: '#d8b4fe',
+    hot3d: [0.64, 0.22, 1.0],
+    fleshLo: [0.22, 0.08, 0.36],
+    fleshHi: [0.58, 0.20, 0.94],
+    bloomHue: [0.68, 0.28, 1.0],
+    rimHex: 0xd8b4fe,
+    tendonGlow: 0.32,
+    camMult: 1.04,
+    atlasMult: 1.04,
+    hidePath: false,
+    scoreLabel: 'ROM & control',
+    liveLabel: 'mobility',
+    kpiLabels: ['Target joint & ROM', 'End-range focus', 'Breathing & hold'],
+    scoreInfo: '<p>Active joint range-of-motion and end-range neuromuscular control demand (0–100), weighing loaded stretch, articular capsule space (CARs / PAILs-RAILs), and active muscle strength at end range.</p>',
+  },
 };
 
 export const isModality = (m) => Object.hasOwn(MODALITIES, m);
 
-/** Normalize a single modality, delimiter string, 'all'/'mix', or array into 1–4 valid modality IDs. */
+/** Normalize a single modality, delimiter string, 'all'/'mix', or array into 1–5 valid modality IDs. */
 export function normMods(v) {
   if (!v) return ['strength'];
   if (v === 'all' || v === 'mix') return [...MODALITY_IDS];
@@ -127,7 +152,7 @@ export function normMods(v) {
   return out.length ? out : ['strength'];
 }
 
-/** Human-readable title for 1–4 selected modalities. */
+/** Human-readable title for 1–5 selected modalities. */
 export function modsTitle(mods, { short = false } = {}) {
   const m = normMods(mods);
   if (m.length === 1) return short ? MODALITIES[m[0]].short : MODALITIES[m[0]].label;
@@ -135,7 +160,7 @@ export function modsTitle(mods, { short = false } = {}) {
   return m.map((k) => (short ? MODALITIES[k].short : MODALITIES[k].label)).join(' + ');
 }
 
-/** Modality-tailored 3-row minimal summary for Stabilization, Isometrics, and Plyometrics (empty for Strength). */
+/** Modality-tailored 3-row minimal summary for Stabilization, Isometrics, Plyometrics, and Mobility (empty for Strength). */
 export function metaItems(ex) {
   if (!ex || ex.mod === 'strength' || !ex.meta) return [];
   if (ex.mod === 'stab') {
@@ -159,13 +184,48 @@ export function metaItems(ex) {
       { label: 'Contacts & rest', value: ex.meta.dose },
     ];
   }
+  if (ex.mod === 'mobility') {
+    return [
+      { label: 'Target joint & ROM', value: ex.meta.joint },
+      { label: 'End-range focus', value: ex.meta.focus },
+      { label: 'Breathing & hold', value: ex.meta.breath },
+    ];
+  }
   return [];
 }
 
-/** Partition an exercise's active muscles into primary drivers/stabilizers vs synergists. */
+/** Partition an exercise's active muscles into primary drivers/stabilizers/stretch targets vs synergists/active controllers. */
 export function muscleRoles(ex) {
   const top = ex?.top || [];
   if (!top.length) return { primary: [], synergists: [] };
+  if (ex.mod === 'mobility') {
+    const activeList = Array.isArray(ex.meta?.active) ? ex.meta.active : null;
+    if (activeList && activeList.length) {
+      const activeSet = new Set(activeList);
+      const stretchPool = top.filter(([m]) => !activeSet.has(m));
+      const activePool = top.filter(([m]) => activeSet.has(m));
+      if (stretchPool.length && activePool.length) {
+        const stretchCut = Math.max(70, stretchPool[0][1] - 16);
+        const primary = [];
+        const overflow = [];
+        for (const entry of stretchPool) {
+          if (primary.length < 3 && (primary.length === 0 || entry[1] >= stretchCut)) primary.push(entry);
+          else overflow.push(entry);
+        }
+        return { primary, synergists: [...activePool, ...overflow] };
+      }
+    }
+    const peak = top[0][1];
+    const cutoff = Math.max(78, peak - 12);
+    const primary = [];
+    const synergists = [];
+    for (const entry of top) {
+      if (primary.length < 3 && (primary.length === 0 || entry[1] >= cutoff)) primary.push(entry);
+      else synergists.push(entry);
+    }
+    if (!synergists.length && primary.length > 1) synergists.push(primary.pop());
+    return { primary, synergists };
+  }
   const peak = top[0][1];
   const cutoff = ex.mod === 'stab' ? Math.max(82, peak - 8) : Math.max(80, peak - 10);
   const primary = [];

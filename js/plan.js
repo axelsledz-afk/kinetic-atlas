@@ -23,7 +23,17 @@ export const PLAN_MODS = {
   plyo: 'Plyometrics',
   stab: 'Stabilization',
   iso: 'Isometrics',
+  mobility: 'Mobility',
 };
+
+/** Sport & goal presets: one tap fills modalities and target muscles (freely tweakable). */
+export const SPORT_PRESETS = [
+  { id: 'field-court', label: 'Field & Court', hint: 'Football, padel, basketball', mods: ['plyo', 'stab', 'strength'], keys: ['quads', 'hamstrings', 'glutes', 'calves', 'abs'] },
+  { id: 'running', label: 'Running & Endurance', hint: 'Stride & tissue resilience', mods: ['iso', 'stab', 'strength'], keys: ['glutes', 'hamstrings', 'calves', 'quads', 'tibialis'] },
+  { id: 'tendon-joint', label: 'Tendon & Joint Health', hint: 'Stiffness & joint control', mods: ['iso', 'stab'], keys: ['quads', 'calves', 'shoulders', 'rotator-cuff', 'glutes'] },
+  { id: 'desk-reset', label: 'Desk / Posture Reset', hint: 'Hips, thoracic & posture', mods: ['mobility', 'stab'], keys: ['back', 'shoulders', 'hip-flexors', 'abs', 'chest'] },
+  { id: 'hypertrophy', label: 'Classic Hypertrophy', hint: 'Strength & muscle growth', mods: ['strength'], keys: null },
+];
 export { normMods };
 export function focusTitle(mods) {
   const m = normMods(mods);
@@ -48,8 +58,11 @@ export const names = (keys) => keys.map((k) => target(k)[0]).join(', ');
 export const TIMES = [20, 30, 45, 60, 75, 90];
 /** Equipment to choose from. */
 export const KIT = {
-  all: ['Everything', () => true], machines: ['Machines and cables', (e) => /Machines|Cables/.test(gearOf(e))], free: ['Free weights', (e) => /Barbell|Dumbbells|Kettlebell/.test(gearOf(e)) || /Medicine ball|Band|Plyo box|Tib bar|Sliders/i.test(e.gear)],
-  dumbbells: ['Dumbbells only', (e) => gearOf(e) === 'Dumbbells' || /^(Bodyweight|Bench|Step|Band|Plyo box)$/.test(e.gear)], body: ['Bodyweight', (e) => (gearOf(e) === 'Bodyweight' && !/^(Ab wheel|Parallettes|Captain)/.test(e.gear)) || /^(Plyo box|Sliders)$/.test(e.gear)],
+  all: ['Everything', () => true],
+  machines: ['Machines and cables', (e) => /Machines|Cables/.test(gearOf(e))],
+  free: ['Free weights', (e) => /Barbell|Dumbbells|Kettlebell/.test(gearOf(e)) || /Medicine ball|Band|Plyo box|Tib bar|Sliders|Dowel|Plate|Wall/i.test(e.gear) || (e.mod === 'mobility' && gearOf(e) === 'Bodyweight')],
+  dumbbells: ['Dumbbells only', (e) => gearOf(e) === 'Dumbbells' || /^(Bodyweight|Bench|Step|Band|Plyo box|Dowel|Plate|Wall|Mat|Floor)$/i.test(e.gear) || (e.mod === 'mobility' && /Band|Dowel|Plate|Wall|Bench|Plyo box/i.test(e.gear))],
+  body: ['Bodyweight', (e) => (gearOf(e) === 'Bodyweight' && !/^(Ab wheel|Parallettes|Captain)/.test(e.gear)) || /^(Plyo box|Sliders|Wall|Dowel|Mat|Floor)$/i.test(e.gear) || (e.mod === 'mobility' && /Band|Dowel|Wall|Bench|Plyo box/i.test(e.gear))],
 };
 
 /** What most people know and every gym has: the first choice. */
@@ -73,26 +86,33 @@ const ODD = new Set(('handstand-push-up pike-push-up dragon-flag nordic-curl rev
   + 'rack-pull pendlay-row leaning-lateral-raise behind-back-lateral-raise cross-cable-extension cable-triceps-kickback high-cable-curl slider-leg-curl standing-cable-crunch cable-rotation side-bend-45 chest-supported-t-bar b-stance-rdl barbell-good-morning kneeling-single-arm-pulldown wide-incline-db-row heel-elevated-squat dead-hang').split(' '));
 
 // ---------------------------------------------------------------- time
-const range = (s) => { const [a, b = a] = s.match(/\d+/g).map(Number); return [a, b]; };
+const range = (s) => { const [a, b = a] = s.match(/\d+(?:\.\d+)?/g).map(Number); return [a, b]; };
 const info = new Map();
 /** Sets, repetitions and seconds of an exercise, read from its own advice. */
 export function facts(id) {
   if (info.has(id)) return info.get(id);
-  const e = EXERCISES[id], [sets, rest] = e.dose.split('×').map((x) => x.trim());
+  const e = EXERCISES[id], [sets, rest = '8'] = e.dose.split(e.dose.includes('×') ? '×' : /\s+x\s+/i).map((x) => x.trim());
   const cleanRest = rest.replace(/\s*\([^)]*\)/g, '').trim();
-  const mult = / \/ dir/.test(cleanRest) ? 3.2 : / \/ side/.test(cleanRest) ? 2 : 1;
+  const mult = / \/ dir/.test(cleanRest) ? (e.mod === 'mobility' ? 2.2 : 3.2) : / \/ side/.test(cleanRest) ? 2 : 1;
   const [lo, hi] = range(cleanRest), mid = (lo + hi) / 2;
-  const perRep = e.mod === 'plyo' ? 2.4 : e.mod === 'stab' ? 4.6 : 3.4;
-  const once = /times/.test(cleanRest) ? 45 : /^\d+(?:[–-]\d+)?\s*s\b/.test(cleanRest) ? mid : /^\d+(?:[–-]\d+)?\s*m\b/.test(cleanRest) ? mid * 1.1 : /steps/.test(cleanRest) ? mid * 1.4 : mid * perRep;
+  const perRep = e.mod === 'plyo' ? 2.4 : e.mod === 'mobility' ? 6.0 : e.mod === 'stab' ? 4.6 : 3.4;
+  const once = /times/.test(cleanRest) ? 45 : /breaths?/i.test(cleanRest) ? mid * 7 : /^\d+(?:[–-]\d+)?\s*s\b/.test(cleanRest) ? mid : /^\d+(?:[–-]\d+)?\s*m\b/.test(cleanRest) ? mid * 1.1 : /steps/.test(cleanRest) ? mid * 1.4 : mid * perRep;
   const k = /min/.test(e.rest) ? 60 : 1, [r0, r1] = range(e.rest).map((x) => x * k);
   const heavy = /^(Barbell|Smith machine|Trap bar|T-bar|Landmine)$/.test(e.gear) || /leg-press|hack-squat|belt-squat|pendulum/.test(id);
   const big = heavy && r1 >= 150;
-  const f = { sets: range(sets), reps: rest, work: (mult > 1 ? once * mult + 6 : once) + 10, rest: [r0, r1], setup: big ? 180 : heavy ? 140 : gearOf(e) === 'Bodyweight' ? 70 : 100, least: big ? 3 : 2 };
+  const mobFloor = e.mod === 'mobility' && (gearOf(e) === 'Bodyweight' || /Wall|Dowel|Band|Mat|Floor/i.test(e.gear));
+  const setup = big ? 180 : heavy ? 140 : mobFloor ? 50 : e.mod === 'mobility' ? 70 : gearOf(e) === 'Bodyweight' ? 70 : 100;
+  const f = { sets: range(sets), reps: rest, work: (mult > 1 ? once * mult + 6 : once) + 10, rest: [r0, r1], setup, least: big ? 3 : 2 };
   info.set(id, f);
   return f;
 }
-/** Rest that fits the pace: at most `cap` seconds, but never under a minute, or two minutes for the heaviest exercises. */
-const restOf = (id, cap) => { const [a, b] = facts(id).rest; return Math.max(60, Math.min(a, 120), Math.min(cap, Math.round((cap >= 150 ? b : (a + b) / 2) / 15) * 15)); };
+/** Rest that fits the pace: at most `cap` seconds, never under a minute (or 45 s for mobility), or two minutes for the heaviest exercises. */
+const restOf = (id, cap) => {
+  const e = EXERCISES[id], [a, b] = facts(id).rest;
+  const floor = e?.mod === 'mobility' ? Math.max(30, Math.min(45, a)) : 60;
+  const chosen = Math.round((cap >= 150 ? b : (a + b) / 2) / 15) * 15;
+  return Math.max(floor, Math.min(a, 120), Math.min(cap, chosen));
+};
 /** Whole minutes for an exercise, everything included. */
 export const minutes = (id, sets, rest = restOf(id, 120)) => { const f = facts(id); return Math.max(2, Math.round((f.setup + sets * f.work + (sets - 1) * rest) / 60)); };
 export const warmUp = (min, part = 0) => (part ? 2 : min < 40 ? 3 : 4);
@@ -130,7 +150,7 @@ function solve(keys, budget, { gear, mods = ['strength'], seed, cap, taken, done
   if (fits.length < 4 && !onlyStrength) fits = srcPool.filter((e) => !taken.has(e.id));
   const picked = new Map();
   const make = (e) => {
-    const k = luck(seed, e.id) * known(e, gear) * (1 - 0.32 * (worn[e.id] || 0)), g = T.map(([m]) => stim(e.load[m]) * k), f = facts(e.id), rest = restOf(e.id, cap), own = keys.map((_, i) => mine(e, i)), sum = e.top.reduce((s, [, v]) => s + v, 0), sets = [2, 3, 4].filter((s) => s >= f.least && s <= Math.max(4, f.sets[1]));
+    const k = luck(seed, e.id) * known(e, gear) * (1 - 0.32 * (worn[e.id] || 0)), g = T.map(([m]) => stim(e.load[m]) * k), f = facts(e.id), rest = restOf(e.id, cap), own = keys.map((_, i) => mine(e, i)), sum = e.top.reduce((s, [, v]) => s + v, 0), maxSets = e.mod === 'mobility' ? Math.max(3, f.sets[1]) : Math.max(4, f.sets[1]), sets = [2, 3, 4].filter((s) => s >= f.least && s <= maxSets);
     return { id: e.id, mod: e.mod, kind: kindOf(e.id), kin: new Set(similar(e.id)), g, h: T.map(([m]) => hard(e.load[m])), rest, sets: sets.length ? sets : [3], own, t: [0, 1, 2, 3, 4].map((s) => (s ? minutes(e.id, s, rest) : 0)), worth: g.reduce((s, v, j) => s + v * T[j][1], 0), grp: own.indexOf(Math.max(...own)), first: keys.map((q) => e.top[0][0] in target(q)[1]),
       // what is left of a muscle's gain after 1–4 sets, for 0–4 exercises like it before
       left: [0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((s) => g.map((v) => Math.exp((-s * v * 0.82 ** r) / FADE)))),
@@ -142,13 +162,15 @@ function solve(keys, budget, { gear, mods = ['strength'], seed, cap, taken, done
       // Ensure every selected modality contributes its strongest candidates for each muscle group
       const perMod = activeMods.length === 2 ? 9 : 6;
       for (const mKey of activeMods) {
-        const sub = fits.filter((e) => e.mod === mKey && mine(e, i) >= 52);
+        let sub = fits.filter((e) => e.mod === mKey && mine(e, i) >= 52);
+        if (!sub.length) sub = srcPool.filter((e) => e.mod === mKey && !taken.has(e.id) && mine(e, i) >= 50);
         sub.map((e) => picked.get(e.id) || make(e)).sort((a, b) => value(b) - value(a)).slice(0, perMod).forEach((x) => picked.set(x.id, x));
       }
       return;
     }
     let L = fits.filter((e) => mine(e, i) >= 70 && T.some(([m]) => e.load[m] >= e.top[0][1] - (compound(e) ? 9 : 16)));
     if (L.length < 4) L = fits.filter((e) => mine(e, i) >= 50);
+    if (L.length < 2 && !onlyStrength) L = srcPool.filter((e) => !taken.has(e.id) && mine(e, i) >= 50);
     L.map((e) => picked.get(e.id) || make(e)).sort((a, b) => value(b) - value(a)).slice(0, 18).forEach((x) => picked.set(x.id, x));
   });
   const pool = [...picked.values()], lifts = keys.map((_, i) => pool.some((x) => x.lift[i])), firsts = keys.map((_, i) => pool.some((x) => x.first[i])), poor = size.map((s) => 0.05 + 0.35 * (s / all)), plain = size.map((s) => 0.02 + 0.16 * (s / all));
@@ -187,9 +209,9 @@ function solve(keys, budget, { gear, mods = ['strength'], seed, cap, taken, done
   }
   return { items: order(S.L, keys, multi), used: S.t };
 }
-/** Plyometric primers first (fresh CNS), heavy compounds next, stabilization/isometric & small muscles last. */
+/** Plyometric primers first (fresh CNS), heavy compounds next, stability/iso, active mobility last. */
 const SMALL = /^(abs|calves|forearms|neck|tibialis|rotator-cuff|serratus|hip-flexors)$/;
-const MOD_RANK = { plyo: 0, strength: 1, stab: 2, iso: 3 };
+const MOD_RANK = { plyo: 0, strength: 1, stab: 2, iso: 3, mobility: 4 };
 function order(L, keys, multi = false) {
   const tier = (x) => (multi ? (MOD_RANK[x.mod] ?? 1) * 10 : 0) + (SMALL.test(keys[x.grp]) ? 5 : 0) + (facts(x.id).rest[1] >= 150 ? 0 : facts(x.id).rest[1] >= 105 ? 1 : facts(x.id).rest[1] >= 85 ? 2 : 3), left = L.map(([x, k]) => ({ x, k, t: tier(x) })).sort((a, b) => a.t - b.t || b.k - a.k || b.x.worth - a.x.worth), out = [];
   while (left.length) { const t = left[0].t, last = out.at(-1)?.x.grp; let i = left.findIndex((q) => q.t === t && q.x.grp !== last); if (i < 0) i = 0; out.push(left.splice(i, 1)[0]); }

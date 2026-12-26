@@ -9,8 +9,9 @@ import { MODALITIES, MODALITY_IDS, isModality, normMods } from './data/modalitie
 import { MUSCLES } from './data/muscles.js';
 import { Workout } from './workout.js';
 import { comboOf, keyOf, readSel, weigh } from './combo.js';
-import { EXAMPLES, groupOf, makePlan, readPlan, swapItem, target, writePlan } from './plan.js';
+import { EXAMPLES, SPORT_PRESETS, groupOf, makePlan, readPlan, swapItem, target, writePlan } from './plan.js';
 import { Curve } from './ui/curve.js';
+import { WorkoutTimer } from './ui/timer.js';
 import * as ui from './ui/panels.js';
 import * as pl from './ui/plans.js';
 
@@ -24,8 +25,9 @@ const press = (b, on) => b.setAttribute('aria-pressed', on);
 const orderMods = (mods) => { const set = new Set(normMods(mods)); return MODALITY_IDS.filter((k) => set.has(k)); };
 const initMods = orderMods(store('ka_mods') || store('ka_mod') || 'strength');
 
-const S = { mode: '', mods: initMods, id: '', from: '', sel: [], combo: '', cfg: readPlan(), half: 0, plan: null, list: null, q: '', gear: 'All', wide: new Set(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null };
+const S = { mode: '', mods: initMods, id: '', from: '', sel: [], combo: '', cfg: readPlan(), half: 0, plan: null, list: null, q: '', gear: 'All', wide: new Set(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null, heatFocus: null, heatHover: null };
 let stage, body, player, curve, V3, stand, glow, ghostFor, ready = false;
+const timer = new WorkoutTimer({ onUpdate: updateTimerDock, onComplete: handleTimerComplete });
 
 const DEFAULT_PHASES = [
   { index: 0, label: 'Load', start: 0, end: 0.24, mid: 0.12 },
@@ -54,7 +56,7 @@ function liveModeOf(ex) {
   if (ex.liveMode) return ex.liveMode;
   if (ex.mod === 'iso') return 'static';
   if (ex.mod === 'plyo') return 'phase';
-  if (ex.mod === 'stab') return player?.isStill ? 'static' : 'control';
+  if (ex.mod === 'stab' || ex.mod === 'mobility') return player?.isStill ? 'static' : 'control';
   return 'rep';
 }
 
@@ -103,6 +105,7 @@ const here = (path) => history.replaceState(null, '', `#/${path}`);
 const TAB = { library: 'library', workout: 'workout', build: 'workout', plan: 'workout' };
 function route(first) {
   const r = parse(), was = { mode: S.mode, id: S.id }; if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
+  S.heatFocus = null; S.heatHover = null;
   if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = '';
   if (r.mode === 'plan') {
     if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) };
@@ -136,13 +139,42 @@ function render() {
   page.innerHTML = S.mode === 'atlas' ? ui.start(S.mods) : S.mode === 'pick' ? ui.pick(S.sel, S.mods) : S.mode === 'combo' ? ui.combo(S.sel, S.wide.has('combo'), S.mods) : S.mode === 'muscle' ? ui.muscle(S.id, S.wide.has(S.id), S.mods) : S.mode === 'exercise' ? ui.exercise(S.id, S.trail) : S.mode === 'library' ? ui.library(S.q, S.gear, S.mods) : S.mode === 'build' ? pl.build(S.cfg, S.half) : S.mode === 'plan' ? pl.plan(S.plan, S.cfg) : ui.workout();
   page.style.animation = 'none'; void page.offsetWidth; page.style.animation = ''; const b = $('#back-stage'), t = S.trail || { muscle: { href: '#/', name: 'All muscles' }, combo: { href: `#/pick/${S.id}`, name: 'Change muscles' }, build: { href: '#/workout', name: 'Your workout' }, plan: { href: change(), name: 'Change' } }[S.mode]; b.hidden = !t; app.classList.toggle('back', !!t); if (t) { b.href = t.href; $('span', b).textContent = t.name; }
 }
-const DOCK = { pick: () => ui.dock(S.sel), build: () => pl.buildDock(S.cfg, S.half), plan: () => pl.planDock() }, change = () => `#/build/${writePlan({ ...S.cfg, v: 0, swaps: {} })}`;
-function dock() { const d = $('#dock'); d.hidden = !DOCK[S.mode]; d.innerHTML = d.hidden ? '' : DOCK[S.mode](); }
+const DOCK = { pick: () => ui.dock(S.sel), build: () => pl.buildDock(S.cfg, S.half), plan: () => pl.planDock(), workout: () => (timer.state.active ? timer.renderHtml() : '') }, change = () => `#/build/${writePlan({ ...S.cfg, v: 0, swaps: {} })}`;
+function dock() {
+  const d = $('#dock');
+  const html = DOCK[S.mode] ? DOCK[S.mode]() : '';
+  d.hidden = !html;
+  d.classList.toggle('is-timer', S.mode === 'workout' && !!html);
+  d.innerHTML = html;
+}
+function updateTimerDock() {
+  if (S.mode !== 'workout') return;
+  const d = $('#dock'), a = document.activeElement;
+  const focusTact = d.contains(a) ? a.dataset.tact : null;
+  dock();
+  if (focusTact && !d.hidden) $(`[data-tact="${focusTact}"]`, d)?.focus({ preventScroll: true });
+}
+function handleTimerComplete(st) {
+  if (st.mode === 'hold' && st.id && Workout.has(st.id)) {
+    const idx = Workout.markNextSet(st.id);
+    if (idx >= 0) {
+      const dot = $(`[data-set-dot="${st.id}:${idx}"]`, page);
+      if (dot) {
+        dot.classList.add('just-done');
+        setTimeout(() => dot.classList.remove('just-done'), 750);
+      }
+    }
+  }
+  updateTimerDock();
+}
+function syncHeatUI() {
+  $$('.vol-btn[data-vol-m]', page).forEach((b) => press(b, b.dataset.volM === S.heatFocus));
+}
 /** Draw the page again without losing the place, the open parts or the focus. */
 function redraw(html) {
   const y = scroll.scrollTop, a = document.activeElement, key = page.contains(a) ? Object.entries(a.dataset)[0] : null, why = $$('.why', page).filter((w) => !w.hidden).map((w) => w.id), open = $$('details', page).map((d) => d.open);
   page.innerHTML = html; $$('details', page).forEach((d, i) => { if (open.length > i) d.open = open[i]; }); for (const id of why) { const w = $(`#${id}`, page); if (w) { w.hidden = false; $(`[aria-controls="${id}"]`, page)?.setAttribute('aria-expanded', true); } }
-  if (key) $$(`[data-${key[0]}]`, page).find((b) => b.dataset[key[0]] === key[1])?.focus({ preventScroll: true }); scroll.scrollTop = y;
+  if (key) { const attr = key[0].replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`); $$(`[data-${attr}]`, page).find((b) => b.dataset[key[0]] === key[1])?.focus({ preventScroll: true }); } scroll.scrollTop = y;
 }
 function count() { const n = Workout.items.length, c = $('#count'); c.hidden = !n; c.textContent = n; }
 
@@ -166,7 +198,7 @@ function built() { here(`build/${writePlan(S.cfg)}`); redraw(pl.build(S.cfg, S.h
 function toggle(k) { const p = S.cfg.parts, was = p[S.half].includes(k); p.forEach((q, i) => { p[i] = q.filter((x) => x !== k); }); if (!was) p[S.half].push(k); built(); }
 function halves(n) { const p = S.cfg.parts; S.cfg.parts = n > 1 ? [p[0], p[1] || []] : [p.flat()]; S.half = n > 1 && p[0].length ? 1 : 0; built(); }
 /** A swap or another version: the address keeps it, so it can be shared and survives a reload. */
-function planned(cfg, p) { S.cfg = cfg; S.id = writePlan(cfg); S.plan = { ...(p || makePlan(cfg)), key: S.id }; S.list = { ...S.list, href: `#/plan/${S.id}`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; here(`plan/${S.id}`); if (p) redraw(pl.plan(S.plan, cfg)); else { render(); scroll.scrollTop = 0; } if (ready) paint(); }
+function planned(cfg, p) { S.cfg = cfg; S.id = writePlan(cfg); S.plan = { ...(p || makePlan(cfg)), key: S.id }; S.list = { ...S.list, href: `#/plan/${S.id}`, list: S.plan.parts.flatMap((q) => q.items.map((x) => x.id)) }; if (S.heatFocus && !S.plan.stats.muscleLoad[S.heatFocus]) S.heatFocus = null; here(`plan/${S.id}`); if (p) redraw(pl.plan(S.plan, cfg)); else { render(); scroll.scrollTop = 0; } syncHeatUI(); if (ready) paint(); }
 
 /** What a swap or another version replaced is one tap away. */
 const replaced = (text, was) => toast(text, () => { if (S.mode === 'plan') planned(was, makePlan(was)); else location.hash = `#/plan/${writePlan(was)}`; });
@@ -184,22 +216,35 @@ function show(was = {}) {
 function toStand() { player.unload(); body.rig.solve(stand.pose); stand.on = true; body.setGhost(null); body.shared.uZoom.value = 0; body.update(); }
 /** What glows on the standing body: a muscle, a preview of an exercise, or the whole workout. */
 function paint(ex) {
-  if (S.mode === 'exercise' || !ready) return; const map = {}, u = body.shared.uMute; let ghost = null;
+  if (S.mode === 'exercise' || !ready) return; const map = {}, u = body.shared.uMute; let ghost = null, fx = {};
   if (ex) {
     for (const [m, v] of ex.top) map[m] = glow(v / 100);
     u.value = 0.6;
     stage.setTheme(MODALITIES[ex.mod || 'strength'] || MODALITIES.strength, body, { snap: false });
   } else if (S.mode === 'muscle') {
     map[S.id] = 0.94; u.value = 0.72; ghost = ghostFor(S.id);
-    if (S.mods.length === 1 && (S.mods[0] === 'stab' || S.mods[0] === 'plyo')) {
+    if (S.mods.length === 1 && (S.mods[0] === 'stab' || S.mods[0] === 'plyo' || S.mods[0] === 'mobility')) {
       const topId = rankFor(S.id, S.mods)[0], topEx = topId && EXERCISES[topId];
-      if (topEx) for (const [m, v] of topEx.top) if (m !== S.id && v >= 72) map[m] = glow((v / 100) * (S.mods[0] === 'stab' ? 0.56 : 0.48));
+      if (topEx) for (const [m, v] of topEx.top) if (m !== S.id && v >= 72) map[m] = glow((v / 100) * (S.mods[0] === 'plyo' ? 0.48 : 0.56));
     }
   }
   else if (S.mode === 'pick' || S.mode === 'combo') { for (const [m] of S.sel) map[m] = 0.9; u.value = !S.sel.length ? 0 : S.mode === 'combo' ? 0.72 : 0.5; if (S.mode === 'combo') { const g = S.sel.map(([m]) => ghostFor(m)).filter(Boolean); if (g.length) ghost = (appId, name) => !chosen(appId) && g.some((f) => f(appId, name)); } }
   else if (S.mode === 'build') { S.cfg.parts.forEach((p, i) => { for (const k of p) for (const m in target(k)[1]) map[m] = i === S.half ? 0.9 : 0.42; }); u.value = Object.keys(map).length ? 0.5 : 0; }
-  else if (S.mode === 'workout' || S.mode === 'plan') { const vol = S.mode === 'plan' ? S.plan.volume : Workout.volume(); for (const m in vol) map[m] = glow(0.25 + 0.75 * Math.min(1, vol[m] / 10)); u.value = 0.6; } else u.value = 0;
-  body.setGhost(ghost); body.setTension(map); body.update(); stage.invalidate(4);
+  else if (S.mode === 'workout' || S.mode === 'plan') {
+    const loadMap = S.mode === 'plan' ? S.plan.stats.muscleLoad : Workout.stats().muscleLoad;
+    const hm = S.heatHover || S.heatFocus;
+    for (const m in loadMap) { const pct = loadMap[m] || 0; if (pct > 0) map[m] = glow(0.10 + 0.92 * (pct / 100)); }
+    if (hm && MUSCLES[hm]) {
+      for (const m in map) map[m] = m === hm ? 1.0 : map[m] * 0.35;
+      map[hm] = 1.0;
+      fx = { [hm]: 1.0 };
+      ghost = ghostFor(hm);
+      u.value = 0.72;
+    } else {
+      u.value = Object.keys(map).length ? 0.68 : 0;
+    }
+  } else u.value = 0;
+  body.setFx(fx); body.setGhost(ghost); body.setTension(map); body.update(); stage.invalidate(4);
 }
 function frameBody(snap) {
   stage.setPad(pads());
@@ -221,12 +266,35 @@ function frameBody(snap) {
   } else to = { yaw: S.mode === 'workout' || S.mode === 'plan' ? trained() : 0, pitch: 3, dist: stage.fit(0.98, 1.86, 1.02) * (isPlyo ? 1.06 : 1), t: new V3(0, 0.915, 0) };
   stage.go(to, { snap: !!snap, speed: 3.6 }); turnState(to.yaw);
 }
+/** Anatomical viewing yaw overrides for flat/deep muscles whose Écorché mesh normals face inward. */
+const HEAT_YAW = { 'upper-abs': 10, 'lower-abs': 12, 'lower-back': 166, 'calves-soleus': 155 };
+const muscleYaw = (m) => {
+  if (Object.hasOwn(HEAT_YAW, m)) return HEAT_YAW[m];
+  const l = body.locate(m, 0);
+  return l ? Math.atan2(l.n.x, l.n.z) * 57.3 : 0;
+};
 /** How well weighted muscles show from an angle: 1 is straight on, below 0 is the far side. */
-const sees = (L, y) => L.reduce((s, [m, w]) => { const { n } = body.locate(m, 0), q = Math.atan2(n.x, n.z) * 57.3; return s + w * Math.max(Math.cos((y - q) / 57.3), Math.cos((y + q) / 57.3)); }, 0) / (L.reduce((s, [, w]) => s + w, 0) || 1);
+const sees = (L, y) => L.reduce((s, [m, w]) => { const q = muscleYaw(m); return s + w * Math.max(Math.cos((y - q) / 57.3), Math.cos((y + q) / 57.3)); }, 0) / (L.reduce((s, [, w]) => s + w, 0) || 1);
 /** Turn the body when what was chosen in the list is on the side we do not see. */
 function face(ids) {
   if (!ready) return; const see = (y) => sees(ids.map((m) => [m, 1]), y);
   if (see(stage.goal.yaw) < 0.2) { const y = see(180) > see(0) ? 180 : 0; stage.go({ yaw: y, pitch: 3 }, { speed: 4 }); turnState(y); }
+}
+/** Smoothly turn the 3D body toward a focused heatmap muscle's anatomical side when needed. */
+function turnToMuscle(m) {
+  if (!ready || !MUSCLES[m]) return;
+  let targetYaw;
+  if (Object.hasOwn(HEAT_YAW, m)) {
+    targetYaw = HEAT_YAW[m];
+  } else {
+    const l = body.locate(m, 0); if (!l) return;
+    const y = Math.atan2(l.n.x, l.n.z) * 57.3;
+    targetYaw = Math.abs(y) > 150 ? 180 - Math.sign(y || 1) * -14 : y;
+  }
+  if (sees([[m, 1]], stage.goal.yaw) < 0.35) {
+    stage.go({ yaw: targetYaw, pitch: 4 }, { speed: 4 });
+    turnState(targetYaw);
+  }
 }
 /** The side of the body where the workout does most. */
 function trained() { const v = Object.entries(S.mode === 'plan' ? S.plan.volume : Workout.volume()).map(([m, n]) => [m, Math.min(10, n) ** 1.5]); return sees(v, 162) > sees(v, 18) + 0.12 ? 162 : 18; }
@@ -252,7 +320,7 @@ function setupPlay(ex) {
   closeEl.classList.toggle('no-now', lm !== 'rep');
   lastPhaseIdx = -1;
   const tl = $('[data-t-lbl]', closeEl);
-  if (tl) tl.textContent = lm === 'static' ? (ex.mod === 'iso' ? 'Static load' : 'Stability') : lm === 'control' ? 'Stability' : lm === 'phase' ? 'Impulse' : 'Tension';
+  if (tl) tl.textContent = ex.mod === 'mobility' ? 'ROM & control' : lm === 'static' ? (ex.mod === 'iso' ? 'Static load' : 'Stability') : lm === 'control' ? 'Stability' : lm === 'phase' ? 'Impulse' : 'Tension';
 
   if (lm === 'rep') {
     $('#now-lbl').textContent = 'tension';
@@ -261,13 +329,13 @@ function setupPlay(ex) {
     const phs = player.phases || DEFAULT_PHASES;
     $$('button[data-phase]', phasesEl).forEach((b, i) => { if (phs[i]) b.textContent = phs[i].label; });
   } else if (lm === 'static') {
-    const title = ex.mod === 'iso' ? (ex.meta?.angle || 'Isometric hold') : (ex.meta?.plane || 'Static hold');
-    const sub = ex.mod === 'iso' ? (ex.meta?.hold || `${ex.dose} · Rest ${ex.rest}`) : (ex.meta?.tempo || `${ex.dose} · Rest ${ex.rest}`);
+    const title = ex.mod === 'iso' ? (ex.meta?.angle || 'Isometric hold') : ex.mod === 'mobility' ? (ex.meta?.joint || 'Active mobility') : (ex.meta?.plane || 'Static hold');
+    const sub = ex.mod === 'iso' ? (ex.meta?.hold || `${ex.dose} · Rest ${ex.rest}`) : ex.mod === 'mobility' ? (ex.meta?.breath || `${ex.dose} · Rest ${ex.rest}`) : (ex.meta?.tempo || `${ex.dose} · Rest ${ex.rest}`);
     $('#calm-title').textContent = title;
     $('#calm-sub').textContent = sub;
   } else if (lm === 'control') {
-    $('#calm-title').textContent = ex.meta?.plane || 'Controlled movement';
-    $('#calm-sub').textContent = ex.meta?.tempo || `${ex.dose} · Rest ${ex.rest}`;
+    $('#calm-title').textContent = ex.mod === 'mobility' ? (ex.meta?.joint || 'Active mobility') : (ex.meta?.plane || 'Controlled movement');
+    $('#calm-sub').textContent = ex.mod === 'mobility' ? (ex.meta?.breath || `${ex.dose} · Rest ${ex.rest}`) : (ex.meta?.tempo || `${ex.dose} · Rest ${ex.rest}`);
   }
   setCurve();
 }
@@ -395,7 +463,7 @@ let hoverT = 0, hoverXY = null;
 const called = (id) => (S.mode === 'build' ? target(groupOf(id))[0] : MUSCLES[id].name), lit = (id) => (S.mode === 'build' ? Object.fromEntries(Object.keys(target(groupOf(id))[1]).map((m) => [m, 0.9])) : { [id]: 0.9 });
 function hover(x, y) {
   hoverXY = x < 0 ? null : [x, y]; if (hoverT) return; hoverT = setTimeout(() => {
-    hoverT = 0; const id = hoverXY ? muscleAt(...hoverXY) : null; if (id !== S.hover) { S.hover = id; body.setFx(id ? lit(id) : {}); body.partTex.needsUpdate = true; stage.invalidate(2); $('#gl').style.cursor = id ? 'pointer' : ''; $$('.chip[data-m]', page).forEach((c) => c.classList.toggle('hot', c.dataset.m === id)); }
+    hoverT = 0; const id = hoverXY ? muscleAt(...hoverXY) : null; if (id !== S.hover) { S.hover = id; const keep = !id && (S.mode === 'plan' || S.mode === 'workout') && (S.heatHover || S.heatFocus) ? { [S.heatHover || S.heatFocus]: 1.0 } : {}; body.setFx(id ? lit(id) : keep); body.partTex.needsUpdate = true; stage.invalidate(2); $('#gl').style.cursor = id ? 'pointer' : ''; $$('.chip[data-m]', page).forEach((c) => c.classList.toggle('hot', c.dataset.m === id)); }
     if (id) {
       let lbl = called(id);
       if (S.mode === 'exercise' && player?.ex) {
@@ -413,6 +481,7 @@ function tap(x, y, type) {
     if (id in player.a.m) { if (player.show.zoom && player.muscle === id) zoom(false); else { zoom(true, id); if (type !== 'mouse') hideTip(); } } else showTip(`${MUSCLES[id].name}: not working here`, x, y, 1600); return;
   }
   const id = muscleAt(x, y); if (S.mode === 'build') { if (id) { if (type !== 'mouse') showTip(called(id), x, y, 900); toggle(groupOf(id)); } return; } if (S.mode === 'pick' || S.mode === 'combo') { if (id) { if (type !== 'mouse') showTip(MUSCLES[id].name, x, y, 900); choose([id]); } return; }
+  if (!id && (S.mode === 'plan' || S.mode === 'workout') && S.heatFocus) { S.heatFocus = null; S.heatHover = null; syncHeatUI(); paint(); return; }
   if (id) { if (type !== 'mouse') showTip(MUSCLES[id].name, x, y, 900); location.hash = `#/muscle/${id}`; } else if (S.mode === 'muscle') location.hash = '#/';
 }
 
@@ -422,7 +491,21 @@ function toast(text, undo) { const t = $('#toast'); t.textContent = text; if (un
 /** Clicks on the builder page and its bar. */
 function buildClick(d) {
   const c = S.cfg;
-  if (d.grp) { if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); }
+  if (d.preset) {
+    const preset = SPORT_PRESETS.find((p) => p.id === d.preset);
+    if (!preset) return true;
+    c.mods = orderMods([...preset.mods]);
+    saveMods(c.mods);
+    if (preset.keys) {
+      c.parts = [[...preset.keys]];
+      S.half = 0;
+      const first = preset.keys[0] && target(preset.keys[0]);
+      if (first) face(Object.keys(first[1]));
+    }
+    built();
+    if (preset.keys) { const sm = $('details', page); if (sm && $('[aria-pressed="true"]', sm)) sm.open = true; }
+  }
+  else if (d.grp) { if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); }
   else if (d.planmod) {
     const cur = orderMods(c.mods);
     if (cur.includes(d.planmod)) {
@@ -462,14 +545,77 @@ $('#panel').addEventListener('click', async (e) => {
   else if (d.act === 'add') { Workout.toggle(S.id); const on = Workout.has(S.id); press(b, on); b.innerHTML = ui.addLabel(S.id); toast(on ? 'Added to your workout' : 'Removed from your workout'); }
   else if (d.act === 'rm') Workout.remove(b.closest('li').dataset.id); else if (d.sets) { const id = b.closest('li').dataset.id; Workout.sets(id, +d.sets); $(`[data-id="${id}"] [data-sets="${d.sets}"]`)?.focus({ preventScroll: true }); }
   else if (d.act === 'clear') toast('Workout cleared', Workout.clear()); else if (d.tpl) { const had = Workout.items.length, undo = Workout.template(d.tpl); toast('Plan loaded', had ? undo : null); }
+  else if (d.act === 'reset-prog') toast('Progress reset', Workout.resetProgress());
+  else if (d.setDot) {
+    const [id, idxStr] = d.setDot.split(':'), idx = +idxStr;
+    const res = Workout.toggleSet(id, idx);
+    if (res.done) {
+      const item = Workout.items.find((x) => x.id === id);
+      const spec = Workout.timerSpec(id, item?.rest);
+      timer.start(spec, { mode: 'rest' });
+    }
+  }
+  else if (d.startHold) {
+    const id = d.startHold, item = Workout.items.find((x) => x.id === id);
+    const spec = Workout.timerSpec(id, item?.rest);
+    timer.start(spec, { mode: 'hold', prep: spec.prepDefault });
+  }
+  else if (d.tact) {
+    const act = d.tact;
+    if (act === 'sub') timer.adjust(-15);
+    else if (act === 'add') timer.adjust(15);
+    else if (act === 'pause') timer.togglePause();
+    else if (act === 'prep') timer.togglePrep();
+    else if (act === 'stop') timer.stop();
+    else if (act === 'mode') timer.switchMode(d.nextMode || (timer.state.mode === 'hold' ? 'rest' : 'hold'));
+  }
+  else if (d.volM) {
+    const m = d.volM;
+    S.heatFocus = S.heatFocus === m ? null : m;
+    S.heatHover = null;
+    syncHeatUI();
+    if (ready) { paint(); if (S.heatFocus) turnToMuscle(S.heatFocus); }
+  }
   else if (d.act === 'copy') { try { await navigator.clipboard.writeText(Workout.text()); toast('Copied'); } catch { toast('Copying is blocked in this browser'); } }
   else if (d.gear) { S.gear = d.gear; $$('[data-gear]').forEach((x) => press(x, x === b)); $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mods); }
   else if (d.mus && ready && player.ex) { const on = !(player.show.zoom && player.muscle === d.mus); zoom(on, d.mus); } else if (d.cue && ready && player.ex) cue(player.show.cues && player.active === +d.cue ? 0 : +d.cue);
 });
 page.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mods); } });
-page.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return; const a = e.target.closest('[data-ex]'), c = e.target.closest('.chip[data-m], .chip[data-grp]'); if (a) paint(EXERCISES[a.dataset.ex]); else if (c) { body.setFx(lit(c.dataset.m || Object.keys(target(c.dataset.grp)[1])[0])); body.partTex.needsUpdate = true; stage.invalidate(2); } });
-page.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return; const t = e.relatedTarget?.closest?.('[data-ex],.chip[data-m],.chip[data-grp]'); if (t) return; body.setFx({}); body.partTex.needsUpdate = true; stage.setTheme(MODALITIES[viewMods()[0]] || MODALITIES.strength, body, { snap: false }); paint(); });
-Workout.onChange(() => { count(); if (S.mode === 'workout') { syncModalityUI(false); redraw(ui.workout()); if (ready) paint(); } });
+page.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return;
+  const vm = e.target.closest('[data-vol-m]');
+  if (vm && (S.mode === 'plan' || S.mode === 'workout')) {
+    const m = vm.dataset.volM;
+    if (S.heatHover !== m) { S.heatHover = m; paint(); turnToMuscle(m); }
+    return;
+  }
+  const a = e.target.closest('[data-ex]'), c = e.target.closest('.chip[data-m], .chip[data-grp]');
+  if (a) { S.heatHover = null; paint(EXERCISES[a.dataset.ex]); }
+  else if (c) { body.setFx(lit(c.dataset.m || Object.keys(target(c.dataset.grp)[1])[0])); body.partTex.needsUpdate = true; stage.invalidate(2); }
+});
+page.addEventListener('pointerout', (e) => {
+  if (e.pointerType !== 'mouse' || !ready || S.mode === 'exercise') return;
+  const t = e.relatedTarget?.closest?.('[data-ex],.chip[data-m],.chip[data-grp],[data-vol-m]');
+  if (t) return;
+  S.heatHover = null;
+  stage.setTheme(MODALITIES[viewMods()[0]] || MODALITIES.strength, body, { snap: false });
+  paint();
+});
+page.addEventListener('focusin', (e) => {
+  if (!ready || (S.mode !== 'plan' && S.mode !== 'workout')) return;
+  const vm = e.target.closest?.('.vol-btn[data-vol-m]');
+  if (vm && vm.matches(':focus-visible')) { S.heatHover = vm.dataset.volM; paint(); turnToMuscle(S.heatHover); }
+});
+page.addEventListener('focusout', (e) => {
+  if (!S.heatHover) return;
+  if (e.target.closest?.('.vol-btn[data-vol-m]')) { S.heatHover = null; paint(); }
+});
+Workout.onChange(() => {
+  count();
+  if (timer.state.active && timer.state.id && !Workout.has(timer.state.id)) timer.stop();
+  if (S.heatFocus && !Workout.stats().muscleLoad[S.heatFocus]) S.heatFocus = null;
+  if (S.mode === 'workout') { syncModalityUI(false); redraw(ui.workout()); syncHeatUI(); updateTimerDock(); if (ready) paint(); }
+});
 
 // ---------------------------------------------------------------- stage buttons and keys
 $('#tools').addEventListener('click', (e) => {

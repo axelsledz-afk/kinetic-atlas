@@ -1,7 +1,7 @@
 /** The workout builder in the panel: choosing time and muscles, and the finished plan. */
 import { EXERCISES } from '../data/exercises.js';
 import { SOURCES } from '../data/sources.js';
-import { EXAMPLES, KIT, MAIN, PLAN_MODS, REST, TIMES, TRAIN, facts, focusTitle, names, normMods, target, writePlan } from '../plan.js';
+import { EXAMPLES, KIT, MAIN, PLAN_MODS, REST, SPORT_PRESETS, TIMES, TRAIN, facts, focusTitle, names, normMods, target, writePlan } from '../plan.js';
 import { pause } from '../workout.js';
 import { esc, fold, icon, loadCards, modDot, volume } from './panels.js';
 
@@ -11,12 +11,16 @@ const plenty = (keys) => { const n = keys.map((k) => target(k)[0].toLowerCase())
 /** “4 × 6–10 reps”, “3 × 20–60 s / side”. */
 const dose = (id, sets) => { const [n, side] = facts(id).reps.split(' / '); return `${sets} × ${n}${/\d$/.test(n) ? ' reps' : ''}${side ? ` / ${side}` : ''}`; };
 
+const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+const presetActive = (p, cfg, mods) => sameSet(mods, p.mods) && (!p.keys || (cfg.parts.length === 1 && sameSet(cfg.parts[0], p.keys)));
+
 /** `half`: the part that taps go to. */
 export function build(cfg, half) {
   const two = cfg.parts.length > 1, each = cfg.min / cfg.parts.length, chip = (k) => { const at = cfg.parts.findIndex((p) => p.includes(k)); return `<button type="button" class="chip${at >= 0 && at !== half ? ' other' : ''}" data-grp="${k}" aria-pressed="${at === half}"${at >= 0 && at !== half ? ` aria-label="${esc(target(k)[0])}, in the ${PARTS[1][at].toLowerCase()}"` : ''}>${esc(target(k)[0])}${at >= 0 && at !== half ? `<sup>${at + 1}</sup>` : ''}</button>`; };
   const extra = cfg.parts.flat().filter((k) => !TRAIN[k]), more = [...REST, ...extra], open = more.some((k) => cfg.parts.flat().includes(k)), times = TIMES.includes(cfg.min) ? TIMES : [...TIMES, cfg.min].sort((a, b) => a - b);
   const mods = normMods(cfg.mods);
   return `<h1 tabindex="-1">Build a workout</h1>
+    <section class="grp"><div class="head"><h2 id="b-preset">Sport &amp; goal</h2><span class="fine">Presets</span></div><div class="chips" role="group" aria-labelledby="b-preset">${SPORT_PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p.id}" title="${esc(p.hint)}" aria-pressed="${presetActive(p, cfg, mods)}">${esc(p.label)}</button>`).join('')}</div></section>
     <section class="grp"><div class="head"><h2 id="b-focus">Training focus</h2><span class="fine">Select one or more</span></div><div class="chips" role="group" aria-labelledby="b-focus">${Object.entries(PLAN_MODS).map(([k, n]) => `<button type="button" class="chip focus-chip" data-planmod="${k}" data-tm="${k}" aria-pressed="${mods.includes(k)}"><i class="mdot"></i>${esc(n)}</button>`).join('')}</div></section>
     <section class="grp"><h2 id="b-time">Minutes</h2><div class="times" role="group" aria-labelledby="b-time">${times.map((m) => `<button type="button" data-min="${m}" aria-pressed="${m === cfg.min}" aria-label="${m} minutes">${m}</button>`).join('')}</div></section>
     <section class="grp"><div class="head"><h2>Muscles</h2><div class="seg" role="group" aria-label="One workout or two halves"><button type="button" data-halves="1" aria-pressed="${!two}">All together</button><button type="button" data-halves="2" aria-pressed="${two}">Two halves</button></div></div>
@@ -32,7 +36,7 @@ export function buildDock(cfg, half) {
 }
 
 const HOW = `<p>Every exercise costs minutes: setting up, the sets and the rest. The builder looks for the mix that gives your muscles the most stimulus in the time you have.</p>
-  <ul class="bad"><li>Explosive drills come first while fresh, then heavy compounds, then stability and isolation work.</li><li>You rest at least a minute, and longer for heavy or ballistic work.</li><li>It stops at about 11 hard sets per muscle. More adds little in one session.</li><li>Different movements beat repeating the same one, so a row goes with a pulldown.</li></ul>
+  <ul class="bad"><li>Explosive drills come first while fresh, then heavy compounds, then stability, isometric and mobility work.</li><li>You rest at least a minute, and longer for heavy or ballistic work.</li><li>It stops at about 11 hard sets per muscle. More adds little in one session.</li><li>Different movements beat repeating the same one, so a row goes with a pulldown.</li></ul>
   <ul class="src">${['iversen', 'singer', 'remmert', 'nunes'].map((s) => { const [a, t, u] = SOURCES[s]; return `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>${esc(a)}</small></li>`; }).join('')}</ul>`;
 
 /** The finished workout. */

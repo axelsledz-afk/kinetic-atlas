@@ -1,5 +1,6 @@
 /** Everything in the side panel, as plain HTML strings. */
 import { EXERCISES, rankFor, TEMPLATES, similar } from '../data/exercises.js';
+import { progressionOf } from '../data/progressions.js';
 import { MODALITIES, MODALITY_IDS, metaItems, modsTitle, muscleRoles, normMods } from '../data/modalities.js';
 import { MUSCLES, MUSCLE_IDS, GROUPS } from '../data/muscles.js';
 import { SOURCES } from '../data/sources.js';
@@ -107,13 +108,13 @@ export function muscle(id, wide, mods = ['strength']) {
 
 export const addLabel = (id) => (Workout.has(id) ? `${icon('ok')}In your workout` : `${icon('plus')}Add to workout`);
 
-/** Render the static, role-grouped muscle list for Stabilization, Isometrics, and Plyometrics. */
+/** Render the static, role-grouped muscle list for Stabilization, Isometrics, Plyometrics, and Mobility. */
 function staticMusclesHtml(e, sel) {
   const mod = e.mod || 'strength';
   const mine = (m) => (sel?.some(([x]) => x === m) ? 1 : 0);
   const { primary, synergists } = muscleRoles(e);
-  const primLbl = mod === 'stab' ? 'Primary stabilizers' : mod === 'plyo' ? 'Primary drivers' : 'Primary load';
-  const synLbl = mod === 'stab' ? 'Synergists' : mod === 'plyo' ? 'Supporting chain' : 'Supporting';
+  const primLbl = mod === 'mobility' ? 'Primary stretch / ROM' : mod === 'stab' ? 'Primary stabilizers' : mod === 'plyo' ? 'Primary drivers' : 'Primary load';
+  const synLbl = mod === 'mobility' ? 'Active control' : mod === 'stab' ? 'Synergists' : mod === 'plyo' ? 'Supporting chain' : 'Supporting';
   const srow = ([m, v]) => `<li><button type="button" class="mus static" data-mus="${m}" ${heat(v)}><span>${esc(MUSCLES[m].name)}</span><b>${v}</b><i class="bar"><u></u></i></button></li>`;
 
   // Keep selected combo muscles visible up front; cap initial visible count cleanly so Posture stays in view
@@ -132,18 +133,22 @@ function staticMusclesHtml(e, sel) {
 /** `trail`: the list the visitor came from, {href, name, list, sel}; sel only with several muscles. */
 export function exercise(id, { href, name, list, sel }) {
   const e = EXERCISES[id], mod = e.mod || 'strength', md = MODALITIES[mod] || MODALITIES.strength;
-  const lm = e.liveMode || (mod === 'iso' ? 'static' : mod === 'plyo' ? 'phase' : mod === 'stab' ? 'control' : 'rep');
+  const lm = e.liveMode || (mod === 'iso' ? 'static' : mod === 'plyo' ? 'phase' : mod === 'stab' || mod === 'mobility' ? 'control' : 'rep');
   const isLive = lm === 'rep';
   const i = list.indexOf(id), kin = similar(id), get = (m) => e.load[m];
+  const prog = progressionOf(id);
+  const easier = prog?.easier && EXERCISES[prog.easier] ? prog.easier : null;
+  const harder = prog?.harder && EXERCISES[prog.harder] ? prog.harder : null;
+  const hasProg = !!(easier || harder);
   const at = i >= 0 ? `<span class="pager"><a ${i ? `href="#/exercise/${list[i - 1]}"` : 'aria-disabled="true"'} aria-label="Previous exercise">${icon('back')}</a><span>${i + 1} of ${list.length}</span><a ${i < list.length - 1 ? `href="#/exercise/${list[i + 1]}"` : 'aria-disabled="true"'} aria-label="Next exercise">${icon('next')}</a></span>` : '';
 
-  // Clean 3-row modality overview for Stabilization, Isometrics & Plyometrics (omitted on Strength)
+  // Clean 3-row modality overview for Stabilization, Isometrics, Plyometrics & Mobility (omitted on Strength)
   const specRows = metaItems(e);
   const specHtml = specRows.length
     ? `<dl class="spec" aria-label="${esc(md.label)} overview">${specRows.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`
     : '';
 
-  // Muscle load section: live gliding bars ONLY for Strength ('rep'); calm static bars for Stab / Iso / Plyo
+  // Muscle load section: live gliding bars ONLY for Strength ('rep'); calm static bars for Stab / Iso / Plyo / Mobility
   let muscleSec = '';
   if (isLive) {
     const mine = (m) => (sel?.some(([x]) => x === m) ? 1 : 0);
@@ -158,27 +163,34 @@ export function exercise(id, { href, name, list, sel }) {
       <ul class="muss" id="muss">${short.map(row).join('')}</ul>
       ${long.length ? `<ul class="muss" id="muss2" hidden>${long.map(row).join('')}</ul><button type="button" class="link" data-act="muss" aria-expanded="false" aria-controls="muss2">Show all ${e.top.length} muscles</button>` : ''}`;
   } else {
-    const heading = mod === 'stab' ? 'Stabilizer roles' : mod === 'iso' ? 'Muscle & tendon load' : 'Kinetic chain';
+    const heading = mod === 'mobility' ? 'ROM &amp; active control' : mod === 'stab' ? 'Stabilizer roles' : mod === 'iso' ? 'Muscle &amp; tendon load' : 'Kinetic chain';
     const subTag = mod === 'plyo' && e.meta?.tendon ? `<small>${esc(e.meta.tendon)}</small>` : '';
-    const helpTxt = mod === 'stab'
-      ? '<p>Static stability demand (0–100), grouped into primary stabilizers and assisting synergists. Tap any muscle to inspect it up close.</p>'
-      : mod === 'iso'
-        ? '<p>Steady load distribution (0–100) at the target joint angle. Tap any muscle to inspect it and its tendon up close.</p>'
-        : '<p>Explosive contribution across the kinetic chain (0–100). Tap any muscle to inspect it up close.</p>';
+    const helpTxt = mod === 'mobility'
+      ? '<p>Static stretch and active end-range control demand (0–100), grouped into primary tissues opened and muscles controlling the joint. Tap any muscle to inspect it up close.</p>'
+      : mod === 'stab'
+        ? '<p>Static stability demand (0–100), grouped into primary stabilizers and assisting synergists. Tap any muscle to inspect it up close.</p>'
+        : mod === 'iso'
+          ? '<p>Steady load distribution (0–100) at the target joint angle. Tap any muscle to inspect it and its tendon up close.</p>'
+          : '<p>Explosive contribution across the kinetic chain (0–100). Tap any muscle to inspect it up close.</p>';
     muscleSec = `<div class="sec"><h2>${heading}</h2>${ask('live', 'What do these bars show?')}${subTag}</div>
       ${why('live', `${helpTxt}${md.scoreInfo}`)}
       ${sel?.length > 1 ? `<div class="sum"><span>${muscles(sel)} together</span><b>${Math.round(weigh(sel, get))}</b>${parts(sel, get)}</div>` : ''}
       ${staticMusclesHtml(e, sel)}`;
   }
 
-  const doseLabel = mod === 'iso' ? 'Sets × hold' : mod === 'plyo' ? 'Sets × contacts' : mod === 'stab' ? 'Sets × work' : 'Sets × reps';
+  const doseLabel = mod === 'iso' ? 'Sets × hold' : mod === 'plyo' ? 'Sets × contacts' : mod === 'mobility' ? 'Sets × hold / reps' : mod === 'stab' ? 'Sets × work' : 'Sets × reps';
+  const progHtml = hasProg
+    ? `<div class="prog-row${easier && harder ? ' both' : ''}">${easier ? `<a class="prog-link is-easier" href="#/exercise/${easier}" data-ex="${easier}"><span class="prog-lbl">← Easier</span><b class="prog-name">${esc(EXERCISES[easier].name)}</b></a>` : ''}${harder ? `<a class="prog-link is-harder" href="#/exercise/${harder}" data-ex="${harder}"><span class="prog-lbl">Harder →</span><b class="prog-name">${esc(EXERCISES[harder].name)}</b></a>` : ''}</div>`
+    : '';
+  const simHtml = kin.length ? `<div class="chips">${kin.map((x) => `<a class="chip" href="#/exercise/${x}" data-ex="${x}">${esc(EXERCISES[x].name)}</a>`).join('')}</div>` : '';
+  const simTitle = hasProg && kin.length ? 'Similar &amp; progression' : hasProg ? 'Progression' : 'Similar exercises';
   return `<div class="nav"><a class="crumb" href="${href}">${icon('back')}${esc(name)}</a>${at}</div>
     <h1 tabindex="-1">${esc(e.name)}</h1><div class="sub"><p class="meta">${esc(e.gear)} · ${modDot(mod)}</p><button type="button" class="btn" data-act="add" aria-pressed="${Workout.has(id)}">${addLabel(id)}</button></div>
     ${specHtml}
     ${muscleSec}
     <div class="sec"><h2>Posture</h2></div>
     <ol class="cues">${e.cues.map((c, n) => `<li><button type="button" data-cue="${n + 1}"><b>${n + 1}</b><span>${esc(c.text)}</span></button></li>`).join('')}</ol>
-    <div class="folds">${fold('Common mistakes', `<ul class="bad">${e.mistakes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}${fold('Sets and rest', `<dl><div><dt>${doseLabel}</dt><dd>${esc(e.dose)}</dd></div><div><dt>Rest</dt><dd>${esc(e.rest)}</dd></div></dl>`)}${fold('Why it works', `<p>${esc(e.why)}</p>`)}${kin.length ? fold('Similar exercises', `<div class="chips">${kin.map((x) => `<a class="chip" href="#/exercise/${x}" data-ex="${x}">${esc(EXERCISES[x].name)}</a>`).join('')}</div>`) : ''}</div>`;
+    <div class="folds">${fold('Common mistakes', `<ul class="bad">${e.mistakes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}${fold('Sets and rest', `<dl><div><dt>${doseLabel}</dt><dd>${esc(e.dose)}</dd></div><div><dt>Rest</dt><dd>${esc(e.rest)}</dd></div></dl>`)}${fold('Why it works', `<p>${esc(e.why)}</p>`)}${hasProg || kin.length ? fold(simTitle, `${progHtml}${simHtml}`) : ''}</div>`;
 }
 
 const fit = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]+/g, ' ');
@@ -228,11 +240,11 @@ export const loadCards = (s, targeted = false) => `<div class="wload" aria-label
   <div class="wl"><span>Muscles hit</span><b>${s.hit}</b><small>${s.primary} primary · ${s.assist} assist</small></div>
 </div>`;
 
-export const volume = (v, loadMap = null) => `<ul class="vol">${Object.entries(v).sort((a, b) => b[1] - a[1]).map(([m, n]) => {
+export const volume = (v, loadMap = null, focus = null) => `<ul class="vol">${Object.entries(v).sort((a, b) => b[1] - a[1]).map(([m, n]) => {
   const pct = loadMap?.[m] ?? Math.min(100, Math.round(n * 10));
   const setsTxt = n % 1 ? n.toFixed(1) : n;
-  return `<li ${heat(pct)}><span>${esc(MUSCLES[m].name)}</span><b>${setsTxt} sets · ${pct}%</b><i class="bar"><u></u></i></li>`;
-}).join('')}</ul><p class="fine">Shows effective hard sets and total muscle load (%) for this session. Assisting muscles count as half a set.</p>`;
+  return `<li><button type="button" class="vol-btn" data-vol-m="${m}" aria-pressed="${focus === m}" ${heat(pct)}><span>${esc(MUSCLES[m].name)}</span><b>${setsTxt} sets · ${pct}%</b><i class="bar"><u></u></i></button></li>`;
+}).join('')}</ul><p class="fine">Tap or hover a muscle to highlight it on the 3D body. Assisting muscles count as half a set.</p>`;
 
 export function workout() {
   const p = Workout.items; const tpl = `<div class="chips">${Object.keys(TEMPLATES).map((k) => `<button type="button" class="chip" data-tpl="${k}">${TEMPLATES[k][0]}</button>`).join('')}</div>`;
@@ -240,14 +252,20 @@ export function workout() {
   const n = p.reduce((s, x) => s + x.sets, 0), stats = Workout.stats(), parted = p.some((x) => x.part);
   const mixed = new Set(p.map((x) => EXERCISES[x.id]?.mod || 'strength')).size > 1;
   const row = ({ id, sets, rest }) => {
-    const e = EXERCISES[id];
-    return `<li data-id="${id}"><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}${mixed ? ` · ${modDot(e.mod)}` : ''}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button></li>`;
+    const e = EXERCISES[id], mod = e.mod || 'strength';
+    const spec = Workout.timerSpec(id, rest);
+    const doneCount = Workout.doneSets(id).length, allDone = doneCount >= sets;
+    const dots = Array.from({ length: sets }, (_, i) => `<button type="button" class="set-dot" data-set-dot="${id}:${i}" data-tm="${mod}" aria-pressed="${Workout.isSetDone(id, i)}" aria-label="Set ${i + 1} of ${sets} for ${esc(e.name)}">${i + 1}</button>`).join('');
+    const holdBtn = spec.mode === 'hold'
+      ? `<button type="button" class="hold-btn" data-start-hold="${id}" data-tm="${mod}" aria-label="Start ${spec.holdSeconds}s hold timer for ${esc(e.name)}">${icon('timer')}<span>${spec.holdSeconds}s</span></button>`
+      : '';
+    return `<li data-id="${id}"${allDone ? ' class="is-done"' : ''}><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}${mixed ? ` · ${modDot(e.mod)}` : ''}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button><div class="set-track"><div class="set-dots" role="group" aria-label="Completed sets for ${esc(e.name)}">${dots}</div>${holdBtn}</div></li>`;
   };
   const blocks = []; for (const x of p) { if (!blocks.length || (x.part || '') !== blocks.at(-1).part) blocks.push({ part: x.part || '', list: [] }); blocks.at(-1).list.push(x); }
   return `<div class="head"><h1 tabindex="-1">Your workout</h1><a class="chip" href="#/build">${icon('plus')}Build new</a></div><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets, about ${Workout.minutes()} min.</p>
     ${loadCards(stats, false)}
     ${blocks.map(({ part, list }) => `<section class="part">${parted ? `<h2>${esc(part || 'Added')}</h2>` : ''}<ul class="plan">${list.map(row).join('')}</ul></section>`).join('')}
-    <div class="row"><button type="button" class="btn" data-act="copy">Copy as text</button><button type="button" class="btn ghost" data-act="clear">Clear</button></div>
+    <div class="row"><button type="button" class="btn" data-act="copy">Copy as text</button><button type="button" class="btn ghost" data-act="clear">Clear</button>${Workout.hasProgress() ? '<button type="button" class="link reset-prog" data-act="reset-prog">Reset progress</button>' : ''}</div>
     <div class="folds">${fold('Total load per muscle', volume(stats.volume, stats.muscleLoad))}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
 }
 
@@ -257,6 +275,7 @@ export const HELP = `<form method="dialog"><h2 id="help-h" tabindex="-1" autofoc
     <li><i class="k m-plyo"></i><p><b>Plyometrics (Cyan)</b>Explosive impulse, elastic recoil &amp; 4-phase cycle.</p></li>
     <li><i class="k m-stab"></i><p><b>Stabilization (Emerald)</b>Joint control, anti-rotation &amp; stabilizer roles.</p></li>
     <li><i class="k m-iso"></i><p><b>Isometrics (Amber)</b>Static joint-angle tension &amp; tendon stiffness.</p></li>
+    <li><i class="k m-mob"></i><p><b>Mobility (Violet)</b>Active flexibility, joint ROM &amp; end-range control.</p></li>
     <li><i class="k k-load"></i><p><b>White arrow</b>Where the external load pulls.</p></li>
     <li><i class="k k-lever"></i><p><b>Grey line</b>Lever arm from the joint to the line of pull.</p></li>
     <li><i class="k k-pull"></i><p><b>Colored line</b>Line of muscular &amp; tendon pull in the active modality color.</p></li>

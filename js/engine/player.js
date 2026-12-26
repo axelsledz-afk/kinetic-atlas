@@ -15,9 +15,10 @@ import * as legs from './moves-legs.js';
 import * as core from './moves-core.js';
 import * as more from './moves-more.js';
 import * as modalMoves from './moves-modal.js';
+import * as mobilityMoves from './moves-mobility.js';
 import { MODALITIES, PLYO_PHASES } from '../data/modalities.js';
 
-const MOVES = { ...press, ...pull, ...arms, ...legs, ...core, ...more, ...modalMoves };
+const MOVES = { ...press, ...pull, ...arms, ...legs, ...core, ...more, ...modalMoves, ...mobilityMoves };
 modalMoves.setMoveRegistry(MOVES);
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), D = Math.PI / 180;
 const ease = (u) => u * u * (3 - 2 * u), inv = (y) => 0.5 - Math.sin(Math.asin(clamp(1 - 2 * y, -1, 1)) / 3);
@@ -56,13 +57,27 @@ export class Player {
     const mod = ex.mod || 'strength';
     // Guarantee every isometric exercise is rock-solid static with gentle ribcage breathing only
     if (mod === 'iso' && !mv.iso) mv = modalMoves.wrapStaticIso(mv, mv.still ? 0.5 : 0.96);
+    // If a ping-pong mobility stretch is flagged liveMode:'static' (sustained PAILs/RAILs end-range hold),
+    // keep it seamlessly at end-range with gentle breath oscillation so continuous looping never snaps.
+    if (mod === 'mobility' && ex.liveMode === 'static' && !mv.still && !mv.oneWay && !mv.continuous) {
+      const inner = mv;
+      const endP = (p) => lerp(0.86, 1.0, 0.5 - 0.5 * Math.cos((p >= 1 ? 0 : p) * Math.PI * 2));
+      mv = {
+        ...inner,
+        still: true,
+        continuous: true,
+        pose: (p) => inner.pose(endP(p)),
+        sync: inner.sync ? (rig, p) => inner.sync(rig, endP(p)) : undefined,
+        load: (rig, p) => inner.load(rig, endP(p)),
+      };
+    }
     this.mv = mv; kit.bake(); this.stage.scene.add(kit.root); this.ex = ex;
 
     this.body.rig.solve(mv.pose(0)); this.body.setTension({});
     this.a = analyse(ex, mv, this.body.rig, this.body); this.main = this.a.main; this.muscle = this.main;
 
     const alt = mv.swap || (kind === 'twist' && !mv.cam);
-    this.liveMode = ex.liveMode || (mod === 'iso' ? 'static' : mod === 'plyo' ? 'phase' : mod === 'stab' ? (mv.still ? 'static' : 'control') : 'rep');
+    this.liveMode = ex.liveMode || (mod === 'iso' ? 'static' : mod === 'plyo' ? 'phase' : (mod === 'stab' || mod === 'mobility') ? (mv.still ? 'static' : 'control') : 'rep');
     this.isStill = this.liveMode === 'static' || !!mv.still || (mod === 'strength' && mv.joint === 'spine' && /^plank$/.test(kind));
     this.isWalk = !!mv.walk; this.alt = !!alt; this.stretch = mv.stretch ? 1 : 0;
     this.mod = MODALITIES[mod] || MODALITIES.strength;
@@ -91,12 +106,15 @@ export class Player {
       this.gap = 0;
       this.dur = [4.4, 4.4];
     } else if (this.oneWay) {
-      const d = mv.dur || (mv.fastLoop ? 1.15 : 1.85);
-      this.gap = this.continuous ? 0 : (mv.gap ?? 0.14);
+      const d = mv.dur || (mod === 'mobility' ? 4.8 : mv.fastLoop ? 1.15 : 1.85);
+      this.gap = this.continuous ? 0 : (mv.gap ?? (mod === 'mobility' ? 0.35 : 0.14));
       this.dur = [d, d];
     } else if (this.isWalk) {
       this.gap = 0;
       this.dur = [0.6, 0.6];
+    } else if (mod === 'mobility') {
+      this.gap = mv.gap ?? 0.45;
+      this.dur = mv.dur ? (Array.isArray(mv.dur) ? mv.dur : [mv.dur, mv.dur]) : [3.0, 2.8];
     } else if (mod === 'plyo') {
       const d = mv.dur || (alt ? 1.35 : 0.96);
       this.gap = mv.gap ?? (alt ? 0.08 : 0.20);
@@ -110,7 +128,7 @@ export class Player {
       this.dur = this.isStill ? [2.8, 2.8] : alt ? [1.2, 1.2] : this.stretch ? [2.0, 1.15] : [1.15, 2.0];
     }
 
-    this.seg = 0; this.u = 0; this.wait = this.continuous ? 0 : mod === 'plyo' ? 0.12 : 0.30; this.p = 0; this.tween = null; this.dirty = true;
+    this.seg = 0; this.u = 0; this.wait = this.continuous ? 0 : mod === 'plyo' ? 0.12 : mod === 'mobility' ? 0.35 : 0.30; this.p = 0; this.tween = null; this.dirty = true;
     kit.root.updateMatrixWorld(true); this.kitBox = new Box3().setFromObject(kit.root); this.#side(); this.frame({ snap }); this.#tick(0); return this;
   }
   unload() { if (!this.ex) return; this.setZoom(false, { quiet: true }); this.body.shared.uIsoPulse.value = 0; this.stage.scene.remove(this.kit.root); this.kit.dispose(); this.ex = this.kit = this.mv = this.a = this.phases = null; this.playing = false; this.stage.active = false; this.o?.begin(); this.o.hits = []; }
@@ -184,11 +202,22 @@ export class Player {
   }
   #pose() {
     const { ex, mv, p, body } = this, rig = body.rig; rig.solve(mv.pose(p)); mv.sync?.(rig, p); const map = {};
-    const isStab = ex.mod === 'stab', isStatic = this.liveMode === 'static';
+    const isStab = ex.mod === 'stab', isMob = ex.mod === 'mobility', isStatic = this.liveMode === 'static';
     for (const m in this.a.m) {
-      let v = isStatic ? (ex.load[m] ? ex.load[m] / 100 : curve(this.a.m[m].T, 0.5)) : curve(this.a.m[m].T, p);
-      // In Stabilization, gently co-illuminate assisting stabilizers & core synergists on the 3D body
+      let v;
+      if (isStatic) {
+        v = ex.load[m] ? ex.load[m] / 100 : curve(this.a.m[m].T, 0.5);
+      } else if (isMob) {
+        // Calm, jitter-free glow scaled cleanly from ex.load with smooth ROM progression
+        const score = ex.load[m] ? ex.load[m] / 100 : curve(this.a.m[m].T, p);
+        const romMod = this.oneWay ? (0.86 + 0.14 * (0.5 - 0.5 * Math.cos((p >= 1 ? 0 : p) * Math.PI * 2))) : lerp(0.78, 1.0, p);
+        v = score * romMod;
+      } else {
+        v = curve(this.a.m[m].T, p);
+      }
+      // Gently co-illuminate assisting stabilizers & active-control synergists on the 3D body
       if (isStab && m !== this.main && v > 0.22) v = Math.min(1, v * 1.10);
+      else if (isMob && m !== this.main && v > 0.18) v = Math.min(1, v * 1.12);
       this.live[m] = v;
       const s = sides(v, m, mv, p, ex);
       map[m] = Array.isArray(s) ? s.map(glow) : glow(s);
@@ -275,7 +304,8 @@ export class Player {
 
       const isIso = ex.mod === 'iso' || this.mod?.hidePath;
       const isStab = ex.mod === 'stab';
-      const pullLabel = isIso ? 'Muscle & tendon hold' : isStab ? 'Stabilizing pull' : ex.mod === 'plyo' ? 'Elastic drive' : 'Muscle pull';
+      const isMob = ex.mod === 'mobility';
+      const pullLabel = isIso ? 'Muscle & tendon hold' : isStab ? 'Stabilizing pull' : isMob ? 'Active ROM & stretch' : ex.mod === 'plyo' ? 'Elastic drive' : 'Muscle pull';
       const loadLabel = isIso ? 'Static resistance' : loadName(ex, L);
       o.forces({ at: LL.at, arrows: this.show.zoom && ex.move[0] !== 'wristCurl' ? arrows.slice(0, 1) : arrows, grf, stabAt: isStab ? rig.joint('pelvis').clone() : null, near: off < 0.06, name: loadLabel, path: this.show.zoom || this.isStill || this.isWalk || isIso ? null : this.a.path, J: this.lv.J, F: this.lv.F, len: L.brace ? 0 : this.lv.len, lines: n > 1 ? [this.lines[0].slice(0, n)] : [], tension: v, muscle: pullLabel, close: this.show.zoom }, !this.show.cues);
     }

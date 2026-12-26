@@ -13,6 +13,7 @@ import pull from './pull.js';
 import legs from './legs.js';
 import core from './core.js';
 import modal from './modal-exercises.js';
+import mobility from './mobility-exercises.js';
 import { MUSCLE_IDS } from './muscles.js';
 import { MODALITY_IDS, normMods } from './modalities.js';
 
@@ -132,6 +133,25 @@ view(38, 10, 'iso-incline-press-hold iso-pushup-bottom-hold iso-pec-fly-stretch-
 view(22, 9, 'iso-lateral-raise-hold iso-cuff-er-hold iso-cuff-ir-hold iso-side-plank-hold iso-pallof-static-hold iso-glute-med-wall-push iso-copenhagen-hold');
 view(142, 7, 'iso-flexed-arm-hang iso-lat-pulldown-hold iso-mid-trap-row-hold iso-prone-y-hold iso-reverse-fly-hold iso-achilles-standing-hold');
 view(56, 8, 'iso-overhead-triceps-hold iso-imtp-shrug-hold iso-sorensen-back-hold iso-neck-extension-hold iso-neck-flexion-hold iso-rkc-plank iso-hollow-body-hold iso-lsit-hold iso-spanish-squat iso-split-squat-hold iso-leg-ext-60-hold iso-glute-bridge-hold iso-hamstring-bridge-hold iso-nordic-catch-hold iso-soleus-seated-hold iso-tibialis-dorsiflex-hold');
+// Mobility exercise camera angles
+view(32, 22, 'mob-90-90-hip-switches mob-90-90-trail-lift mob-active-pigeon-liftoff');
+view(26, 24, 'mob-thoracic-open-book mob-sleeper-ir-pails');
+view(56, 14, 'mob-thread-the-needle mob-segmental-cat-camel mob-wrist-flexor-rocks mob-wrist-extensor-rocks mob-crab-thoracic-reach');
+view(36, 18, 'mob-frog-adductor-rocks');
+view(54, 18, 'mob-prone-scorpion-opener mob-controlled-cobra');
+view(28, 7, 'mob-shoulder-cars mob-active-chest-opener mob-neck-cars mob-cervical-chin-glide mob-lateral-side-bend-reach');
+view(35, 8, 'mob-wall-pec-opener');
+view(145, 7, 'mob-scapular-cars');
+view(132, 9, 'mob-overhead-wall-slide');
+view(62, 12, 'mob-bench-lat-opener');
+view(26, 10, 'mob-deep-squat-pry mob-deep-squat-sky-reach');
+view(18, 9, 'mob-cossack-shift');
+view(62, 10, 'mob-jefferson-curl');
+view(30, 18, 'mob-loaded-pancake mob-straddle-good-morning');
+view(58, 14, 'mob-supine-active-leg-lower');
+view(62, 8, 'mob-ankle-pails-rails mob-soleus-wall-drive mob-gastroc-active-pulse mob-kneeling-tibialis-rock');
+view(58, 9, 'mob-active-couch-stretch mob-worlds-greatest-stretch mob-reverse-nordic-reach');
+view(56, 7, 'mob-biceps-extension-opener mob-overhead-triceps-opener');
 
 export const EXERCISES = {};
 const parse = (s) => (s ? s.split(' ').map((x) => { const [m, v] = x.split(':'); return [m, +v]; }) : []);
@@ -141,7 +161,7 @@ const add = (cat) => (id, name, gear, move, args, helpers, dose, rest, why, cues
 const addMod = (mod, cat, id, name, gear, move, args, scores, dose, rest, liveMode, meta, why, cues, mistakes) => {
   EXERCISES[id] = { id, name, gear, cat, mod, liveMode, meta, move: [move, args], load: Object.fromEntries(parse(scores)), dose, rest, why, cues: cues.map((c) => { const [at, text] = c.split('|'); return { at, text }; }), mistakes };
 };
-push(add('Push')); pull(add('Pull')); legs(add('Legs')); core(add('Core')); modal(addMod);
+push(add('Push')); pull(add('Pull')); legs(add('Legs')); core(add('Core')); modal(addMod); mobility(addMod);
 
 /** Exercises that train the same thing in nearly the same way: shown together under “Similar exercises”. */
 const FAMILIES = [
@@ -187,6 +207,19 @@ const FAMILIES = [
   'incline-reverse-crunch reverse-crunch cable-reverse-crunch dragon-flag', 'ab-wheel-rollout plank long-lever-plank bear-plank hollow-hold v-up l-sit dead-bug mountain-climber',
   'side-plank side-plank-dips side-plank-leg-raise side-bend cable-side-bend side-bend-45',
   'cable-woodchopper low-high-woodchop cable-rotation landmine-rotation torso-rotation-machine cable-pallof-press russian-twist windshield-wipers heel-taps', 'neck-curl neck-extension neck-side-machine neck-harness',
+  // Mobility families
+  'mob-90-90-hip-switches mob-90-90-trail-lift mob-active-pigeon-liftoff',
+  'mob-thoracic-open-book mob-thread-the-needle mob-segmental-cat-camel mob-prone-scorpion-opener',
+  'mob-shoulder-cars mob-scapular-cars mob-overhead-wall-slide mob-sleeper-ir-pails',
+  'mob-wall-pec-opener mob-active-chest-opener mob-bench-lat-opener',
+  'mob-deep-squat-pry mob-cossack-shift mob-deep-squat-sky-reach',
+  'mob-jefferson-curl mob-loaded-pancake mob-straddle-good-morning mob-supine-active-leg-lower',
+  'mob-ankle-pails-rails mob-soleus-wall-drive mob-gastroc-active-pulse mob-kneeling-tibialis-rock',
+  'mob-active-couch-stretch mob-worlds-greatest-stretch mob-frog-adductor-rocks mob-reverse-nordic-reach',
+  'mob-biceps-extension-opener mob-overhead-triceps-opener',
+  'mob-wrist-flexor-rocks mob-wrist-extensor-rocks',
+  'mob-neck-cars mob-cervical-chin-glide',
+  'mob-crab-thoracic-reach mob-controlled-cobra mob-lateral-side-bend-reach',
 ].map((s) => s.split(' '));
 export const similar = (id) => (FAMILIES.find((f) => f.includes(id)) || []).filter((x) => x !== id);
 /** Near twins of an exercise that is already listed. Left out of the rankings, so a top 10 stays ten real choices. */
@@ -196,13 +229,13 @@ const TWINS = new Set(('smith-bench-press assisted-dip neutral-pull-up underhand
   + 'low-bar-squat low-foot-leg-press high-foot-leg-press single-leg-press single-leg-extension single-leg-seated-curl barbell-reverse-lunge deficit-split-squat b-stance-hip-thrust barbell-glute-bridge smith-rdl deficit-deadlift '
   + 'captains-chair-leg-raise toes-to-bar cable-side-bend side-plank-dips').split(' '));
 
-/** True when an exercise belongs to the selected modality (string or array of 1–4 modalities). */
+/** True when an exercise belongs to the selected modality (string or array of 1–5 modalities). */
 export function inMods(ex, mods) {
   if (!mods || mods === 'all') return true;
   return normMods(mods).includes(ex.mod);
 }
 
-/** The exercises that can appear in a ranking (optionally filtered by 1–4 modalities). */
+/** The exercises that can appear in a ranking (optionally filtered by 1–5 modalities). */
 export function ranked(mods) {
   if (!mods || mods === 'all') return Object.values(EXERCISES).filter((e) => !TWINS.has(e.id));
   const allow = new Set(normMods(mods));
@@ -224,7 +257,7 @@ for (const mod of MODALITY_IDS) {
 for (const m of MUSCLE_IDS) RANK[m] = RANK_BY_MOD.strength[m];
 
 /**
- * Top exercises (up to 10) for muscle `m` across 1–4 selected modalities.
+ * Top exercises (up to 10) for muscle `m` across 1–5 selected modalities.
  * - Single modality: exact sorted list for that modality.
  * - Multiple modalities: tier-balanced interleaving so Top 3 and Top 10 represent
  *   the strongest exercises from every selected modality without one crowding out others.
