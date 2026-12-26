@@ -8,6 +8,7 @@ import { EXERCISES, rankFor } from './data/exercises.js';
 import { MODALITIES, MODALITY_IDS, isModality, normMods } from './data/modalities.js';
 import { MUSCLES } from './data/muscles.js';
 import { Workout } from './workout.js';
+import { Cloud } from './cloud.js';
 import { comboOf, keyOf, readSel, weigh } from './combo.js';
 import { EXAMPLES, SPORT_PRESETS, groupOf, makePlan, readPlan, swapItem, target, writePlan } from './plan.js';
 import { Curve } from './ui/curve.js';
@@ -26,6 +27,8 @@ const orderMods = (mods) => { const set = new Set(normMods(mods)); return MODALI
 const initMods = orderMods(store('ka_mods') || store('ka_mod') || 'strength');
 
 const S = { mode: '', mods: initMods, id: '', from: '', sel: [], combo: '', cfg: readPlan(), half: 0, plan: null, list: null, q: '', gear: 'All', wide: new Set(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null, heatFocus: null, heatHover: null };
+const authState = { emailSent: '', freshToken: '', error: '', busy: false, email: '' };
+const cloudUI = { saveOpen: false, saveTitle: '', saveError: '', saving: false };
 let stage, body, player, curve, V3, stand, glow, ghostFor, ready = false;
 const timer = new WorkoutTimer({ onUpdate: updateTimerDock, onComplete: handleTimerComplete });
 
@@ -168,6 +171,7 @@ function route(first) {
   }
   if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
   S.heatFocus = null; S.heatHover = null;
+  if (r.mode !== 'workout') { cloudUI.saveOpen = false; cloudUI.saveError = ''; }
   if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = '';
   if (r.mode === 'plan') {
     if (S.plan?.key !== r.id) S.plan = { key: r.id, ...makePlan(r.cfg) };
@@ -199,7 +203,7 @@ function trail() {
 }
 function render() {
   S.trail = S.mode === 'exercise' ? trail() : null; dock();
-  page.innerHTML = S.mode === 'atlas' ? ui.start(S.mods) : S.mode === 'pick' ? ui.pick(S.sel, S.mods) : S.mode === 'combo' ? ui.combo(S.sel, S.wide.has('combo'), S.mods) : S.mode === 'muscle' ? ui.muscle(S.id, S.wide.has(S.id), S.mods) : S.mode === 'exercise' ? ui.exercise(S.id, S.trail) : S.mode === 'library' ? ui.library(S.q, S.gear, S.mods) : S.mode === 'build' ? pl.build(S.cfg, S.half) : S.mode === 'plan' ? pl.plan(S.plan, S.cfg) : ui.workout();
+  page.innerHTML = S.mode === 'atlas' ? ui.start(S.mods) : S.mode === 'pick' ? ui.pick(S.sel, S.mods) : S.mode === 'combo' ? ui.combo(S.sel, S.wide.has('combo'), S.mods) : S.mode === 'muscle' ? ui.muscle(S.id, S.wide.has(S.id), S.mods) : S.mode === 'exercise' ? ui.exercise(S.id, S.trail) : S.mode === 'library' ? ui.library(S.q, S.gear, S.mods) : S.mode === 'build' ? pl.build(S.cfg, S.half) : S.mode === 'plan' ? pl.plan(S.plan, S.cfg) : ui.workout(cloudUI);
   page.style.animation = 'none'; void page.offsetWidth; page.style.animation = ''; const b = $('#back-stage'), t = S.trail || { muscle: { href: '#/', name: 'All muscles' }, combo: { href: `#/pick/${S.id}`, name: 'Change muscles' }, build: { href: '#/workout', name: 'Your workout' }, plan: { href: change(), name: 'Change' } }[S.mode]; b.hidden = !t; app.classList.toggle('back', !!t); if (t) { b.href = t.href; $('span', b).textContent = t.name; }
 }
 const DOCK = { pick: () => ui.dock(S.sel), build: () => pl.buildDock(S.cfg, S.half), plan: () => pl.planDock(), workout: () => (timer.state.active ? timer.renderHtml() : '') }, change = () => `#/build/${writePlan({ ...S.cfg, v: 0, swaps: {} })}`;
@@ -240,6 +244,35 @@ function redraw(html) {
   if (key) { const attr = key[0].replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`); $$(`[data-${attr}]`, page).find((b) => b.dataset[key[0]] === key[1])?.focus({ preventScroll: true }); } scroll.scrollTop = y;
 }
 function count() { const n = Workout.items.length, c = $('#count'); c.hidden = !n; c.textContent = n; }
+
+function renderAuthDlg() {
+  const dlg = $('#auth-dlg');
+  if (!dlg) return;
+  const prev = $('#magic-email', dlg)?.value;
+  if (prev !== undefined) authState.email = prev;
+  dlg.innerHTML = ui.authDialog(authState);
+  const inp = $('#magic-email', dlg);
+  if (inp && authState.email && !authState.emailSent) inp.value = authState.email;
+}
+
+function openAuthDlg() {
+  authState.error = '';
+  authState.emailSent = '';
+  authState.freshToken = '';
+  authState.busy = false;
+  const dlg = $('#auth-dlg');
+  if (!dlg) return;
+  renderAuthDlg();
+  if (!dlg.open) dlg.showModal();
+  if (Cloud.signedIn) Cloud.refreshTokens();
+}
+
+function redrawWorkout() {
+  const titleEl = $('#cloud-save-form input[name="title"]', page);
+  if (titleEl) cloudUI.saveTitle = titleEl.value;
+  redraw(ui.workout(cloudUI));
+  syncHeatUI();
+}
 
 // ---------------------------------------------------------------- several muscles
 const chosen = (id) => S.sel.some(([m]) => m === id);
@@ -640,8 +673,61 @@ $('#panel').addEventListener('click', async (e) => {
     if (ready) { paint(); if (S.heatFocus) turnToMuscle(S.heatFocus); }
   }
   else if (d.act === 'copy') { try { await navigator.clipboard.writeText(Workout.text()); toast('Copied'); } catch { toast('Copying is blocked in this browser'); } }
+  else if (d.act === 'auth') openAuthDlg();
+  else if (d.act === 'cloud-save-open') {
+    cloudUI.saveOpen = !cloudUI.saveOpen;
+    cloudUI.saveError = '';
+    if (cloudUI.saveOpen) cloudUI.saveTitle = `${Workout.minutes()} min workout`;
+    redrawWorkout();
+    if (cloudUI.saveOpen) { const inp = $('#cloud-save-form input[name="title"]', page); inp?.focus(); inp?.select(); }
+  }
+  else if (d.act === 'cloud-save-cancel') { cloudUI.saveOpen = false; cloudUI.saveError = ''; redrawWorkout(); }
+  else if (d.cloudLoad) {
+    const w = [...Cloud.inbox, ...Cloud.saved].find((x) => x.id === d.cloudLoad);
+    const valid = (Array.isArray(w?.items) ? w.items : [])
+      .filter((x) => x && Object.hasOwn(EXERCISES, x.id))
+      .slice(0, 40)
+      .map((x) => ({
+        id: x.id,
+        sets: Math.min(12, Math.max(1, Number(x.sets) | 0 || 3)),
+        ...(Number(x.rest) >= 30 && Number(x.rest) <= 600 ? { rest: Math.round(Number(x.rest)) } : {}),
+        ...(typeof x.part === 'string' && x.part.trim() ? { part: x.part.trim().slice(0, 80) } : {}),
+      }));
+    if (!valid.length) { toast('No valid exercises in this workout'); return; }
+    const had = Workout.items.length > 0, undo = Workout.load(valid);
+    toast(w?.title ? `Loaded “${w.title}”` : 'Workout loaded', had ? undo : null);
+  }
+  else if (d.cloudKeep) {
+    const res = await Cloud.promoteInbox(d.cloudKeep);
+    toast(res.ok ? 'Moved to Saved workouts' : (res.error || 'Could not save workout'));
+  }
+  else if (d.cloudDel) {
+    const res = await Cloud.deleteWorkout(d.cloudDel);
+    toast(res.ok ? 'Removed' : (res.error || 'Could not remove workout'));
+  }
   else if (d.gear) { S.gear = d.gear; $$('[data-gear]').forEach((x) => press(x, x === b)); $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mods); }
   else if (d.mus && ready && player.ex) { const on = !(player.show.zoom && player.muscle === d.mus); zoom(on, d.mus); } else if (d.cue && ready && player.ex) cue(player.show.cues && player.active === +d.cue ? 0 : +d.cue);
+});
+page.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'cloud-save-form') return;
+  e.preventDefault();
+  if (!Cloud.signedIn || !Workout.items.length || cloudUI.saving) return;
+  const title = (e.target.elements.title?.value || '').trim() || `${Workout.minutes()} min workout`;
+  cloudUI.saveTitle = title;
+  cloudUI.saving = true;
+  cloudUI.saveError = '';
+  redrawWorkout();
+  const res = await Cloud.saveWorkout(title, Workout.items);
+  cloudUI.saving = false;
+  if (res.ok) {
+    cloudUI.saveOpen = false;
+    cloudUI.saveTitle = '';
+    redrawWorkout();
+    toast('Saved to your account');
+  } else {
+    cloudUI.saveError = res.error || 'Could not save workout.';
+    redrawWorkout();
+  }
 });
 page.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value; $('#hits').innerHTML = ui.hits(S.q, S.gear, S.mods); } });
 page.addEventListener('pointerover', (e) => {
@@ -675,9 +761,15 @@ page.addEventListener('focusout', (e) => {
 });
 Workout.onChange(() => {
   count();
+  if (!Workout.items.length) { cloudUI.saveOpen = false; cloudUI.saveError = ''; }
   if (timer.state.active && timer.state.id && !Workout.has(timer.state.id)) timer.stop();
   if (S.heatFocus && !Workout.stats().muscleLoad[S.heatFocus]) S.heatFocus = null;
-  if (S.mode === 'workout') { syncModalityUI(false); redraw(ui.workout()); syncHeatUI(); updateTimerDock(); if (ready) paint(); }
+  if (S.mode === 'workout') { syncModalityUI(false); redrawWorkout(); updateTimerDock(); if (ready) paint(); }
+});
+Cloud.onChange(() => {
+  if (!Cloud.signedIn) { cloudUI.saveOpen = false; cloudUI.saveError = ''; cloudUI.saving = false; }
+  if (S.mode === 'workout') redrawWorkout();
+  if ($('#auth-dlg')?.open) renderAuthDlg();
 });
 
 // ---------------------------------------------------------------- stage buttons and keys
@@ -690,8 +782,59 @@ $('#turn').addEventListener('click', (e) => { const b = e.target.closest('button
 $('#cap button').addEventListener('click', nextCue); $('#pp').addEventListener('click', () => player?.toggle()); $('#spd').addEventListener('click', () => { S.speed = S.speed === 1 ? 0.5 : S.speed === 0.5 ? 0.25 : 1; if (player) { player.speed = S.speed; tools(); } });
 $('#full').addEventListener('click', () => setFull(!app.classList.contains('large')));
 $('#ask').addEventListener('click', () => { const h = $('#help'); if (!h.innerHTML) h.innerHTML = ui.HELP; h.showModal(); }); $('#help').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#auth-dlg').addEventListener('close', () => { authState.freshToken = ''; authState.busy = false; });
+$('#auth-dlg').addEventListener('click', async (e) => {
+  if (e.target === e.currentTarget) { e.currentTarget.close(); return; }
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.auth === 'google') {
+    authState.busy = true; authState.error = ''; renderAuthDlg();
+    const res = await Cloud.signInWithGoogle();
+    if (res && !res.ok) { authState.busy = false; authState.error = res.error || 'Could not start Google sign-in.'; renderAuthDlg(); }
+  } else if (d.auth === 'signout') {
+    authState.busy = true; authState.error = ''; renderAuthDlg();
+    await Cloud.signOut();
+    authState.busy = false; authState.freshToken = ''; authState.emailSent = '';
+    e.currentTarget.close();
+    toast('Signed out');
+  } else if (d.auth === 'gen-token') {
+    authState.busy = true; authState.error = ''; authState.freshToken = ''; renderAuthDlg();
+    const res = await Cloud.createSyncToken('Antigravity MCP');
+    authState.busy = false;
+    if (res.ok) authState.freshToken = res.token;
+    else authState.error = res.error || 'Could not create sync key.';
+    renderAuthDlg();
+  } else if (d.auth === 'copy-token') {
+    if (!authState.freshToken) return;
+    try { await navigator.clipboard.writeText(authState.freshToken); toast('Sync key copied'); }
+    catch { toast('Copying is blocked in this browser'); }
+  } else if (d.authRevoke) {
+    const res = await Cloud.revokeSyncToken(d.authRevoke);
+    if (res.ok) toast('Key revoked');
+    else { authState.error = res.error || 'Could not revoke key.'; renderAuthDlg(); }
+  }
+});
+$('#auth-dlg').addEventListener('submit', async (e) => {
+  if (e.target.id !== 'magic-form') return;
+  e.preventDefault();
+  const inp = $('#magic-email', e.target);
+  const email = (inp?.value || '').trim();
+  if (!email || !inp?.checkValidity() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    authState.error = 'Enter a valid email address.';
+    authState.emailSent = '';
+    renderAuthDlg();
+    $('#magic-email', $('#auth-dlg'))?.focus();
+    return;
+  }
+  authState.busy = true; authState.error = ''; authState.emailSent = ''; authState.email = email;
+  renderAuthDlg();
+  const res = await Cloud.signInWithMagicLink(email);
+  authState.busy = false;
+  if (res.ok) { authState.emailSent = email; authState.email = ''; }
+  else authState.error = res.error || 'Could not send magic link.';
+  renderAuthDlg();
+});
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || $('#help').open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || $('#help').open || $('#auth-dlg')?.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const k = e.key, slider = /^(curve|phase-rail|calm-rail)$/.test(e.target.id);
   if (k === '/') { e.preventDefault(); location.hash = '#/exercises'; setTimeout(() => $('#q')?.focus(), 60); return; }
   if (k === 'Escape') { if (app.classList.contains('large')) setFull(false); else if (player?.show.zoom) zoom(false); return; }
@@ -710,7 +853,9 @@ addEventListener('keydown', (e) => {
 });
 
 // ---------------------------------------------------------------- start
+const cloudInit = Cloud.init();
 addEventListener('hashchange', () => route()); count(); route(true);
+cloudInit.then((res) => { if (res?.notice) toast(res.notice); });
 (async () => {
   const load = $('#load'), bar = $('u', load); const fail = (t) => { load.innerHTML = `<p>${t}</p>`; $('#turn').hidden = true; $('#full').hidden = true; };
   const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) return fail('This browser cannot show the 3D view. The exercise lists still work.'); probe.getExtension('WEBGL_lose_context')?.loseContext();
@@ -721,6 +866,6 @@ addEventListener('hashchange', () => route()); count(); route(true);
     stand = { on: false, pose: { arms: { L: { u: new V3(0.34, -1, 0.0), f: new V3(0.27, -1, 0.14), pole: new V3(0.3, 0, -1), pron: 38, curl: 0.22 } } } };
     curve = new Curve($('#curve'), { onScrub: (x) => player.seek(player.toP(x)), onJump: (x) => player.glide(player.toP(x)) }); player.onFrame = () => frame(false); player.onState = tools; stage.onRender = () => player.draw(); stage.onTap = tap; stage.onHover = hover; stage.onDrag = hideTip;
     stage.onResize = () => { if (!ready || !stage.hasView) return; stage.setPad(pads()); if (S.mode === 'exercise') { if (player.ex && !player.show.zoom) player.frame({ yaw: VIEWS[S.view][1], pitch: VIEWS[S.view][2], snap: true }); } else frameBody(true); };
-    ready = true; syncModalityUI(true); stage.resize(); show(); load.remove(); window.__atlas = { stage, body, player, S };
+    ready = true; syncModalityUI(true); stage.resize(); show(); load.remove(); window.__atlas = { stage, body, player, S, Cloud };
   } catch (e) { console.error(e); fail('The 3D view could not start. Reload the page to try again. The exercise lists still work.'); }
 })();

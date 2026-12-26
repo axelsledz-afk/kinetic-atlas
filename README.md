@@ -114,7 +114,7 @@ node scripts/build-api.mjs
 ```
 
 - **Resources:** `kinetic-atlas://summary`, `kinetic-atlas://muscles`, `kinetic-atlas://modalities`, `kinetic-atlas://presets`.
-- **Tools:** `list_muscles`, `list_modalities_and_presets`, `search_exercises`, `get_exercise`, `rank_for_muscle`, `generate_workout`, `create_custom_workout`, and `analyze_workout`.
+- **Tools (10):** `list_muscles`, `list_modalities_and_presets`, `search_exercises`, `get_exercise`, `rank_for_muscle`, `generate_workout`, `create_custom_workout`, `analyze_workout`, `push_workout_to_account`, and `list_account_workouts`.
 
 ### Custom Workout Deep Links (`#/import/...`)
 
@@ -127,6 +127,16 @@ https://axelsledz-afk.github.io/kinetic-atlas/#/import/<item1>,<item2>,...[?titl
 - Each item uses `<id>:<sets>`, `<id>:<sets>:<rest>`, or `<id>:<sets>:<rest>:<encodedPart>`.
 - `sets`: integer `1–12` (default `3`); `rest`: `0` (exercise default) or `30–600` seconds; `part`: optional URI-encoded section heading (max 80 chars, up to 40 items).
 - Example: `#/import/mob-thoracic-open-book:2:45:Warm-Up,barbell-rdl:4:120:Strength,stab-pallof-press:3:0:Finisher?title=Posterior%20Chain`
+
+### Optional Workout Cloud Sync & AI Inbox
+
+Every page of Kinetic Atlas works offline and without an account using browser `localStorage` and `#/import/...` links. If you want cross-device **Saved workouts** and a direct **AI Inbox** for sessions pushed from Antigravity MCP:
+
+1. Open **Your workout** (`#/workout`) and click **Sign in** (Google 1-click or Email Magic Link).
+2. Save workouts directly from the workout view or open **Account → Generate AI sync key** to create a personal sync key (`ka_live_...`).
+3. Save the key to `~/.gemini/config/kinetic-atlas-sync.json` (`{ "token": "ka_live_..." }`) or set `KINETIC_ATLAS_SYNC_TOKEN` in your MCP server environment.
+
+Once configured, `push_workout_to_account` and `list_account_workouts` sync directly with your account's AI Inbox; without a sync key, `push_workout_to_account` still succeeds gracefully with a 1-click `#/import/...` link.
 
 ## Credits
 

@@ -5,6 +5,7 @@ import { MODALITIES, MODALITY_IDS, metaItems, modsTitle, muscleRoles, normMods }
 import { MUSCLES, MUSCLE_IDS, GROUPS } from '../data/muscles.js';
 import { SOURCES } from '../data/sources.js';
 import { Workout, pause } from '../workout.js';
+import { Cloud } from '../cloud.js';
 import { EXAMPLES, comboOf, keyOf, weigh } from '../combo.js';
 import { GEAR, gearOf } from '../data/gear.js';
 import { facts, groupOf } from '../plan.js';
@@ -246,9 +247,52 @@ export const volume = (v, loadMap = null, focus = null) => `<ul class="vol">${Ob
   return `<li><button type="button" class="vol-btn" data-vol-m="${m}" aria-pressed="${focus === m}" ${heat(pct)}><span>${esc(MUSCLES[m].name)}</span><b>${setsTxt} sets · ${pct}%</b><i class="bar"><u></u></i></button></li>`;
 }).join('')}</ul><p class="fine">Tap or hover a muscle to highlight it on the 3D body. Assisting muscles count as half a set.</p>`;
 
-export function workout() {
+const acctChip = () => (Cloud.signedIn
+  ? `<button type="button" class="chip acct-btn is-in" data-act="auth" aria-label="Account and AI sync"><i class="adot"></i><span>Account</span></button>`
+  : `<button type="button" class="chip acct-btn" data-act="auth">${icon('user')}<span>Sign in</span></button>`);
+
+const cloudSummary = (items) => {
+  const valid = Array.isArray(items) ? items.filter((x) => x && Object.hasOwn(EXERCISES, x.id)) : [];
+  const sets = valid.reduce((s, x) => s + (Math.min(12, Math.max(1, Number(x.sets) | 0 || 3))), 0);
+  return `${valid.length} exercise${valid.length === 1 ? '' : 's'} · ${sets} set${sets === 1 ? '' : 's'}`;
+};
+
+const fmtDate = (iso) => {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  catch { return ''; }
+};
+
+function aiInboxHtml() {
+  if (!Cloud.signedIn || !Cloud.inbox.length) return '';
+  return `<section class="ai-inbox" aria-label="AI Inbox">
+    <div class="ai-inbox-head"><h2>AI Inbox</h2><span class="ai-count">${Cloud.inbox.length}</span></div>
+    <ul class="ai-list">${Cloud.inbox.map((w) => `<li class="ai-card">
+      <div class="ai-card-top"><span class="ai-tag">AI</span><b class="ai-title">${esc(w.title || 'AI Workout')}</b><button type="button" class="ai-x" data-cloud-del="${esc(w.id)}" aria-label="Dismiss ${esc(w.title || 'AI workout')}">${icon('x')}</button></div>
+      ${w.note ? `<p class="ai-note">${esc(w.note)}</p>` : ''}
+      <div class="ai-card-foot"><small>${esc(cloudSummary(w.items))}</small><div class="ai-acts"><button type="button" class="ai-act is-primary" data-cloud-load="${esc(w.id)}">Load</button><button type="button" class="ai-act" data-cloud-keep="${esc(w.id)}">Save</button></div></div>
+    </li>`).join('')}</ul>
+  </section>`;
+}
+
+function savedFoldHtml() {
+  if (!Cloud.signedIn) return '';
+  const body = Cloud.saved.length
+    ? `<ul class="saved-list">${Cloud.saved.map((w) => `<li class="saved-row"><div class="saved-meta"><b>${esc(w.title || 'Saved workout')}</b><small>${esc(cloudSummary(w.items))}</small></div><div class="saved-acts"><button type="button" class="ai-act is-primary" data-cloud-load="${esc(w.id)}">Load</button><button type="button" class="ai-x" data-cloud-del="${esc(w.id)}" aria-label="Delete ${esc(w.title || 'saved workout')}">${icon('x')}</button></div></li>`).join('')}</ul>`
+    : `<p class="fine">No saved workouts yet. Build or load a workout, then tap Save to keep it across devices.</p>`;
+  return fold(`Saved workouts (${Cloud.saved.length})`, body);
+}
+
+export function workout(opts = {}) {
   const p = Workout.items; const tpl = `<div class="chips">${Object.keys(TEMPLATES).map((k) => `<button type="button" class="chip" data-tpl="${k}">${TEMPLATES[k][0]}</button>`).join('')}</div>`;
-  if (!p.length) return `<h1 tabindex="-1">Your workout</h1><p class="lead">Choose your time and muscles, and get a complete workout.</p><a class="btn wide" href="#/build">Build a workout</a><section class="grp"><h2>Or start from a plan</h2>${tpl}</section>`;
+  const inbox = aiInboxHtml();
+  if (!p.length) {
+    return `<div class="head"><h1 tabindex="-1">Your workout</h1>${acctChip()}</div>
+      ${inbox}
+      <p class="lead">Choose your time and muscles, and get a complete workout.</p><a class="btn wide" href="#/build">Build a workout</a>
+      ${Cloud.signedIn ? `<div class="folds">${savedFoldHtml()}</div>` : ''}
+      <section class="grp"><h2>Or start from a plan</h2>${tpl}</section>`;
+  }
   const n = p.reduce((s, x) => s + x.sets, 0), stats = Workout.stats(), parted = p.some((x) => x.part);
   const mixed = new Set(p.map((x) => EXERCISES[x.id]?.mod || 'strength')).size > 1;
   const row = ({ id, sets, rest }) => {
@@ -262,11 +306,45 @@ export function workout() {
     return `<li data-id="${id}"${allDone ? ' class="is-done"' : ''}><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}${mixed ? ` · ${modDot(e.mod)}` : ''}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button><div class="set-track"><div class="set-dots" role="group" aria-label="Completed sets for ${esc(e.name)}">${dots}</div>${holdBtn}</div></li>`;
   };
   const blocks = []; for (const x of p) { if (!blocks.length || (x.part || '') !== blocks.at(-1).part) blocks.push({ part: x.part || '', list: [] }); blocks.at(-1).list.push(x); }
-  return `<div class="head"><h1 tabindex="-1">Your workout</h1><a class="chip" href="#/build">${icon('plus')}Build new</a></div><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets, about ${Workout.minutes()} min.</p>
+  const saveOpen = Cloud.signedIn && !!opts.saveOpen;
+  const saveForm = saveOpen
+    ? `<form class="cloud-save-form" id="cloud-save-form"><input type="text" name="title" maxlength="80" required autocomplete="off" placeholder="Workout name" value="${esc(opts.saveTitle || `${Workout.minutes()} min workout`)}" aria-label="Workout name" /><div class="cloud-save-acts"><button type="submit" class="btn"${opts.saving ? ' disabled' : ''}>${opts.saving ? 'Saving…' : 'Save workout'}</button><button type="button" class="btn ghost" data-act="cloud-save-cancel">Cancel</button></div>${opts.saveError ? `<p class="auth-msg is-err" role="alert">${esc(opts.saveError)}</p>` : ''}</form>`
+    : '';
+  return `<div class="head"><h1 tabindex="-1">Your workout</h1><div class="head-acts">${acctChip()}<a class="chip" href="#/build">${icon('plus')}Build new</a></div></div><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets, about ${Workout.minutes()} min.</p>
+    ${inbox}
     ${loadCards(stats, false)}
     ${blocks.map(({ part, list }) => `<section class="part">${parted ? `<h2>${esc(part || 'Added')}</h2>` : ''}<ul class="plan">${list.map(row).join('')}</ul></section>`).join('')}
-    <div class="row"><button type="button" class="btn" data-act="copy">Copy as text</button><button type="button" class="btn ghost" data-act="clear">Clear</button>${Workout.hasProgress() ? '<button type="button" class="link reset-prog" data-act="reset-prog">Reset progress</button>' : ''}</div>
-    <div class="folds">${fold('Total load per muscle', volume(stats.volume, stats.muscleLoad))}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
+    <div class="row"><button type="button" class="btn" data-act="copy">Copy as text</button>${Cloud.signedIn ? `<button type="button" class="btn ghost" data-act="cloud-save-open" aria-expanded="${saveOpen}">Save</button>` : ''}<button type="button" class="btn ghost" data-act="clear">Clear</button>${Workout.hasProgress() ? '<button type="button" class="link reset-prog" data-act="reset-prog">Reset progress</button>' : ''}</div>
+    ${saveForm}
+    <div class="folds">${fold('Total load per muscle', volume(stats.volume, stats.muscleLoad))}${savedFoldHtml()}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
+}
+
+const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.33-1.58-5.04-3.7H.96v2.33A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.96 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3-2.33Z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3 2.33C4.67 5.16 6.66 3.58 9 3.58Z"/></svg>`;
+
+export function authDialog({ emailSent = '', freshToken = '', error = '', busy = false } = {}) {
+  if (!Cloud.signedIn) {
+    return `<form method="dialog" class="dlg-head"><h2 id="auth-h" tabindex="-1" autofocus>Sign in</h2><button class="x" aria-label="Close">${icon('x')}</button></form>
+      <p class="auth-sub">Sync saved workouts across devices and receive sessions from Antigravity AI. Everything also works without an account.</p>
+      <button type="button" class="google-btn" data-auth="google"${busy ? ' disabled' : ''}>${GOOGLE_G}<span>Continue with Google</span></button>
+      <div class="auth-sep" aria-hidden="true"><span>or</span></div>
+      <form class="magic-form" id="magic-form" novalidate>
+        <input type="email" id="magic-email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email address" />
+        <button type="submit" class="btn ghost wide"${busy ? ' disabled' : ''}>${busy ? 'Sending…' : 'Send magic link'}</button>
+      </form>
+      ${emailSent ? `<p class="auth-msg is-ok" role="status">Magic link sent to <b>${esc(emailSent)}</b>. Open the link in your email to sign in.</p>` : ''}
+      ${error ? `<p class="auth-msg is-err" role="alert">${esc(error)}</p>` : ''}`;
+  }
+  return `<form method="dialog" class="dlg-head"><h2 id="auth-h" tabindex="-1" autofocus>Account</h2><button class="x" aria-label="Close">${icon('x')}</button></form>
+    <div class="auth-user"><span class="auth-avatar" aria-hidden="true">${icon('user')}</span><div class="auth-user-meta"><b>${esc(Cloud.user?.email || 'Signed in')}</b><small>Synced with Kinetic Atlas</small></div></div>
+    <section class="auth-sec">
+      <h3>Antigravity AI Sync</h3>
+      <p class="auth-sub">Generate a sync key so Antigravity MCP can push tailored workouts straight into your AI Inbox.</p>
+      ${freshToken ? `<div class="token-box"><p class="token-warn">Copy this key now — it is only shown once.</p><code class="token-val">${esc(freshToken)}</code><div class="token-acts"><button type="button" class="btn" data-auth="copy-token">Copy key</button></div><p class="fine">Save in <code>~/.gemini/config/kinetic-atlas-sync.json</code>.</p></div>` : ''}
+      <button type="button" class="btn ghost wide" data-auth="gen-token"${busy ? ' disabled' : ''}>${busy ? 'Generating…' : 'Generate AI sync key'}</button>
+      ${error ? `<p class="auth-msg is-err" role="alert">${esc(error)}</p>` : ''}
+      ${Cloud.tokens.length ? `<ul class="token-list">${Cloud.tokens.map((t) => `<li class="token-row"><div><b>${esc(t.label || 'Antigravity MCP')}</b><small>${t.last_used_at ? `Last used ${esc(fmtDate(t.last_used_at))}` : `Created ${esc(fmtDate(t.created_at))}`}</small></div><button type="button" class="link token-rev" data-auth-revoke="${esc(t.id)}">Revoke</button></li>`).join('')}</ul>` : ''}
+    </section>
+    <div class="auth-foot"><button type="button" class="btn ghost wide" data-auth="signout"${busy ? ' disabled' : ''}>Sign out</button></div>`;
 }
 
 export const HELP = `<form method="dialog"><h2 id="help-h" tabindex="-1" autofocus>How to read this</h2><button class="x" aria-label="Close">${icon('x')}</button></form>

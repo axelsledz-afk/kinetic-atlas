@@ -10,6 +10,9 @@
  * - NEVER write anything except valid JSON-RPC frames to stdout.
  * - Diagnostic/error output goes strictly to stderr.
  */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { EXERCISES, TEMPLATES, rankFor, ranked, similar } from '../js/data/exercises.js';
 import { GEAR, gearOf } from '../js/data/gear.js';
 import { MODALITIES, MODALITY_IDS, metaItems, muscleRoles, normMods } from '../js/data/modalities.js';
@@ -40,9 +43,27 @@ const SERVER_INFO = {
 };
 const SUPPORTED_PROTOCOLS = new Set(['2025-03-26', '2024-11-05']);
 const DEFAULT_BASE_URL = 'https://axelsledz-afk.github.io/kinetic-atlas/';
+const AI_INBOX_URL = process.env.KINETIC_ATLAS_API_URL || 'https://yivknohsrybsowxivcab.supabase.co/functions/v1/ai-inbox';
+const SYNC_CONFIG_PATH = path.join(os.homedir(), '.gemini', 'config', 'kinetic-atlas-sync.json');
+const SYNC_SETUP_HINT = 'Open Kinetic Atlas -> Workout -> Sign in -> Account -> Generate AI sync key, then save it to ~/.gemini/config/kinetic-atlas-sync.json or KINETIC_ATLAS_SYNC_TOKEN';
 const ALL_EXERCISES = Object.values(EXERCISES);
 
 // ---------------------------------------------------------------- helpers
+
+function readSyncToken() {
+  const envToken = typeof process.env.KINETIC_ATLAS_SYNC_TOKEN === 'string'
+    ? process.env.KINETIC_ATLAS_SYNC_TOKEN.trim()
+    : '';
+  if (envToken) return envToken;
+  try {
+    const raw = fs.readFileSync(SYNC_CONFIG_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    const fileToken = typeof parsed?.token === 'string' ? parsed.token.trim() : '';
+    return fileToken || null;
+  } catch {
+    return null;
+  }
+}
 
 function normalizeBaseUrl(raw) {
   let u = typeof raw === 'string' && raw.trim() ? raw.trim() : DEFAULT_BASE_URL;
@@ -630,6 +651,58 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'push_workout_to_account',
+    description: 'Push a validated workout directly into the signed-in user\'s Kinetic Atlas AI Inbox (or Saved workouts) using their optional AI sync key. Always also computes minutes, loadSummary, and a 1-click fallback importUrl (#/import/...); if no sync key is configured yet, returns synced: false with setupHint and the working importUrl without failing.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Workout title (1–120 chars).' },
+        note: { type: 'string', description: 'Optional short coach note shown in the AI Inbox (max 400 chars).' },
+        source: {
+          type: 'string',
+          enum: ['ai', 'user'],
+          default: 'ai',
+          description: 'Destination bucket: "ai" (AI Inbox, default) or "user" (Saved workouts).',
+        },
+        items: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 40,
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'Valid Kinetic Atlas exercise ID.' },
+              sets: { type: 'integer', minimum: 1, maximum: 12, default: 3, description: 'Number of sets (1–12, default 3).' },
+              rest: { type: 'integer', minimum: 0, maximum: 600, description: 'Optional custom rest in seconds (30–600; 0 or omit for exercise default).' },
+              part: { type: 'string', description: 'Optional section heading (max 80 chars).' },
+            },
+            required: ['id'],
+            additionalProperties: false,
+          },
+          description: 'Ordered list of exercises in the workout (1–40 items).',
+        },
+        baseUrl: { type: 'string', description: 'Optional base URL override (default https://axelsledz-afk.github.io/kinetic-atlas/).' },
+      },
+      required: ['title', 'items'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'list_account_workouts',
+    description: 'List the signed-in user\'s Saved workouts and AI Inbox sessions from their Kinetic Atlas account. Returns synced: false with setupHint if no AI sync key is configured yet.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        source: {
+          type: 'string',
+          enum: ['ai', 'user'],
+          description: 'Optional filter: "ai" (AI Inbox only) or "user" (Saved workouts only). Omit to list all.',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 // ---------------------------------------------------------------- tool handlers
@@ -1168,7 +1241,180 @@ function handleAnalyzeWorkout(args = {}) {
   };
 }
 
-function dispatchTool(name, args) {
+async function handlePushWorkoutToAccount(args = {}) {
+  const cleanTitle = typeof args.title === 'string' ? args.title.trim() : '';
+  if (!cleanTitle || cleanTitle.length > 120) {
+    return {
+      isError: true,
+      payload: { error: 'title is required and must be between 1 and 120 characters.' },
+    };
+  }
+
+  let source = 'ai';
+  if (args.source !== undefined && args.source !== null) {
+    if (args.source !== 'ai' && args.source !== 'user') {
+      return {
+        isError: true,
+        payload: { error: 'source must be "ai" or "user".' },
+      };
+    }
+    source = args.source;
+  }
+
+  let cleanNote = null;
+  if (args.note !== undefined && args.note !== null) {
+    if (typeof args.note !== 'string') {
+      return { isError: true, payload: { error: 'note must be a string.' } };
+    }
+    const trimmed = args.note.trim();
+    if (trimmed.length > 400) {
+      return { isError: true, payload: { error: 'note must be at most 400 characters.' } };
+    }
+    cleanNote = trimmed || null;
+  }
+
+  const validated = validateWorkoutItems(args.items);
+  if (!validated.ok) {
+    return {
+      isError: true,
+      payload: {
+        error: validated.error,
+        ...(validated.invalidIds ? { invalidIds: validated.invalidIds } : {}),
+      },
+    };
+  }
+
+  const base = normalizeBaseUrl(args.baseUrl);
+  const items = validated.items;
+  const totalMinutes = calcWorkoutMinutes(items);
+  const stats = loadSummary(items);
+  const importUrl = buildImportUrl(items, cleanTitle, base);
+  const workoutUrl = `${base}#/workout`;
+
+  const token = readSyncToken();
+  if (!token) {
+    return {
+      synced: false,
+      setupHint: SYNC_SETUP_HINT,
+      importUrl,
+      loadSummary: stats,
+      minutes: totalMinutes,
+    };
+  }
+
+  try {
+    const res = await fetch(AI_INBOX_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: cleanTitle,
+        ...(cleanNote !== null ? { note: cleanNote } : {}),
+        source,
+        items,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return {
+        synced: false,
+        status: res.status,
+        error: data?.error || `Sync request failed with HTTP ${res.status}`,
+        setupHint: SYNC_SETUP_HINT,
+        importUrl,
+        loadSummary: stats,
+        minutes: totalMinutes,
+      };
+    }
+
+    return {
+      synced: true,
+      workout: data?.workout ?? data,
+      workoutUrl,
+      importUrl,
+      loadSummary: stats,
+      minutes: totalMinutes,
+    };
+  } catch (err) {
+    return {
+      synced: false,
+      error: `Unable to reach AI Inbox service: ${err?.message || err}`,
+      setupHint: SYNC_SETUP_HINT,
+      importUrl,
+      loadSummary: stats,
+      minutes: totalMinutes,
+    };
+  }
+}
+
+async function handleListAccountWorkouts(args = {}) {
+  let source = null;
+  if (args.source !== undefined && args.source !== null) {
+    if (args.source !== 'ai' && args.source !== 'user') {
+      return {
+        isError: true,
+        payload: { error: 'source must be "ai" or "user".' },
+      };
+    }
+    source = args.source;
+  }
+
+  const token = readSyncToken();
+  if (!token) {
+    return {
+      synced: false,
+      setupHint: SYNC_SETUP_HINT,
+      workouts: [],
+      workoutUrl: `${DEFAULT_BASE_URL}#/workout`,
+    };
+  }
+
+  const url = source ? `${AI_INBOX_URL}?source=${encodeURIComponent(source)}` : AI_INBOX_URL;
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return {
+        synced: false,
+        status: res.status,
+        error: data?.error || `Account workouts request failed with HTTP ${res.status}`,
+        setupHint: SYNC_SETUP_HINT,
+        workouts: [],
+        workoutUrl: `${DEFAULT_BASE_URL}#/workout`,
+      };
+    }
+
+    const workouts = Array.isArray(data?.workouts) ? data.workouts : [];
+    return {
+      synced: true,
+      source: source || 'all',
+      count: workouts.length,
+      workouts,
+      workoutUrl: `${DEFAULT_BASE_URL}#/workout`,
+    };
+  } catch (err) {
+    return {
+      synced: false,
+      error: `Unable to reach AI Inbox service: ${err?.message || err}`,
+      setupHint: SYNC_SETUP_HINT,
+      workouts: [],
+      workoutUrl: `${DEFAULT_BASE_URL}#/workout`,
+    };
+  }
+}
+
+async function dispatchTool(name, args) {
   let result;
   switch (name) {
     case 'list_muscles':
@@ -1194,6 +1440,12 @@ function dispatchTool(name, args) {
       break;
     case 'analyze_workout':
       result = handleAnalyzeWorkout(args);
+      break;
+    case 'push_workout_to_account':
+      result = await handlePushWorkoutToAccount(args);
+      break;
+    case 'list_account_workouts':
+      result = await handleListAccountWorkouts(args);
       break;
     default:
       return { unknown: true };
@@ -1224,7 +1476,7 @@ function sendError(id, code, message, data) {
   send({ jsonrpc: '2.0', id, error: err });
 }
 
-function handleMessage(msg) {
+async function handleMessage(msg) {
   if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
     if (msg && Object.hasOwn(msg, 'id')) sendError(msg.id, -32600, 'Invalid Request');
     return;
@@ -1249,7 +1501,7 @@ function handleMessage(msg) {
           resources: {},
         },
         serverInfo: SERVER_INFO,
-        instructions: 'Kinetic Atlas 3D muscle & exercise-science server (474 exercises across Strength, Plyometrics, Stabilization, Isometrics, and Mobility; 35 muscles; 5 Sport & Goal presets). Use generate_workout or create_custom_workout to return 1-click live importUrl links (#/import/...) that open custom workouts straight in Kinetic Atlas.',
+        instructions: 'Kinetic Atlas 3D muscle & exercise-science server (474 exercises across Strength, Plyometrics, Stabilization, Isometrics, and Mobility; 35 muscles; 5 Sport & Goal presets). Use generate_workout or create_custom_workout for 1-click live importUrl links (#/import/...), or push_workout_to_account / list_account_workouts to sync with the user\'s optional Kinetic Atlas AI Inbox.',
       });
       return;
     }
@@ -1304,7 +1556,7 @@ function handleMessage(msg) {
         sendError(id, -32602, 'Missing required parameter "name"');
         return;
       }
-      const outcome = dispatchTool(toolName, toolArgs);
+      const outcome = await dispatchTool(toolName, toolArgs);
       if (outcome.unknown) {
         sendError(id, -32602, `Unknown tool: ${toolName}`);
         return;
@@ -1321,6 +1573,11 @@ function handleMessage(msg) {
 }
 
 let buffer = '';
+let messageQueue = Promise.resolve();
+function enqueueMessage(item) {
+  messageQueue = messageQueue.then(() => handleMessage(item));
+}
+
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', (chunk) => {
   buffer += chunk;
@@ -1338,9 +1595,9 @@ process.stdin.on('data', (chunk) => {
       continue;
     }
     if (Array.isArray(parsed)) {
-      for (const item of parsed) handleMessage(item);
+      for (const item of parsed) enqueueMessage(item);
     } else {
-      handleMessage(parsed);
+      enqueueMessage(parsed);
     }
   }
 });
@@ -1350,8 +1607,8 @@ process.stdin.on('end', () => {
   if (rest) {
     try {
       const parsed = JSON.parse(rest);
-      if (Array.isArray(parsed)) parsed.forEach(handleMessage);
-      else handleMessage(parsed);
+      if (Array.isArray(parsed)) parsed.forEach(enqueueMessage);
+      else enqueueMessage(parsed);
     } catch {
       sendError(null, -32700, 'Parse error');
     }
