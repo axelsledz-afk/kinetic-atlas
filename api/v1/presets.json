@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "count": 5
+  },
+  "presets": [
+    {
+      "id": "field-court",
+      "label": "Field & Court",
+      "hint": "Football, padel, basketball",
+      "mods": [
+        "plyo",
+        "stab",
+        "strength"
+      ],
+      "keys": [
+        "quads",
+        "hamstrings",
+        "glutes",
+        "calves",
+        "abs"
+      ]
+    },
+    {
+      "id": "running",
+      "label": "Running & Endurance",
+      "hint": "Stride & tissue resilience",
+      "mods": [
+        "iso",
+        "stab",
+        "strength"
+      ],
+      "keys": [
+        "glutes",
+        "hamstrings",
+        "calves",
+        "quads",
+        "tibialis"
+      ]
+    },
+    {
+      "id": "tendon-joint",
+      "label": "Tendon & Joint Health",
+      "hint": "Stiffness & joint control",
+      "mods": [
+        "iso",
+        "stab"
+      ],
+      "keys": [
+        "quads",
+        "calves",
+        "shoulders",
+        "rotator-cuff",
+        "glutes"
+      ]
+    },
+    {
+      "id": "desk-reset",
+      "label": "Desk / Posture Reset",
+      "hint": "Hips, thoracic & posture",
+      "mods": [
+        "mobility",
+        "stab"
+      ],
+      "keys": [
+        "back",
+        "shoulders",
+        "hip-flexors",
+        "abs",
+        "chest"
+      ]
+    },
+    {
+      "id": "hypertrophy",
+      "label": "Classic Hypertrophy",
+      "hint": "Strength & muscle growth",
+      "mods": [
+        "strength"
+      ],
+      "keys": null
+    }
+  ],
+  "templates": [
+    {
+      "id": "push",
+      "label": "Push",
+      "items": [
+        {
+          "id": "incline-db-press",
+          "sets": 4
+        },
+        {
+          "id": "machine-chest-press",
+          "sets": 3
+        },
+        {
+          "id": "seated-db-ohp",
+          "sets": 3
+        },
+        {
+          "id": "cable-lateral-raise",
+          "sets": 4
+        },
+        {
+          "id": "overhead-cable-ext",
+          "sets": 3
+        },
+        {
+          "id": "cable-triceps-pushdown",
+          "sets": 3
+        }
+      ]
+    },
+    {
+      "id": "pull",
+      "label": "Pull",
+      "items": [
+        {
+          "id": "neutral-lat-pulldown",
+          "sets": 4
+        },
+        {
+          "id": "chest-supported-row",
+          "sets": 4
+        },
+        {
+          "id": "reverse-pec-deck",
+          "sets": 3
+        },
+        {
+          "id": "barbell-shrug",
+          "sets": 3
+        },
+        {
+          "id": "incline-db-curl",
+          "sets": 3
+        },
+        {
+          "id": "cable-hammer-curl",
+          "sets": 3
+        }
+      ]
+    },
+    {
+      "id": "legs",
+      "label": "Legs",
+      "items": [
+        {
+          "id": "hack-squat",
+          "sets": 4
+        },
+        {
+          "id": "barbell-rdl",
+          "sets": 3
+        },
+        {
+          "id": "leg-extension",
+          "sets": 3
+        },
+        {
+          "id": "seated-leg-curl",
+          "sets": 3
+        },
+        {
+          "id": "machine-hip-abduction",
+          "sets": 3
+        },
+        {
+          "id": "standing-calf-raise",
+          "sets": 4
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "label": "Full body",
+      "items": [
+        {
+          "id": "high-bar-back-squat",
+          "sets": 3
+        },
+        {
+          "id": "barbell-bench-press",
+          "sets": 3
+        },
+        {
+          "id": "pull-up",
+          "sets": 3
+        },
+        {
+          "id": "seated-leg-curl",
+          "sets": 3
+        },
+        {
+          "id": "db-lateral-raise",
+          "sets": 3
+        },
+        {
+          "id": "kneeling-cable-crunch",
+          "sets": 3
+        }
+      ]
+    }
+  ],
+  "defaultDurations": [
+    20,
+    30,
+    45,
+    60,
+    75,
+    90
+  ],
+  "gearFilters": {
+    "builderKits": [
+      {
+        "id": "all",
+        "label": "Everything"
+      },
+      {
+        "id": "machines",
+        "label": "Machines and cables"
+      },
+      {
+        "id": "free",
+        "label": "Free weights"
+      },
+      {
+        "id": "dumbbells",
+        "label": "Dumbbells only"
+      },
+      {
+        "id": "body",
+        "label": "Bodyweight"
+      }
+    ],
+    "gearGroups": [
+      "Machines",
+      "Cables",
+      "Barbell",
+      "Dumbbells",
+      "Kettlebell",
+      "Bodyweight",
+      "Other"
+    ]
+  },
+  "trainGroups": {
+    "chest": {
+      "key": "chest",
+      "label": "Chest",
+      "tier": "main",
+      "muscles": {
+        "mid-lower-chest": 55,
+        "upper-chest": 45
+      }
+    },
+    "back": {
+      "key": "back",
+      "label": "Back",
+      "tier": "main",
+      "muscles": {
+        "lats": 45,
+        "mid-traps": 40,
+        "lower-traps": 15
+      }
+    },
+    "shoulders": {
+      "key": "shoulders",
+      "label": "Shoulders",
+      "tier": "main",
+      "muscles": {
+        "side-delts": 42,
+        "rear-delts": 33,
+        "front-delts": 25
+      }
+    },
+    "biceps": {
+      "key": "biceps",
+      "label": "Biceps",
+      "tier": "main",
+      "muscles": {
+        "biceps-long": 40,
+        "biceps-short": 35,
+        "brachialis": 25
+      }
+    },
+    "triceps": {
+      "key": "triceps",
+      "label": "Triceps",
+      "tier": "main",
+      "muscles": {
+        "triceps-long": 50,
+        "triceps-lateral": 50
+      }
+    },
+    "forearms": {
+      "key": "forearms",
+      "label": "Forearms",
+      "tier": "main",
+      "muscles": {
+        "forearms": 60,
+        "forearm-extensors": 40
+      }
+    },
+    "abs": {
+      "key": "abs",
+      "label": "Abs",
+      "tier": "main",
+      "muscles": {
+        "upper-abs": 40,
+        "lower-abs": 35,
+        "obliques": 25
+      }
+    },
+    "glutes": {
+      "key": "glutes",
+      "label": "Glutes",
+      "tier": "main",
+      "muscles": {
+        "glute-max": 82,
+        "glute-med": 18
+      }
+    },
+    "quads": {
+      "key": "quads",
+      "label": "Quads",
+      "tier": "main",
+      "muscles": {
+        "quads-outer": 38,
+        "quads-inner": 34,
+        "quads-center": 28
+      }
+    },
+    "hamstrings": {
+      "key": "hamstrings",
+      "label": "Hamstrings",
+      "tier": "main",
+      "muscles": {
+        "hamstrings-outer": 50,
+        "hamstrings-inner": 50
+      }
+    },
+    "calves": {
+      "key": "calves",
+      "label": "Calves",
+      "tier": "main",
+      "muscles": {
+        "calves-gastroc": 55,
+        "calves-soleus": 45
+      }
+    },
+    "traps": {
+      "key": "traps",
+      "label": "Upper Traps",
+      "tier": "secondary",
+      "muscles": {
+        "upper-traps": 1
+      }
+    },
+    "lower-back": {
+      "key": "lower-back",
+      "label": "Lower Back",
+      "tier": "secondary",
+      "muscles": {
+        "lower-back": 1
+      }
+    },
+    "adductors": {
+      "key": "adductors",
+      "label": "Inner Thighs",
+      "tier": "secondary",
+      "muscles": {
+        "adductors": 1
+      }
+    },
+    "hip-flexors": {
+      "key": "hip-flexors",
+      "label": "Hip Flexors",
+      "tier": "secondary",
+      "muscles": {
+        "hip-flexors": 1
+      }
+    },
+    "rotator-cuff": {
+      "key": "rotator-cuff",
+      "label": "Rotator Cuff",
+      "tier": "secondary",
+      "muscles": {
+        "rotator-cuff": 1
+      }
+    },
+    "serratus": {
+      "key": "serratus",
+      "label": "Serratus",
+      "tier": "secondary",
+      "muscles": {
+        "serratus": 1
+      }
+    },
+    "tibialis": {
+      "key": "tibialis",
+      "label": "Shins",
+      "tier": "secondary",
+      "muscles": {
+        "tibialis": 1
+      }
+    },
+    "neck": {
+      "key": "neck",
+      "label": "Neck",
+      "tier": "secondary",
+      "muscles": {
+        "neck": 1
+      }
+    }
+  }
+}

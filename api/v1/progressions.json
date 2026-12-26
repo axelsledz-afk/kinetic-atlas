@@ -1,0 +1,1904 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "count": 474
+  },
+  "progressions": {
+    "knee-push-up": {
+      "easier": null,
+      "harder": "incline-push-up"
+    },
+    "incline-push-up": {
+      "easier": "knee-push-up",
+      "harder": "push-up"
+    },
+    "push-up": {
+      "easier": "incline-push-up",
+      "harder": "deficit-push-up"
+    },
+    "deficit-push-up": {
+      "easier": "push-up",
+      "harder": "decline-push-up"
+    },
+    "decline-push-up": {
+      "easier": "deficit-push-up",
+      "harder": "weighted-push-up"
+    },
+    "weighted-push-up": {
+      "easier": "decline-push-up",
+      "harder": "plyo-clap-pushup"
+    },
+    "plyo-clap-pushup": {
+      "easier": "weighted-push-up",
+      "harder": null
+    },
+    "machine-chest-press": {
+      "easier": null,
+      "harder": "smith-bench-press"
+    },
+    "smith-bench-press": {
+      "easier": "machine-chest-press",
+      "harder": "barbell-bench-press"
+    },
+    "barbell-bench-press": {
+      "easier": "smith-bench-press",
+      "harder": "flat-db-bench-press"
+    },
+    "flat-db-bench-press": {
+      "easier": "barbell-bench-press",
+      "harder": "stab-single-arm-db-bench"
+    },
+    "stab-single-arm-db-bench": {
+      "easier": "flat-db-bench-press",
+      "harder": null
+    },
+    "machine-incline-press": {
+      "easier": null,
+      "harder": "smith-incline-press"
+    },
+    "smith-incline-press": {
+      "easier": "machine-incline-press",
+      "harder": "incline-barbell-press"
+    },
+    "incline-barbell-press": {
+      "easier": "smith-incline-press",
+      "harder": "incline-db-press"
+    },
+    "incline-db-press": {
+      "easier": "incline-barbell-press",
+      "harder": null
+    },
+    "machine-decline-press": {
+      "easier": null,
+      "harder": "decline-bench-press"
+    },
+    "decline-bench-press": {
+      "easier": "machine-decline-press",
+      "harder": "decline-db-press"
+    },
+    "decline-db-press": {
+      "easier": "decline-bench-press",
+      "harder": null
+    },
+    "bench-dip": {
+      "easier": null,
+      "harder": "dip-machine"
+    },
+    "dip-machine": {
+      "easier": "bench-dip",
+      "harder": "assisted-dip"
+    },
+    "assisted-dip": {
+      "easier": "dip-machine",
+      "harder": "weighted-chest-dip"
+    },
+    "weighted-chest-dip": {
+      "easier": "assisted-dip",
+      "harder": "plyo-plyo-dip-pop"
+    },
+    "plyo-plyo-dip-pop": {
+      "easier": "weighted-chest-dip",
+      "harder": null
+    },
+    "pec-deck": {
+      "easier": null,
+      "harder": "seated-cable-fly"
+    },
+    "seated-cable-fly": {
+      "easier": "pec-deck",
+      "harder": "cable-crossover"
+    },
+    "cable-crossover": {
+      "easier": "seated-cable-fly",
+      "harder": "db-fly"
+    },
+    "db-fly": {
+      "easier": "cable-crossover",
+      "harder": "incline-db-fly"
+    },
+    "incline-db-fly": {
+      "easier": "db-fly",
+      "harder": null
+    },
+    "push-up-plus": {
+      "easier": null,
+      "harder": "stab-pushup-plus-control"
+    },
+    "stab-pushup-plus-control": {
+      "easier": "push-up-plus",
+      "harder": "iso-serratus-protract-hold"
+    },
+    "iso-serratus-protract-hold": {
+      "easier": "stab-pushup-plus-control",
+      "harder": "plyo-serratus-wall-rebound"
+    },
+    "plyo-serratus-wall-rebound": {
+      "easier": "iso-serratus-protract-hold",
+      "harder": null
+    },
+    "machine-shoulder-press": {
+      "easier": null,
+      "harder": "smith-shoulder-press"
+    },
+    "smith-shoulder-press": {
+      "easier": "machine-shoulder-press",
+      "harder": "seated-db-ohp"
+    },
+    "seated-db-ohp": {
+      "easier": "smith-shoulder-press",
+      "harder": "standing-db-press"
+    },
+    "standing-db-press": {
+      "easier": "seated-db-ohp",
+      "harder": "standing-barbell-ohp"
+    },
+    "standing-barbell-ohp": {
+      "easier": "standing-db-press",
+      "harder": "push-press"
+    },
+    "push-press": {
+      "easier": "standing-barbell-ohp",
+      "harder": "plyo-push-press-speed"
+    },
+    "plyo-push-press-speed": {
+      "easier": "push-press",
+      "harder": null
+    },
+    "pike-push-up": {
+      "easier": null,
+      "harder": "handstand-push-up"
+    },
+    "handstand-push-up": {
+      "easier": "pike-push-up",
+      "harder": null
+    },
+    "landmine-press": {
+      "easier": null,
+      "harder": "stab-half-kneeling-landmine"
+    },
+    "stab-half-kneeling-landmine": {
+      "easier": "landmine-press",
+      "harder": "kettlebell-press"
+    },
+    "kettlebell-press": {
+      "easier": "stab-half-kneeling-landmine",
+      "harder": "stab-bottoms-up-kb-press"
+    },
+    "stab-bottoms-up-kb-press": {
+      "easier": "kettlebell-press",
+      "harder": null
+    },
+    "machine-lateral-raise": {
+      "easier": null,
+      "harder": "seated-lateral-raise"
+    },
+    "seated-lateral-raise": {
+      "easier": "machine-lateral-raise",
+      "harder": "db-lateral-raise"
+    },
+    "db-lateral-raise": {
+      "easier": "seated-lateral-raise",
+      "harder": "cable-lateral-raise"
+    },
+    "cable-lateral-raise": {
+      "easier": "db-lateral-raise",
+      "harder": "leaning-lateral-raise"
+    },
+    "leaning-lateral-raise": {
+      "easier": "cable-lateral-raise",
+      "harder": "iso-lateral-raise-hold"
+    },
+    "iso-lateral-raise-hold": {
+      "easier": "leaning-lateral-raise",
+      "harder": null
+    },
+    "plate-front-raise": {
+      "easier": null,
+      "harder": "db-front-raise"
+    },
+    "db-front-raise": {
+      "easier": "plate-front-raise",
+      "harder": "cable-front-raise"
+    },
+    "cable-front-raise": {
+      "easier": "db-front-raise",
+      "harder": null
+    },
+    "band-pull-apart": {
+      "easier": null,
+      "harder": "reverse-pec-deck"
+    },
+    "reverse-pec-deck": {
+      "easier": "band-pull-apart",
+      "harder": "incline-reverse-fly"
+    },
+    "incline-reverse-fly": {
+      "easier": "reverse-pec-deck",
+      "harder": "bent-over-reverse-fly"
+    },
+    "bent-over-reverse-fly": {
+      "easier": "incline-reverse-fly",
+      "harder": "cable-rear-delt-fly"
+    },
+    "cable-rear-delt-fly": {
+      "easier": "bent-over-reverse-fly",
+      "harder": "plyo-band-pull-snap"
+    },
+    "plyo-band-pull-snap": {
+      "easier": "cable-rear-delt-fly",
+      "harder": null
+    },
+    "cable-external-rotation": {
+      "easier": null,
+      "harder": "side-lying-external-rotation"
+    },
+    "side-lying-external-rotation": {
+      "easier": "cable-external-rotation",
+      "harder": "cable-external-rotation-90"
+    },
+    "cable-external-rotation-90": {
+      "easier": "side-lying-external-rotation",
+      "harder": "stab-cuff-90-90-control"
+    },
+    "stab-cuff-90-90-control": {
+      "easier": "cable-external-rotation-90",
+      "harder": "plyo-cuff-ball-drop"
+    },
+    "plyo-cuff-ball-drop": {
+      "easier": "stab-cuff-90-90-control",
+      "harder": null
+    },
+    "stab-scap-wall-slide": {
+      "easier": null,
+      "harder": "incline-y-raise"
+    },
+    "incline-y-raise": {
+      "easier": "stab-scap-wall-slide",
+      "harder": "stab-prone-ytw-control"
+    },
+    "stab-prone-ytw-control": {
+      "easier": "incline-y-raise",
+      "harder": "iso-prone-y-hold"
+    },
+    "iso-prone-y-hold": {
+      "easier": "stab-prone-ytw-control",
+      "harder": "plyo-prone-y-snap"
+    },
+    "plyo-prone-y-snap": {
+      "easier": "iso-prone-y-hold",
+      "harder": null
+    },
+    "assisted-pull-up": {
+      "easier": null,
+      "harder": "inverted-row"
+    },
+    "inverted-row": {
+      "easier": "assisted-pull-up",
+      "harder": "chin-up"
+    },
+    "chin-up": {
+      "easier": "inverted-row",
+      "harder": "pull-up"
+    },
+    "pull-up": {
+      "easier": "chin-up",
+      "harder": "weighted-pull-up"
+    },
+    "weighted-pull-up": {
+      "easier": "pull-up",
+      "harder": "plyo-explosive-pullup"
+    },
+    "plyo-explosive-pullup": {
+      "easier": "weighted-pull-up",
+      "harder": null
+    },
+    "wide-lat-pulldown": {
+      "easier": null,
+      "harder": "neutral-lat-pulldown"
+    },
+    "neutral-lat-pulldown": {
+      "easier": "wide-lat-pulldown",
+      "harder": "single-arm-cable-pulldown"
+    },
+    "single-arm-cable-pulldown": {
+      "easier": "neutral-lat-pulldown",
+      "harder": "stab-half-kneeling-pulldown"
+    },
+    "stab-half-kneeling-pulldown": {
+      "easier": "single-arm-cable-pulldown",
+      "harder": null
+    },
+    "dead-hang": {
+      "easier": null,
+      "harder": "scapular-pull-up"
+    },
+    "scapular-pull-up": {
+      "easier": "dead-hang",
+      "harder": "stab-scapular-pullup"
+    },
+    "stab-scapular-pullup": {
+      "easier": "scapular-pull-up",
+      "harder": "iso-flexed-arm-hang"
+    },
+    "iso-flexed-arm-hang": {
+      "easier": "stab-scapular-pullup",
+      "harder": null
+    },
+    "machine-row": {
+      "easier": null,
+      "harder": "chest-supported-row"
+    },
+    "chest-supported-row": {
+      "easier": "machine-row",
+      "harder": "seated-cable-row"
+    },
+    "seated-cable-row": {
+      "easier": "chest-supported-row",
+      "harder": "db-row"
+    },
+    "db-row": {
+      "easier": "seated-cable-row",
+      "harder": "t-bar-row"
+    },
+    "t-bar-row": {
+      "easier": "db-row",
+      "harder": "barbell-row"
+    },
+    "barbell-row": {
+      "easier": "t-bar-row",
+      "harder": "pendlay-row"
+    },
+    "pendlay-row": {
+      "easier": "barbell-row",
+      "harder": null
+    },
+    "wide-incline-db-row": {
+      "easier": null,
+      "harder": "seated-cable-row-wide"
+    },
+    "seated-cable-row-wide": {
+      "easier": "wide-incline-db-row",
+      "harder": "high-cable-row"
+    },
+    "high-cable-row": {
+      "easier": "seated-cable-row-wide",
+      "harder": "seal-row"
+    },
+    "seal-row": {
+      "easier": "high-cable-row",
+      "harder": "iso-mid-trap-row-hold"
+    },
+    "iso-mid-trap-row-hold": {
+      "easier": "seal-row",
+      "harder": null
+    },
+    "single-arm-cable-row": {
+      "easier": null,
+      "harder": "stab-staggered-single-row"
+    },
+    "stab-staggered-single-row": {
+      "easier": "single-arm-cable-row",
+      "harder": "meadows-row"
+    },
+    "meadows-row": {
+      "easier": "stab-staggered-single-row",
+      "harder": "renegade-row"
+    },
+    "renegade-row": {
+      "easier": "meadows-row",
+      "harder": "stab-renegade-row"
+    },
+    "stab-renegade-row": {
+      "easier": "renegade-row",
+      "harder": null
+    },
+    "straight-arm-pulldown": {
+      "easier": null,
+      "harder": "iso-lat-pulldown-hold"
+    },
+    "iso-lat-pulldown-hold": {
+      "easier": "straight-arm-pulldown",
+      "harder": "db-pullover"
+    },
+    "db-pullover": {
+      "easier": "iso-lat-pulldown-hold",
+      "harder": "plyo-medball-slam"
+    },
+    "plyo-medball-slam": {
+      "easier": "db-pullover",
+      "harder": null
+    },
+    "cable-shrug": {
+      "easier": null,
+      "harder": "dumbbell-shrug"
+    },
+    "dumbbell-shrug": {
+      "easier": "cable-shrug",
+      "harder": "barbell-shrug"
+    },
+    "barbell-shrug": {
+      "easier": "dumbbell-shrug",
+      "harder": "trap-bar-shrug"
+    },
+    "trap-bar-shrug": {
+      "easier": "barbell-shrug",
+      "harder": "iso-imtp-shrug-hold"
+    },
+    "iso-imtp-shrug-hold": {
+      "easier": "trap-bar-shrug",
+      "harder": null
+    },
+    "farmers-walk": {
+      "easier": null,
+      "harder": "suitcase-carry"
+    },
+    "suitcase-carry": {
+      "easier": "farmers-walk",
+      "harder": "stab-suitcase-carry"
+    },
+    "stab-suitcase-carry": {
+      "easier": "suitcase-carry",
+      "harder": "overhead-carry"
+    },
+    "overhead-carry": {
+      "easier": "stab-suitcase-carry",
+      "harder": "stab-waiters-walk"
+    },
+    "stab-waiters-walk": {
+      "easier": "overhead-carry",
+      "harder": null
+    },
+    "machine-preacher-curl": {
+      "easier": null,
+      "harder": "preacher-curl"
+    },
+    "preacher-curl": {
+      "easier": "machine-preacher-curl",
+      "harder": "ez-bar-curl"
+    },
+    "ez-bar-curl": {
+      "easier": "preacher-curl",
+      "harder": "barbell-curl"
+    },
+    "barbell-curl": {
+      "easier": "ez-bar-curl",
+      "harder": "incline-db-curl"
+    },
+    "incline-db-curl": {
+      "easier": "barbell-curl",
+      "harder": "bayesian-cable-curl"
+    },
+    "bayesian-cable-curl": {
+      "easier": "incline-db-curl",
+      "harder": null
+    },
+    "concentration-curl": {
+      "easier": null,
+      "harder": "seated-db-curl"
+    },
+    "seated-db-curl": {
+      "easier": "concentration-curl",
+      "harder": "db-curl"
+    },
+    "db-curl": {
+      "easier": "seated-db-curl",
+      "harder": "stab-single-leg-curl-control"
+    },
+    "stab-single-leg-curl-control": {
+      "easier": "db-curl",
+      "harder": "iso-biceps-90-hold"
+    },
+    "iso-biceps-90-hold": {
+      "easier": "stab-single-leg-curl-control",
+      "harder": null
+    },
+    "cable-hammer-curl": {
+      "easier": null,
+      "harder": "db-hammer-curl"
+    },
+    "db-hammer-curl": {
+      "easier": "cable-hammer-curl",
+      "harder": "incline-hammer-curl"
+    },
+    "incline-hammer-curl": {
+      "easier": "db-hammer-curl",
+      "harder": "reverse-ez-curl"
+    },
+    "reverse-ez-curl": {
+      "easier": "incline-hammer-curl",
+      "harder": "reverse-barbell-curl"
+    },
+    "reverse-barbell-curl": {
+      "easier": "reverse-ez-curl",
+      "harder": "iso-hammer-90-hold"
+    },
+    "iso-hammer-90-hold": {
+      "easier": "reverse-barbell-curl",
+      "harder": null
+    },
+    "machine-triceps-ext": {
+      "easier": null,
+      "harder": "cable-triceps-pushdown"
+    },
+    "cable-triceps-pushdown": {
+      "easier": "machine-triceps-ext",
+      "harder": "rope-pushdown"
+    },
+    "rope-pushdown": {
+      "easier": "cable-triceps-pushdown",
+      "harder": "cross-cable-extension"
+    },
+    "cross-cable-extension": {
+      "easier": "rope-pushdown",
+      "harder": "close-grip-bench"
+    },
+    "close-grip-bench": {
+      "easier": "cross-cable-extension",
+      "harder": null
+    },
+    "overhead-cable-ext": {
+      "easier": null,
+      "harder": "seated-db-overhead-ext"
+    },
+    "seated-db-overhead-ext": {
+      "easier": "overhead-cable-ext",
+      "harder": "ez-overhead-extension"
+    },
+    "ez-overhead-extension": {
+      "easier": "seated-db-overhead-ext",
+      "harder": "skull-crusher"
+    },
+    "skull-crusher": {
+      "easier": "ez-overhead-extension",
+      "harder": "incline-skull-crusher"
+    },
+    "incline-skull-crusher": {
+      "easier": "skull-crusher",
+      "harder": "bodyweight-skull-crusher"
+    },
+    "bodyweight-skull-crusher": {
+      "easier": "incline-skull-crusher",
+      "harder": null
+    },
+    "db-wrist-curl": {
+      "easier": null,
+      "harder": "barbell-wrist-curl"
+    },
+    "barbell-wrist-curl": {
+      "easier": "db-wrist-curl",
+      "harder": "behind-back-wrist-curl"
+    },
+    "behind-back-wrist-curl": {
+      "easier": "barbell-wrist-curl",
+      "harder": "iso-dead-hang-grip"
+    },
+    "iso-dead-hang-grip": {
+      "easier": "behind-back-wrist-curl",
+      "harder": null
+    },
+    "reverse-wrist-curl": {
+      "easier": null,
+      "harder": "barbell-reverse-wrist-curl"
+    },
+    "barbell-reverse-wrist-curl": {
+      "easier": "reverse-wrist-curl",
+      "harder": "wrist-roller"
+    },
+    "wrist-roller": {
+      "easier": "barbell-reverse-wrist-curl",
+      "harder": "iso-reverse-wrist-hold"
+    },
+    "iso-reverse-wrist-hold": {
+      "easier": "wrist-roller",
+      "harder": "plyo-wrist-ball-catch"
+    },
+    "plyo-wrist-ball-catch": {
+      "easier": "iso-reverse-wrist-hold",
+      "harder": null
+    },
+    "bodyweight-squat": {
+      "easier": null,
+      "harder": "goblet-squat"
+    },
+    "goblet-squat": {
+      "easier": "bodyweight-squat",
+      "harder": "high-bar-back-squat"
+    },
+    "high-bar-back-squat": {
+      "easier": "goblet-squat",
+      "harder": "bulgarian-split-squat"
+    },
+    "bulgarian-split-squat": {
+      "easier": "high-bar-back-squat",
+      "harder": "pistol-squat"
+    },
+    "pistol-squat": {
+      "easier": "bulgarian-split-squat",
+      "harder": null
+    },
+    "seated-leg-press": {
+      "easier": null,
+      "harder": "leg-press"
+    },
+    "leg-press": {
+      "easier": "seated-leg-press",
+      "harder": "hack-squat"
+    },
+    "hack-squat": {
+      "easier": "leg-press",
+      "harder": "pendulum-squat"
+    },
+    "pendulum-squat": {
+      "easier": "hack-squat",
+      "harder": null
+    },
+    "leg-extension": {
+      "easier": null,
+      "harder": "single-leg-extension"
+    },
+    "single-leg-extension": {
+      "easier": "leg-extension",
+      "harder": "sissy-squat-machine"
+    },
+    "sissy-squat-machine": {
+      "easier": "single-leg-extension",
+      "harder": "stab-reverse-nordic-control"
+    },
+    "stab-reverse-nordic-control": {
+      "easier": "sissy-squat-machine",
+      "harder": "reverse-nordic"
+    },
+    "reverse-nordic": {
+      "easier": "stab-reverse-nordic-control",
+      "harder": null
+    },
+    "bodyweight-lunge": {
+      "easier": null,
+      "harder": "reverse-lunge"
+    },
+    "reverse-lunge": {
+      "easier": "bodyweight-lunge",
+      "harder": "db-lunge"
+    },
+    "db-lunge": {
+      "easier": "reverse-lunge",
+      "harder": "walking-lunge"
+    },
+    "walking-lunge": {
+      "easier": "db-lunge",
+      "harder": "deficit-split-squat"
+    },
+    "deficit-split-squat": {
+      "easier": "walking-lunge",
+      "harder": "stab-bulgarian-tempo"
+    },
+    "stab-bulgarian-tempo": {
+      "easier": "deficit-split-squat",
+      "harder": "plyo-split-squat-jump"
+    },
+    "plyo-split-squat-jump": {
+      "easier": "stab-bulgarian-tempo",
+      "harder": null
+    },
+    "sumo-db-squat": {
+      "easier": null,
+      "harder": "lateral-lunge"
+    },
+    "lateral-lunge": {
+      "easier": "sumo-db-squat",
+      "harder": "cossack-squat"
+    },
+    "cossack-squat": {
+      "easier": "lateral-lunge",
+      "harder": "stab-cossack-control"
+    },
+    "stab-cossack-control": {
+      "easier": "cossack-squat",
+      "harder": "plyo-skater-bound"
+    },
+    "plyo-skater-bound": {
+      "easier": "stab-cossack-control",
+      "harder": null
+    },
+    "wall-sit": {
+      "easier": null,
+      "harder": "iso-spanish-squat"
+    },
+    "iso-spanish-squat": {
+      "easier": "wall-sit",
+      "harder": "iso-leg-ext-60-hold"
+    },
+    "iso-leg-ext-60-hold": {
+      "easier": "iso-spanish-squat",
+      "harder": "iso-split-squat-hold"
+    },
+    "iso-split-squat-hold": {
+      "easier": "iso-leg-ext-60-hold",
+      "harder": null
+    },
+    "glute-bridge": {
+      "easier": null,
+      "harder": "single-leg-glute-bridge"
+    },
+    "single-leg-glute-bridge": {
+      "easier": "glute-bridge",
+      "harder": "stab-single-leg-bridge-march"
+    },
+    "stab-single-leg-bridge-march": {
+      "easier": "single-leg-glute-bridge",
+      "harder": "barbell-hip-thrust"
+    },
+    "barbell-hip-thrust": {
+      "easier": "stab-single-leg-bridge-march",
+      "harder": null
+    },
+    "standing-cable-leg-curl": {
+      "easier": null,
+      "harder": "lying-leg-curl"
+    },
+    "lying-leg-curl": {
+      "easier": "standing-cable-leg-curl",
+      "harder": "seated-leg-curl"
+    },
+    "seated-leg-curl": {
+      "easier": "lying-leg-curl",
+      "harder": "slider-leg-curl"
+    },
+    "slider-leg-curl": {
+      "easier": "seated-leg-curl",
+      "harder": "nordic-curl"
+    },
+    "nordic-curl": {
+      "easier": "slider-leg-curl",
+      "harder": null
+    },
+    "cable-pull-through": {
+      "easier": null,
+      "harder": "kettlebell-deadlift"
+    },
+    "kettlebell-deadlift": {
+      "easier": "cable-pull-through",
+      "harder": "db-rdl"
+    },
+    "db-rdl": {
+      "easier": "kettlebell-deadlift",
+      "harder": "barbell-rdl"
+    },
+    "barbell-rdl": {
+      "easier": "db-rdl",
+      "harder": "stiff-leg-deadlift"
+    },
+    "stiff-leg-deadlift": {
+      "easier": "barbell-rdl",
+      "harder": "barbell-good-morning"
+    },
+    "barbell-good-morning": {
+      "easier": "stiff-leg-deadlift",
+      "harder": null
+    },
+    "trap-bar-deadlift": {
+      "easier": null,
+      "harder": "conventional-deadlift"
+    },
+    "conventional-deadlift": {
+      "easier": "trap-bar-deadlift",
+      "harder": "deficit-deadlift"
+    },
+    "deficit-deadlift": {
+      "easier": "conventional-deadlift",
+      "harder": "snatch-grip-deadlift"
+    },
+    "snatch-grip-deadlift": {
+      "easier": "deficit-deadlift",
+      "harder": null
+    },
+    "b-stance-rdl": {
+      "easier": null,
+      "harder": "single-leg-rdl"
+    },
+    "single-leg-rdl": {
+      "easier": "b-stance-rdl",
+      "harder": "stab-single-leg-rdl"
+    },
+    "stab-single-leg-rdl": {
+      "easier": "single-leg-rdl",
+      "harder": null
+    },
+    "superman": {
+      "easier": null,
+      "harder": "bird-dog"
+    },
+    "bird-dog": {
+      "easier": "superman",
+      "harder": "stab-bird-dog"
+    },
+    "stab-bird-dog": {
+      "easier": "bird-dog",
+      "harder": "back-extension-machine"
+    },
+    "back-extension-machine": {
+      "easier": "stab-bird-dog",
+      "harder": "back-extension-45"
+    },
+    "back-extension-45": {
+      "easier": "back-extension-machine",
+      "harder": "iso-sorensen-back-hold"
+    },
+    "iso-sorensen-back-hold": {
+      "easier": "back-extension-45",
+      "harder": "plyo-back-ext-throw"
+    },
+    "plyo-back-ext-throw": {
+      "easier": "iso-sorensen-back-hold",
+      "harder": null
+    },
+    "clamshell": {
+      "easier": null,
+      "harder": "side-lying-hip-abduction"
+    },
+    "side-lying-hip-abduction": {
+      "easier": "clamshell",
+      "harder": "banded-side-walk"
+    },
+    "banded-side-walk": {
+      "easier": "side-lying-hip-abduction",
+      "harder": "stab-banded-monster-walk"
+    },
+    "stab-banded-monster-walk": {
+      "easier": "banded-side-walk",
+      "harder": "cable-hip-abduction"
+    },
+    "cable-hip-abduction": {
+      "easier": "stab-banded-monster-walk",
+      "harder": "machine-hip-abduction"
+    },
+    "machine-hip-abduction": {
+      "easier": "cable-hip-abduction",
+      "harder": null
+    },
+    "side-lying-adduction": {
+      "easier": null,
+      "harder": "cable-hip-adduction"
+    },
+    "cable-hip-adduction": {
+      "easier": "side-lying-adduction",
+      "harder": "machine-hip-adduction"
+    },
+    "machine-hip-adduction": {
+      "easier": "cable-hip-adduction",
+      "harder": "copenhagen-plank"
+    },
+    "copenhagen-plank": {
+      "easier": "machine-hip-adduction",
+      "harder": "stab-copenhagen-march"
+    },
+    "stab-copenhagen-march": {
+      "easier": "copenhagen-plank",
+      "harder": "iso-copenhagen-hold"
+    },
+    "iso-copenhagen-hold": {
+      "easier": "stab-copenhagen-march",
+      "harder": null
+    },
+    "seated-hip-flexor-lift": {
+      "easier": null,
+      "harder": "cable-knee-drive"
+    },
+    "cable-knee-drive": {
+      "easier": "seated-hip-flexor-lift",
+      "harder": "stab-kneeling-hip-flexor-march"
+    },
+    "stab-kneeling-hip-flexor-march": {
+      "easier": "cable-knee-drive",
+      "harder": "l-sit"
+    },
+    "l-sit": {
+      "easier": "stab-kneeling-hip-flexor-march",
+      "harder": "iso-lsit-hold"
+    },
+    "iso-lsit-hold": {
+      "easier": "l-sit",
+      "harder": null
+    },
+    "bodyweight-calf-raise": {
+      "easier": null,
+      "harder": "single-leg-calf-raise"
+    },
+    "single-leg-calf-raise": {
+      "easier": "bodyweight-calf-raise",
+      "harder": "stab-single-calf-balance"
+    },
+    "stab-single-calf-balance": {
+      "easier": "single-leg-calf-raise",
+      "harder": "standing-calf-raise"
+    },
+    "standing-calf-raise": {
+      "easier": "stab-single-calf-balance",
+      "harder": "donkey-calf-raise"
+    },
+    "donkey-calf-raise": {
+      "easier": "standing-calf-raise",
+      "harder": "iso-achilles-standing-hold"
+    },
+    "iso-achilles-standing-hold": {
+      "easier": "donkey-calf-raise",
+      "harder": null
+    },
+    "seated-db-calf-raise": {
+      "easier": null,
+      "harder": "stab-seated-soleus-balance"
+    },
+    "stab-seated-soleus-balance": {
+      "easier": "seated-db-calf-raise",
+      "harder": "seated-calf-raise"
+    },
+    "seated-calf-raise": {
+      "easier": "stab-seated-soleus-balance",
+      "harder": "bent-knee-calf-raise"
+    },
+    "bent-knee-calf-raise": {
+      "easier": "seated-calf-raise",
+      "harder": "iso-soleus-seated-hold"
+    },
+    "iso-soleus-seated-hold": {
+      "easier": "bent-knee-calf-raise",
+      "harder": null
+    },
+    "seated-shin-raise": {
+      "easier": null,
+      "harder": "standing-tib-raise"
+    },
+    "standing-tib-raise": {
+      "easier": "seated-shin-raise",
+      "harder": "stab-tibialis-balance-rock"
+    },
+    "stab-tibialis-balance-rock": {
+      "easier": "standing-tib-raise",
+      "harder": "kettlebell-shin-raise"
+    },
+    "kettlebell-shin-raise": {
+      "easier": "stab-tibialis-balance-rock",
+      "harder": "tib-bar-raise"
+    },
+    "tib-bar-raise": {
+      "easier": "kettlebell-shin-raise",
+      "harder": "iso-tibialis-dorsiflex-hold"
+    },
+    "iso-tibialis-dorsiflex-hold": {
+      "easier": "tib-bar-raise",
+      "harder": null
+    },
+    "plank": {
+      "easier": null,
+      "harder": "stab-plank-shoulder-tap"
+    },
+    "stab-plank-shoulder-tap": {
+      "easier": "plank",
+      "harder": "ab-wheel-rollout"
+    },
+    "ab-wheel-rollout": {
+      "easier": "stab-plank-shoulder-tap",
+      "harder": "dragon-flag"
+    },
+    "dragon-flag": {
+      "easier": "ab-wheel-rollout",
+      "harder": null
+    },
+    "crunch": {
+      "easier": null,
+      "harder": "table-top-crunch"
+    },
+    "table-top-crunch": {
+      "easier": "crunch",
+      "harder": "sit-up"
+    },
+    "sit-up": {
+      "easier": "table-top-crunch",
+      "harder": "decline-sit-up"
+    },
+    "decline-sit-up": {
+      "easier": "sit-up",
+      "harder": "weighted-decline-crunch"
+    },
+    "weighted-decline-crunch": {
+      "easier": "decline-sit-up",
+      "harder": "kneeling-cable-crunch"
+    },
+    "kneeling-cable-crunch": {
+      "easier": "weighted-decline-crunch",
+      "harder": null
+    },
+    "dead-bug": {
+      "easier": null,
+      "harder": "stab-dead-bug"
+    },
+    "stab-dead-bug": {
+      "easier": "dead-bug",
+      "harder": "reverse-crunch"
+    },
+    "reverse-crunch": {
+      "easier": "stab-dead-bug",
+      "harder": "lying-leg-raise"
+    },
+    "lying-leg-raise": {
+      "easier": "reverse-crunch",
+      "harder": "incline-reverse-crunch"
+    },
+    "incline-reverse-crunch": {
+      "easier": "lying-leg-raise",
+      "harder": "captains-chair-raise"
+    },
+    "captains-chair-raise": {
+      "easier": "incline-reverse-crunch",
+      "harder": "hanging-knee-raise"
+    },
+    "hanging-knee-raise": {
+      "easier": "captains-chair-raise",
+      "harder": "hanging-leg-raise"
+    },
+    "hanging-leg-raise": {
+      "easier": "hanging-knee-raise",
+      "harder": "toes-to-bar"
+    },
+    "toes-to-bar": {
+      "easier": "hanging-leg-raise",
+      "harder": null
+    },
+    "hollow-hold": {
+      "easier": null,
+      "harder": "iso-hollow-body-hold"
+    },
+    "iso-hollow-body-hold": {
+      "easier": "hollow-hold",
+      "harder": "v-up"
+    },
+    "v-up": {
+      "easier": "iso-hollow-body-hold",
+      "harder": "plyo-explosive-vup"
+    },
+    "plyo-explosive-vup": {
+      "easier": "v-up",
+      "harder": null
+    },
+    "side-plank": {
+      "easier": null,
+      "harder": "side-plank-dips"
+    },
+    "side-plank-dips": {
+      "easier": "side-plank",
+      "harder": "side-plank-leg-raise"
+    },
+    "side-plank-leg-raise": {
+      "easier": "side-plank-dips",
+      "harder": "stab-side-plank-star"
+    },
+    "stab-side-plank-star": {
+      "easier": "side-plank-leg-raise",
+      "harder": null
+    },
+    "cable-pallof-press": {
+      "easier": null,
+      "harder": "stab-pallof-press"
+    },
+    "stab-pallof-press": {
+      "easier": "cable-pallof-press",
+      "harder": "iso-pallof-static-hold"
+    },
+    "iso-pallof-static-hold": {
+      "easier": "stab-pallof-press",
+      "harder": "cable-rotation"
+    },
+    "cable-rotation": {
+      "easier": "iso-pallof-static-hold",
+      "harder": "cable-woodchopper"
+    },
+    "cable-woodchopper": {
+      "easier": "cable-rotation",
+      "harder": "plyo-rotational-medball-throw"
+    },
+    "plyo-rotational-medball-throw": {
+      "easier": "cable-woodchopper",
+      "harder": null
+    },
+    "heel-taps": {
+      "easier": null,
+      "harder": "side-bend"
+    },
+    "side-bend": {
+      "easier": "heel-taps",
+      "harder": "cable-side-bend"
+    },
+    "cable-side-bend": {
+      "easier": "side-bend",
+      "harder": "side-bend-45"
+    },
+    "side-bend-45": {
+      "easier": "cable-side-bend",
+      "harder": null
+    },
+    "stab-neck-chin-tuck": {
+      "easier": null,
+      "harder": "stab-band-neck-control"
+    },
+    "stab-band-neck-control": {
+      "easier": "stab-neck-chin-tuck",
+      "harder": "neck-curl"
+    },
+    "neck-curl": {
+      "easier": "stab-band-neck-control",
+      "harder": "neck-extension"
+    },
+    "neck-extension": {
+      "easier": "neck-curl",
+      "harder": "neck-harness"
+    },
+    "neck-harness": {
+      "easier": "neck-extension",
+      "harder": "iso-neck-extension-hold"
+    },
+    "iso-neck-extension-hold": {
+      "easier": "neck-harness",
+      "harder": null
+    },
+    "plyo-box-jump": {
+      "easier": null,
+      "harder": "plyo-countermovement-jump"
+    },
+    "plyo-countermovement-jump": {
+      "easier": "plyo-box-jump",
+      "harder": "plyo-tuck-jump"
+    },
+    "plyo-tuck-jump": {
+      "easier": "plyo-countermovement-jump",
+      "harder": "plyo-depth-jump"
+    },
+    "plyo-depth-jump": {
+      "easier": "plyo-tuck-jump",
+      "harder": null
+    },
+    "plyo-broad-jump": {
+      "easier": null,
+      "harder": "plyo-sprint-bound"
+    },
+    "plyo-sprint-bound": {
+      "easier": "plyo-broad-jump",
+      "harder": null
+    },
+    "plyo-pogo-hop": {
+      "easier": null,
+      "harder": "plyo-shin-snap-hop"
+    },
+    "plyo-shin-snap-hop": {
+      "easier": "plyo-pogo-hop",
+      "harder": "plyo-single-leg-hop"
+    },
+    "plyo-single-leg-hop": {
+      "easier": "plyo-shin-snap-hop",
+      "harder": null
+    },
+    "mob-90-90-hip-switches": {
+      "easier": null,
+      "harder": "mob-90-90-trail-lift"
+    },
+    "mob-90-90-trail-lift": {
+      "easier": "mob-90-90-hip-switches",
+      "harder": "mob-active-pigeon-liftoff"
+    },
+    "mob-active-pigeon-liftoff": {
+      "easier": "mob-90-90-trail-lift",
+      "harder": null
+    },
+    "mob-segmental-cat-camel": {
+      "easier": null,
+      "harder": "mob-thoracic-open-book"
+    },
+    "mob-thoracic-open-book": {
+      "easier": "mob-segmental-cat-camel",
+      "harder": "mob-thread-the-needle"
+    },
+    "mob-thread-the-needle": {
+      "easier": "mob-thoracic-open-book",
+      "harder": "mob-prone-scorpion-opener"
+    },
+    "mob-prone-scorpion-opener": {
+      "easier": "mob-thread-the-needle",
+      "harder": null
+    },
+    "mob-scapular-cars": {
+      "easier": null,
+      "harder": "mob-shoulder-cars"
+    },
+    "mob-shoulder-cars": {
+      "easier": "mob-scapular-cars",
+      "harder": "mob-overhead-wall-slide"
+    },
+    "mob-overhead-wall-slide": {
+      "easier": "mob-shoulder-cars",
+      "harder": "mob-sleeper-ir-pails"
+    },
+    "mob-sleeper-ir-pails": {
+      "easier": "mob-overhead-wall-slide",
+      "harder": null
+    },
+    "mob-wall-pec-opener": {
+      "easier": null,
+      "harder": "mob-active-chest-opener"
+    },
+    "mob-active-chest-opener": {
+      "easier": "mob-wall-pec-opener",
+      "harder": "mob-bench-lat-opener"
+    },
+    "mob-bench-lat-opener": {
+      "easier": "mob-active-chest-opener",
+      "harder": null
+    },
+    "mob-deep-squat-pry": {
+      "easier": null,
+      "harder": "mob-deep-squat-sky-reach"
+    },
+    "mob-deep-squat-sky-reach": {
+      "easier": "mob-deep-squat-pry",
+      "harder": "mob-cossack-shift"
+    },
+    "mob-cossack-shift": {
+      "easier": "mob-deep-squat-sky-reach",
+      "harder": "cossack-squat"
+    },
+    "mob-supine-active-leg-lower": {
+      "easier": null,
+      "harder": "mob-straddle-good-morning"
+    },
+    "mob-straddle-good-morning": {
+      "easier": "mob-supine-active-leg-lower",
+      "harder": "mob-loaded-pancake"
+    },
+    "mob-loaded-pancake": {
+      "easier": "mob-straddle-good-morning",
+      "harder": "mob-jefferson-curl"
+    },
+    "mob-jefferson-curl": {
+      "easier": "mob-loaded-pancake",
+      "harder": null
+    },
+    "mob-gastroc-active-pulse": {
+      "easier": null,
+      "harder": "mob-soleus-wall-drive"
+    },
+    "mob-soleus-wall-drive": {
+      "easier": "mob-gastroc-active-pulse",
+      "harder": "mob-ankle-pails-rails"
+    },
+    "mob-ankle-pails-rails": {
+      "easier": "mob-soleus-wall-drive",
+      "harder": null
+    },
+    "mob-frog-adductor-rocks": {
+      "easier": null,
+      "harder": "mob-worlds-greatest-stretch"
+    },
+    "mob-worlds-greatest-stretch": {
+      "easier": "mob-frog-adductor-rocks",
+      "harder": "mob-active-couch-stretch"
+    },
+    "mob-active-couch-stretch": {
+      "easier": "mob-worlds-greatest-stretch",
+      "harder": "mob-reverse-nordic-reach"
+    },
+    "mob-reverse-nordic-reach": {
+      "easier": "mob-active-couch-stretch",
+      "harder": "stab-reverse-nordic-control"
+    },
+    "mob-biceps-extension-opener": {
+      "easier": null,
+      "harder": "mob-overhead-triceps-opener"
+    },
+    "mob-overhead-triceps-opener": {
+      "easier": "mob-biceps-extension-opener",
+      "harder": null
+    },
+    "mob-wrist-flexor-rocks": {
+      "easier": null,
+      "harder": "mob-wrist-extensor-rocks"
+    },
+    "mob-wrist-extensor-rocks": {
+      "easier": "mob-wrist-flexor-rocks",
+      "harder": null
+    },
+    "mob-cervical-chin-glide": {
+      "easier": null,
+      "harder": "mob-neck-cars"
+    },
+    "mob-neck-cars": {
+      "easier": "mob-cervical-chin-glide",
+      "harder": "stab-neck-chin-tuck"
+    },
+    "mob-lateral-side-bend-reach": {
+      "easier": null,
+      "harder": "mob-controlled-cobra"
+    },
+    "mob-controlled-cobra": {
+      "easier": "mob-lateral-side-bend-reach",
+      "harder": "mob-crab-thoracic-reach"
+    },
+    "mob-crab-thoracic-reach": {
+      "easier": "mob-controlled-cobra",
+      "harder": null
+    },
+    "wide-push-up": {
+      "easier": "incline-push-up",
+      "harder": "deficit-push-up"
+    },
+    "diamond-push-up": {
+      "easier": "push-up",
+      "harder": "weighted-triceps-dip"
+    },
+    "plyo-incline-pushup": {
+      "easier": "push-up",
+      "harder": "plyo-clap-pushup"
+    },
+    "plyo-medball-chest-pass": {
+      "easier": "standing-cable-press",
+      "harder": "plyo-clap-pushup"
+    },
+    "db-floor-press": {
+      "easier": "machine-chest-press",
+      "harder": "flat-db-bench-press"
+    },
+    "neutral-db-press": {
+      "easier": "db-floor-press",
+      "harder": "flat-db-bench-press"
+    },
+    "wide-grip-bench": {
+      "easier": "machine-chest-press",
+      "harder": "flat-db-bench-press"
+    },
+    "reverse-grip-bench": {
+      "easier": "smith-incline-press",
+      "harder": "incline-barbell-press"
+    },
+    "standing-cable-press": {
+      "easier": "machine-chest-press",
+      "harder": "stab-single-arm-db-bench"
+    },
+    "single-arm-cable-fly": {
+      "easier": "seated-cable-fly",
+      "harder": "cable-crossover"
+    },
+    "low-to-high-cable-fly": {
+      "easier": "pec-deck",
+      "harder": "incline-db-fly"
+    },
+    "iso-pushup-bottom-hold": {
+      "easier": "push-up",
+      "harder": "deficit-push-up"
+    },
+    "iso-incline-press-hold": {
+      "easier": "incline-db-press",
+      "harder": null
+    },
+    "iso-pec-fly-stretch-hold": {
+      "easier": "seated-cable-fly",
+      "harder": "db-fly"
+    },
+    "weighted-triceps-dip": {
+      "easier": "assisted-dip",
+      "harder": "plyo-plyo-dip-pop"
+    },
+    "iso-dip-mid-hold": {
+      "easier": "assisted-dip",
+      "harder": "weighted-triceps-dip"
+    },
+    "seated-barbell-ohp": {
+      "easier": "smith-shoulder-press",
+      "harder": "standing-barbell-ohp"
+    },
+    "arnold-press": {
+      "easier": "seated-db-ohp",
+      "harder": "standing-db-press"
+    },
+    "iso-ohp-mid-hold": {
+      "easier": "seated-db-ohp",
+      "harder": "standing-barbell-ohp"
+    },
+    "plyo-medball-overhead-throw": {
+      "easier": "thruster",
+      "harder": "plyo-push-press-speed"
+    },
+    "behind-back-lateral-raise": {
+      "easier": "db-lateral-raise",
+      "harder": "leaning-lateral-raise"
+    },
+    "stab-leaning-side-raise-control": {
+      "easier": "cable-lateral-raise",
+      "harder": "iso-lateral-raise-hold"
+    },
+    "plyo-lateral-speed-swing": {
+      "easier": "cable-lateral-raise",
+      "harder": null
+    },
+    "cable-upright-row": {
+      "easier": "db-lateral-raise",
+      "harder": "barbell-upright-row"
+    },
+    "barbell-upright-row": {
+      "easier": "cable-upright-row",
+      "harder": "plyo-high-pull-shrug"
+    },
+    "seated-external-rotation": {
+      "easier": "cable-external-rotation",
+      "harder": "cable-external-rotation-90"
+    },
+    "iso-cuff-er-hold": {
+      "easier": "cable-external-rotation",
+      "harder": "stab-cuff-90-90-control"
+    },
+    "cable-internal-rotation": {
+      "easier": null,
+      "harder": "iso-cuff-ir-hold"
+    },
+    "iso-cuff-ir-hold": {
+      "easier": "cable-internal-rotation",
+      "harder": null
+    },
+    "cable-face-pull": {
+      "easier": "band-pull-apart",
+      "harder": "cable-rear-delt-fly"
+    },
+    "iso-reverse-fly-hold": {
+      "easier": "reverse-pec-deck",
+      "harder": "cable-rear-delt-fly"
+    },
+    "neutral-pull-up": {
+      "easier": "assisted-pull-up",
+      "harder": "pull-up"
+    },
+    "wide-pull-up": {
+      "easier": "pull-up",
+      "harder": "weighted-pull-up"
+    },
+    "reverse-grip-pulldown": {
+      "easier": "wide-lat-pulldown",
+      "harder": "chin-up"
+    },
+    "mag-pulldown": {
+      "easier": "wide-lat-pulldown",
+      "harder": "neutral-pull-up"
+    },
+    "kneeling-single-arm-pulldown": {
+      "easier": "single-arm-cable-pulldown",
+      "harder": "stab-half-kneeling-pulldown"
+    },
+    "suspension-row": {
+      "easier": "machine-row",
+      "harder": "inverted-row"
+    },
+    "machine-high-row": {
+      "easier": "machine-row",
+      "harder": "chest-supported-row"
+    },
+    "chest-supported-t-bar": {
+      "easier": "chest-supported-row",
+      "harder": "t-bar-row"
+    },
+    "incline-db-row": {
+      "easier": "machine-row",
+      "harder": "db-bent-over-row"
+    },
+    "db-bent-over-row": {
+      "easier": "incline-db-row",
+      "harder": "barbell-row"
+    },
+    "smith-row": {
+      "easier": "chest-supported-row",
+      "harder": "barbell-row"
+    },
+    "underhand-row": {
+      "easier": "seated-cable-row",
+      "harder": "barbell-row"
+    },
+    "underhand-cable-row": {
+      "easier": "machine-row",
+      "harder": "underhand-row"
+    },
+    "plyo-speed-cable-row": {
+      "easier": "seated-cable-row",
+      "harder": "plyo-explosive-pullup"
+    },
+    "smith-shrug": {
+      "easier": "cable-shrug",
+      "harder": "barbell-shrug"
+    },
+    "plyo-high-pull-shrug": {
+      "easier": "barbell-shrug",
+      "harder": null
+    },
+    "cable-curl": {
+      "easier": "machine-preacher-curl",
+      "harder": "barbell-curl"
+    },
+    "high-cable-curl": {
+      "easier": "cable-curl",
+      "harder": "bayesian-cable-curl"
+    },
+    "db-preacher-curl": {
+      "easier": "machine-preacher-curl",
+      "harder": "preacher-curl"
+    },
+    "spider-curl": {
+      "easier": "preacher-curl",
+      "harder": "incline-db-curl"
+    },
+    "drag-curl": {
+      "easier": "ez-bar-curl",
+      "harder": "incline-db-curl"
+    },
+    "iso-preacher-short-hold": {
+      "easier": "preacher-curl",
+      "harder": "stab-supinated-preacher-control"
+    },
+    "stab-supinated-preacher-control": {
+      "easier": "db-preacher-curl",
+      "harder": "incline-db-curl"
+    },
+    "plyo-biceps-speed-curl": {
+      "easier": "cable-curl",
+      "harder": null
+    },
+    "cross-body-hammer-curl": {
+      "easier": "db-hammer-curl",
+      "harder": "stab-hammer-balance-curl"
+    },
+    "hammer-preacher-curl": {
+      "easier": "cable-hammer-curl",
+      "harder": "incline-hammer-curl"
+    },
+    "cable-reverse-curl": {
+      "easier": "cable-hammer-curl",
+      "harder": "reverse-ez-curl"
+    },
+    "stab-hammer-balance-curl": {
+      "easier": "cross-body-hammer-curl",
+      "harder": "iso-hammer-90-hold"
+    },
+    "plyo-hammer-cable-snap": {
+      "easier": "cable-hammer-curl",
+      "harder": null
+    },
+    "single-arm-pushdown": {
+      "easier": "cable-triceps-pushdown",
+      "harder": "cross-cable-extension"
+    },
+    "reverse-grip-pushdown": {
+      "easier": "cable-triceps-pushdown",
+      "harder": "rope-pushdown"
+    },
+    "triceps-kickback": {
+      "easier": "machine-triceps-ext",
+      "harder": "cable-triceps-kickback"
+    },
+    "cable-triceps-kickback": {
+      "easier": "triceps-kickback",
+      "harder": "rope-pushdown"
+    },
+    "single-arm-overhead-extension": {
+      "easier": "overhead-cable-ext",
+      "harder": "stab-triceps-split-overhead"
+    },
+    "stab-triceps-split-overhead": {
+      "easier": "overhead-cable-ext",
+      "harder": "iso-overhead-triceps-hold"
+    },
+    "iso-overhead-triceps-hold": {
+      "easier": "stab-triceps-split-overhead",
+      "harder": null
+    },
+    "db-skull-crusher": {
+      "easier": "seated-db-overhead-ext",
+      "harder": "skull-crusher"
+    },
+    "plyo-triceps-overhead-snap": {
+      "easier": "overhead-cable-ext",
+      "harder": null
+    },
+    "cable-wrist-curl": {
+      "easier": "db-wrist-curl",
+      "harder": "barbell-wrist-curl"
+    },
+    "stab-wrist-pronation-control": {
+      "easier": "reverse-wrist-curl",
+      "harder": "iso-reverse-wrist-hold"
+    },
+    "db-squat": {
+      "easier": "bodyweight-squat",
+      "harder": "goblet-squat"
+    },
+    "landmine-squat": {
+      "easier": "goblet-squat",
+      "harder": "barbell-front-squat"
+    },
+    "heel-elevated-squat": {
+      "easier": "goblet-squat",
+      "harder": "barbell-front-squat"
+    },
+    "smith-squat": {
+      "easier": "goblet-squat",
+      "harder": "high-bar-back-squat"
+    },
+    "box-squat": {
+      "easier": "goblet-squat",
+      "harder": "high-bar-back-squat"
+    },
+    "barbell-front-squat": {
+      "easier": "goblet-squat",
+      "harder": "zercher-squat"
+    },
+    "low-bar-squat": {
+      "easier": "box-squat",
+      "harder": "high-bar-back-squat"
+    },
+    "zercher-squat": {
+      "easier": "barbell-front-squat",
+      "harder": null
+    },
+    "belt-squat": {
+      "easier": "leg-press",
+      "harder": "hack-squat"
+    },
+    "low-foot-leg-press": {
+      "easier": "leg-press",
+      "harder": "hack-squat"
+    },
+    "high-foot-leg-press": {
+      "easier": "seated-leg-press",
+      "harder": "leg-press"
+    },
+    "single-leg-press": {
+      "easier": "leg-press",
+      "harder": "bulgarian-split-squat"
+    },
+    "smith-split-squat": {
+      "easier": "bodyweight-lunge",
+      "harder": "db-lunge"
+    },
+    "barbell-reverse-lunge": {
+      "easier": "reverse-lunge",
+      "harder": "bulgarian-split-squat"
+    },
+    "curtsy-lunge": {
+      "easier": "reverse-lunge",
+      "harder": "bulgarian-split-squat"
+    },
+    "step-up": {
+      "easier": "bodyweight-lunge",
+      "harder": "bulgarian-split-squat"
+    },
+    "stab-star-reach": {
+      "easier": "step-up",
+      "harder": "pistol-squat"
+    },
+    "thruster": {
+      "easier": "goblet-squat",
+      "harder": "push-press"
+    },
+    "sled-push": {
+      "easier": "walking-lunge",
+      "harder": "plyo-sprint-bound"
+    },
+    "frog-pump": {
+      "easier": null,
+      "harder": "glute-bridge"
+    },
+    "barbell-glute-bridge": {
+      "easier": "glute-bridge",
+      "harder": "barbell-hip-thrust"
+    },
+    "hip-thrust-machine": {
+      "easier": "glute-bridge",
+      "harder": "barbell-hip-thrust"
+    },
+    "b-stance-hip-thrust": {
+      "easier": "barbell-hip-thrust",
+      "harder": "single-leg-hip-thrust"
+    },
+    "single-leg-hip-thrust": {
+      "easier": "single-leg-glute-bridge",
+      "harder": "iso-glute-bridge-hold"
+    },
+    "iso-glute-bridge-hold": {
+      "easier": "single-leg-hip-thrust",
+      "harder": null
+    },
+    "donkey-kick": {
+      "easier": null,
+      "harder": "cable-glute-kickback"
+    },
+    "cable-glute-kickback": {
+      "easier": "donkey-kick",
+      "harder": "glute-machine"
+    },
+    "glute-machine": {
+      "easier": "cable-glute-kickback",
+      "harder": "barbell-hip-thrust"
+    },
+    "fire-hydrant": {
+      "easier": "clamshell",
+      "harder": "side-lying-hip-abduction"
+    },
+    "iso-glute-med-wall-push": {
+      "easier": "side-lying-hip-abduction",
+      "harder": "side-plank-leg-raise"
+    },
+    "single-leg-seated-curl": {
+      "easier": "seated-leg-curl",
+      "harder": "slider-leg-curl"
+    },
+    "stab-slider-hamstring-control": {
+      "easier": "slider-leg-curl",
+      "harder": "glute-ham-raise"
+    },
+    "glute-ham-raise": {
+      "easier": "slider-leg-curl",
+      "harder": "nordic-curl"
+    },
+    "iso-hamstring-bridge-hold": {
+      "easier": "single-leg-glute-bridge",
+      "harder": "iso-nordic-catch-hold"
+    },
+    "iso-nordic-catch-hold": {
+      "easier": "iso-hamstring-bridge-hold",
+      "harder": "nordic-curl"
+    },
+    "smith-rdl": {
+      "easier": "db-rdl",
+      "harder": "barbell-rdl"
+    },
+    "rack-pull": {
+      "easier": "trap-bar-deadlift",
+      "harder": "conventional-deadlift"
+    },
+    "sumo-deadlift": {
+      "easier": "trap-bar-deadlift",
+      "harder": "conventional-deadlift"
+    },
+    "kettlebell-swing": {
+      "easier": "cable-pull-through",
+      "harder": "plyo-kb-swing-speed"
+    },
+    "plyo-kb-swing-speed": {
+      "easier": "kettlebell-swing",
+      "harder": "plyo-broad-jump"
+    },
+    "glute-back-extension": {
+      "easier": "back-extension-machine",
+      "harder": "back-extension-45"
+    },
+    "reverse-hyper": {
+      "easier": "back-extension-45",
+      "harder": null
+    },
+    "smith-calf-raise": {
+      "easier": "bodyweight-calf-raise",
+      "harder": "standing-calf-raise"
+    },
+    "leg-press-calf-raise": {
+      "easier": "bodyweight-calf-raise",
+      "harder": "standing-calf-raise"
+    },
+    "cable-dorsiflexion": {
+      "easier": "standing-tib-raise",
+      "harder": "tib-bar-raise"
+    },
+    "bear-plank": {
+      "easier": "dead-bug",
+      "harder": "stab-bear-hover-tap"
+    },
+    "stab-bear-hover-tap": {
+      "easier": "bear-plank",
+      "harder": "stab-plank-shoulder-tap"
+    },
+    "long-lever-plank": {
+      "easier": "plank",
+      "harder": "iso-rkc-plank"
+    },
+    "iso-rkc-plank": {
+      "easier": "long-lever-plank",
+      "harder": "ab-wheel-rollout"
+    },
+    "machine-crunch": {
+      "easier": "crunch",
+      "harder": "kneeling-cable-crunch"
+    },
+    "standing-cable-crunch": {
+      "easier": "crunch",
+      "harder": "kneeling-cable-crunch"
+    },
+    "cable-reverse-crunch": {
+      "easier": "reverse-crunch",
+      "harder": "incline-reverse-crunch"
+    },
+    "captains-chair-leg-raise": {
+      "easier": "captains-chair-raise",
+      "harder": "hanging-leg-raise"
+    },
+    "hanging-oblique-raise": {
+      "easier": "hanging-knee-raise",
+      "harder": "toes-to-bar"
+    },
+    "flutter-kicks": {
+      "easier": "dead-bug",
+      "harder": "lying-leg-raise"
+    },
+    "bicycle-crunch": {
+      "easier": "crunch",
+      "harder": "russian-twist"
+    },
+    "russian-twist": {
+      "easier": "bicycle-crunch",
+      "harder": "windshield-wipers"
+    },
+    "windshield-wipers": {
+      "easier": "russian-twist",
+      "harder": "hanging-oblique-raise"
+    },
+    "mountain-climber": {
+      "easier": "plank",
+      "harder": "plyo-mountain-sprint"
+    },
+    "plyo-mountain-sprint": {
+      "easier": "mountain-climber",
+      "harder": null
+    },
+    "iso-side-plank-hold": {
+      "easier": "side-plank",
+      "harder": "side-plank-leg-raise"
+    },
+    "torso-rotation-machine": {
+      "easier": "cable-pallof-press",
+      "harder": "cable-rotation"
+    },
+    "low-high-woodchop": {
+      "easier": "cable-rotation",
+      "harder": "plyo-rotational-medball-throw"
+    },
+    "landmine-rotation": {
+      "easier": "cable-rotation",
+      "harder": "plyo-rotational-medball-throw"
+    },
+    "neck-side-machine": {
+      "easier": "stab-band-neck-control",
+      "harder": "neck-harness"
+    },
+    "iso-neck-flexion-hold": {
+      "easier": "stab-neck-chin-tuck",
+      "harder": "neck-curl"
+    },
+    "plyo-neck-reactive-catch": {
+      "easier": "stab-band-neck-control",
+      "harder": null
+    },
+    "mob-kneeling-tibialis-rock": {
+      "easier": "mob-soleus-wall-drive",
+      "harder": "mob-reverse-nordic-reach"
+    }
+  }
+}

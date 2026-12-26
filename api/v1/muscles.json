@@ -1,0 +1,2340 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "count": 35,
+    "groups": [
+      "Chest",
+      "Shoulders",
+      "Back",
+      "Arms",
+      "Core",
+      "Hips & Glutes",
+      "Upper Legs",
+      "Lower Legs"
+    ]
+  },
+  "groups": [
+    "Chest",
+    "Shoulders",
+    "Back",
+    "Arms",
+    "Core",
+    "Hips & Glutes",
+    "Upper Legs",
+    "Lower Legs"
+  ],
+  "trainGroups": {
+    "chest": {
+      "key": "chest",
+      "label": "Chest",
+      "tier": "main",
+      "muscles": {
+        "mid-lower-chest": 55,
+        "upper-chest": 45
+      }
+    },
+    "back": {
+      "key": "back",
+      "label": "Back",
+      "tier": "main",
+      "muscles": {
+        "lats": 45,
+        "mid-traps": 40,
+        "lower-traps": 15
+      }
+    },
+    "shoulders": {
+      "key": "shoulders",
+      "label": "Shoulders",
+      "tier": "main",
+      "muscles": {
+        "side-delts": 42,
+        "rear-delts": 33,
+        "front-delts": 25
+      }
+    },
+    "biceps": {
+      "key": "biceps",
+      "label": "Biceps",
+      "tier": "main",
+      "muscles": {
+        "biceps-long": 40,
+        "biceps-short": 35,
+        "brachialis": 25
+      }
+    },
+    "triceps": {
+      "key": "triceps",
+      "label": "Triceps",
+      "tier": "main",
+      "muscles": {
+        "triceps-long": 50,
+        "triceps-lateral": 50
+      }
+    },
+    "forearms": {
+      "key": "forearms",
+      "label": "Forearms",
+      "tier": "main",
+      "muscles": {
+        "forearms": 60,
+        "forearm-extensors": 40
+      }
+    },
+    "abs": {
+      "key": "abs",
+      "label": "Abs",
+      "tier": "main",
+      "muscles": {
+        "upper-abs": 40,
+        "lower-abs": 35,
+        "obliques": 25
+      }
+    },
+    "glutes": {
+      "key": "glutes",
+      "label": "Glutes",
+      "tier": "main",
+      "muscles": {
+        "glute-max": 82,
+        "glute-med": 18
+      }
+    },
+    "quads": {
+      "key": "quads",
+      "label": "Quads",
+      "tier": "main",
+      "muscles": {
+        "quads-outer": 38,
+        "quads-inner": 34,
+        "quads-center": 28
+      }
+    },
+    "hamstrings": {
+      "key": "hamstrings",
+      "label": "Hamstrings",
+      "tier": "main",
+      "muscles": {
+        "hamstrings-outer": 50,
+        "hamstrings-inner": 50
+      }
+    },
+    "calves": {
+      "key": "calves",
+      "label": "Calves",
+      "tier": "main",
+      "muscles": {
+        "calves-gastroc": 55,
+        "calves-soleus": 45
+      }
+    },
+    "traps": {
+      "key": "traps",
+      "label": "Upper Traps",
+      "tier": "secondary",
+      "muscles": {
+        "upper-traps": 1
+      }
+    },
+    "lower-back": {
+      "key": "lower-back",
+      "label": "Lower Back",
+      "tier": "secondary",
+      "muscles": {
+        "lower-back": 1
+      }
+    },
+    "adductors": {
+      "key": "adductors",
+      "label": "Inner Thighs",
+      "tier": "secondary",
+      "muscles": {
+        "adductors": 1
+      }
+    },
+    "hip-flexors": {
+      "key": "hip-flexors",
+      "label": "Hip Flexors",
+      "tier": "secondary",
+      "muscles": {
+        "hip-flexors": 1
+      }
+    },
+    "rotator-cuff": {
+      "key": "rotator-cuff",
+      "label": "Rotator Cuff",
+      "tier": "secondary",
+      "muscles": {
+        "rotator-cuff": 1
+      }
+    },
+    "serratus": {
+      "key": "serratus",
+      "label": "Serratus",
+      "tier": "secondary",
+      "muscles": {
+        "serratus": 1
+      }
+    },
+    "tibialis": {
+      "key": "tibialis",
+      "label": "Shins",
+      "tier": "secondary",
+      "muscles": {
+        "tibialis": 1
+      }
+    },
+    "neck": {
+      "key": "neck",
+      "label": "Neck",
+      "tier": "secondary",
+      "muscles": {
+        "neck": 1
+      }
+    }
+  },
+  "muscles": [
+    {
+      "id": "upper-chest",
+      "name": "Upper Chest",
+      "short": "Upper chest",
+      "latin": "Pectoralis major, clavicular part",
+      "group": "Chest",
+      "view": "front",
+      "role": "Brings your arm forward and up.",
+      "tip": "A bench at 30° works best. Steeper than 45° shifts the work to your shoulders.",
+      "trainGroup": "chest",
+      "sources": [
+        "rodriguez",
+        "chaves"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "incline-db-press",
+          "incline-barbell-press",
+          "smith-incline-press",
+          "machine-incline-press",
+          "low-to-high-cable-fly",
+          "incline-db-fly",
+          "reverse-grip-bench",
+          "decline-push-up",
+          "landmine-press",
+          "flat-db-bench-press"
+        ],
+        "plyo": [
+          "plyo-incline-pushup",
+          "plyo-medball-chest-pass",
+          "plyo-medball-overhead-throw",
+          "plyo-clap-pushup",
+          "plyo-push-press-speed"
+        ],
+        "stab": [
+          "stab-half-kneeling-landmine",
+          "stab-single-arm-db-bench",
+          "stab-plank-shoulder-tap"
+        ],
+        "iso": [
+          "iso-incline-press-hold",
+          "iso-pec-fly-stretch-hold",
+          "iso-pushup-bottom-hold",
+          "iso-ohp-mid-hold"
+        ],
+        "mobility": [
+          "mob-wall-pec-opener",
+          "mob-active-chest-opener",
+          "mob-crab-thoracic-reach",
+          "mob-thoracic-open-book",
+          "mob-overhead-wall-slide",
+          "mob-biceps-extension-opener",
+          "mob-bench-lat-opener"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/upper-chest"
+    },
+    {
+      "id": "mid-lower-chest",
+      "name": "Mid & Lower Chest",
+      "short": "Chest",
+      "latin": "Pectoralis major, sternal part",
+      "group": "Chest",
+      "view": "front",
+      "role": "Brings your arm across your body.",
+      "tip": "Flat presses and flies do the job. Machines and free weights build equal muscle.",
+      "trainGroup": "chest",
+      "sources": [
+        "rodriguez",
+        "ace-chest",
+        "haugen"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "barbell-bench-press",
+          "flat-db-bench-press",
+          "machine-chest-press",
+          "pec-deck",
+          "seated-cable-fly",
+          "weighted-chest-dip",
+          "cable-crossover",
+          "decline-bench-press",
+          "weighted-push-up",
+          "deficit-push-up"
+        ],
+        "plyo": [
+          "plyo-clap-pushup",
+          "plyo-medball-chest-pass",
+          "plyo-incline-pushup",
+          "plyo-plyo-dip-pop"
+        ],
+        "stab": [
+          "stab-single-arm-db-bench",
+          "stab-pushup-plus-control",
+          "stab-plank-shoulder-tap"
+        ],
+        "iso": [
+          "iso-pec-fly-stretch-hold",
+          "iso-pushup-bottom-hold",
+          "iso-dip-mid-hold",
+          "iso-incline-press-hold",
+          "iso-serratus-protract-hold"
+        ],
+        "mobility": [
+          "mob-wall-pec-opener",
+          "mob-active-chest-opener",
+          "mob-thoracic-open-book",
+          "mob-prone-scorpion-opener",
+          "mob-crab-thoracic-reach",
+          "mob-deep-squat-sky-reach",
+          "mob-bench-lat-opener",
+          "mob-worlds-greatest-stretch",
+          "mob-controlled-cobra"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/mid-lower-chest"
+    },
+    {
+      "id": "front-delts",
+      "name": "Front Delts",
+      "short": "Front delts",
+      "latin": "Deltoid, anterior part",
+      "group": "Shoulders",
+      "view": "front",
+      "role": "Lifts your arm forward.",
+      "tip": "Works in every press. Overhead pressing trains it hardest.",
+      "trainGroup": "shoulders",
+      "sources": [
+        "campos",
+        "saeterbakken"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "seated-db-ohp",
+          "standing-db-press",
+          "standing-barbell-ohp",
+          "machine-shoulder-press",
+          "smith-shoulder-press",
+          "arnold-press",
+          "kettlebell-press",
+          "handstand-push-up",
+          "push-press",
+          "cable-front-raise"
+        ],
+        "plyo": [
+          "plyo-medball-overhead-throw",
+          "plyo-push-press-speed",
+          "plyo-medball-chest-pass",
+          "plyo-clap-pushup",
+          "plyo-incline-pushup",
+          "plyo-serratus-wall-rebound",
+          "plyo-plyo-dip-pop"
+        ],
+        "stab": [
+          "stab-half-kneeling-landmine",
+          "stab-bottoms-up-kb-press",
+          "stab-waiters-walk",
+          "stab-plank-shoulder-tap",
+          "stab-single-arm-db-bench",
+          "stab-pushup-plus-control",
+          "stab-bear-hover-tap"
+        ],
+        "iso": [
+          "iso-ohp-mid-hold",
+          "iso-pushup-bottom-hold",
+          "iso-incline-press-hold",
+          "iso-serratus-protract-hold",
+          "iso-dip-mid-hold"
+        ],
+        "mobility": [
+          "mob-shoulder-cars",
+          "mob-wall-pec-opener",
+          "mob-crab-thoracic-reach",
+          "mob-active-chest-opener",
+          "mob-biceps-extension-opener",
+          "mob-overhead-wall-slide",
+          "mob-prone-scorpion-opener",
+          "mob-thoracic-open-book",
+          "mob-wrist-flexor-rocks"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/front-delts"
+    },
+    {
+      "id": "side-delts",
+      "name": "Side Delts",
+      "short": "Side delts",
+      "latin": "Deltoid, middle part",
+      "group": "Shoulders",
+      "view": "front",
+      "role": "Lifts your arm out to the side.",
+      "tip": "Lateral raises are the key. Cables and dumbbells give the same growth.",
+      "trainGroup": "shoulders",
+      "sources": [
+        "larsen",
+        "campos"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "cable-lateral-raise",
+          "db-lateral-raise",
+          "behind-back-lateral-raise",
+          "machine-lateral-raise",
+          "leaning-lateral-raise",
+          "cable-upright-row",
+          "standing-db-press",
+          "seated-db-ohp",
+          "machine-shoulder-press",
+          "arnold-press"
+        ],
+        "plyo": [
+          "plyo-lateral-speed-swing",
+          "plyo-push-press-speed",
+          "plyo-high-pull-shrug",
+          "plyo-medball-overhead-throw"
+        ],
+        "stab": [
+          "stab-leaning-side-raise-control",
+          "stab-waiters-walk",
+          "stab-bottoms-up-kb-press",
+          "stab-side-plank-star"
+        ],
+        "iso": [
+          "iso-lateral-raise-hold",
+          "iso-ohp-mid-hold"
+        ],
+        "mobility": [
+          "mob-shoulder-cars",
+          "mob-overhead-wall-slide",
+          "mob-lateral-side-bend-reach",
+          "mob-active-chest-opener",
+          "mob-sleeper-ir-pails"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/side-delts"
+    },
+    {
+      "id": "rear-delts",
+      "name": "Rear Delts",
+      "short": "Rear delts",
+      "latin": "Deltoid, posterior part",
+      "group": "Shoulders",
+      "view": "back",
+      "role": "Pulls your arm back.",
+      "tip": "Arms wide and elbows high. Close-elbow rows hit the lats instead.",
+      "trainGroup": "shoulders",
+      "sources": [
+        "franke",
+        "schoenfeld"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "reverse-pec-deck",
+          "cable-rear-delt-fly",
+          "incline-reverse-fly",
+          "bent-over-reverse-fly",
+          "cable-face-pull",
+          "wide-incline-db-row",
+          "seated-cable-row-wide",
+          "chest-supported-row",
+          "band-pull-apart",
+          "seal-row"
+        ],
+        "plyo": [
+          "plyo-band-pull-snap",
+          "plyo-speed-cable-row",
+          "plyo-prone-y-snap",
+          "plyo-cuff-ball-drop",
+          "plyo-explosive-pullup",
+          "plyo-high-pull-shrug"
+        ],
+        "stab": [
+          "stab-prone-ytw-control",
+          "stab-staggered-single-row",
+          "stab-cuff-90-90-control",
+          "stab-renegade-row"
+        ],
+        "iso": [
+          "iso-reverse-fly-hold",
+          "iso-mid-trap-row-hold",
+          "iso-prone-y-hold",
+          "iso-cuff-er-hold"
+        ],
+        "mobility": [
+          "mob-sleeper-ir-pails",
+          "mob-thread-the-needle",
+          "mob-active-chest-opener",
+          "mob-shoulder-cars",
+          "mob-thoracic-open-book",
+          "mob-deep-squat-sky-reach",
+          "mob-biceps-extension-opener",
+          "mob-worlds-greatest-stretch",
+          "mob-crab-thoracic-reach",
+          "mob-wall-pec-opener"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/rear-delts"
+    },
+    {
+      "id": "rotator-cuff",
+      "name": "Rotator Cuff",
+      "short": "Rotator cuff",
+      "latin": "Infraspinatus, teres minor, supraspinatus, subscapularis",
+      "group": "Shoulders",
+      "view": "back",
+      "role": "Turns your arm and keeps the shoulder joint centred.",
+      "tip": "Light weights, slow reps and never through pain.",
+      "trainGroup": "rotator-cuff",
+      "sources": [
+        "reinold"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "side-lying-external-rotation",
+          "cable-external-rotation",
+          "cable-external-rotation-90",
+          "seated-external-rotation",
+          "cable-internal-rotation",
+          "cable-face-pull",
+          "incline-y-raise",
+          "reverse-pec-deck",
+          "bent-over-reverse-fly",
+          "incline-reverse-fly"
+        ],
+        "plyo": [
+          "plyo-cuff-ball-drop",
+          "plyo-band-pull-snap",
+          "plyo-prone-y-snap",
+          "plyo-serratus-wall-rebound",
+          "plyo-speed-cable-row"
+        ],
+        "stab": [
+          "stab-cuff-90-90-control",
+          "stab-bottoms-up-kb-press",
+          "stab-waiters-walk",
+          "stab-scap-wall-slide",
+          "stab-leaning-side-raise-control",
+          "stab-scapular-pullup",
+          "stab-prone-ytw-control",
+          "stab-pushup-plus-control",
+          "stab-half-kneeling-pulldown",
+          "stab-staggered-single-row"
+        ],
+        "iso": [
+          "iso-cuff-er-hold",
+          "iso-cuff-ir-hold",
+          "iso-prone-y-hold",
+          "iso-lateral-raise-hold",
+          "iso-mid-trap-row-hold",
+          "iso-reverse-fly-hold",
+          "iso-serratus-protract-hold"
+        ],
+        "mobility": [
+          "mob-shoulder-cars",
+          "mob-sleeper-ir-pails",
+          "mob-overhead-wall-slide",
+          "mob-active-chest-opener",
+          "mob-scapular-cars",
+          "mob-wall-pec-opener",
+          "mob-thread-the-needle",
+          "mob-thoracic-open-book",
+          "mob-bench-lat-opener"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/rotator-cuff"
+    },
+    {
+      "id": "upper-traps",
+      "name": "Upper Traps",
+      "short": "Upper traps",
+      "latin": "Trapezius, upper part",
+      "group": "Back",
+      "view": "back",
+      "role": "Lifts your shoulder blades.",
+      "tip": "Shrugs are the most direct way. Heavy carries and deadlifts add a lot.",
+      "trainGroup": "traps",
+      "sources": [
+        "ekstrom"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "barbell-shrug",
+          "dumbbell-shrug",
+          "cable-shrug",
+          "farmers-walk",
+          "cable-upright-row",
+          "snatch-grip-deadlift",
+          "rack-pull",
+          "conventional-deadlift",
+          "overhead-carry",
+          "trap-bar-deadlift"
+        ],
+        "plyo": [
+          "plyo-high-pull-shrug",
+          "plyo-push-press-speed",
+          "plyo-medball-overhead-throw",
+          "plyo-lateral-speed-swing",
+          "plyo-back-ext-throw",
+          "plyo-neck-reactive-catch"
+        ],
+        "stab": [
+          "stab-suitcase-carry",
+          "stab-waiters-walk"
+        ],
+        "iso": [
+          "iso-imtp-shrug-hold",
+          "iso-neck-extension-hold",
+          "iso-lateral-raise-hold"
+        ],
+        "mobility": [
+          "mob-cervical-chin-glide",
+          "mob-scapular-cars",
+          "mob-neck-cars",
+          "mob-shoulder-cars",
+          "mob-jefferson-curl",
+          "mob-lateral-side-bend-reach"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/upper-traps"
+    },
+    {
+      "id": "mid-traps",
+      "name": "Mid Traps & Rhomboids",
+      "short": "Mid traps",
+      "latin": "Trapezius, middle part, and rhomboids",
+      "group": "Back",
+      "view": "back",
+      "role": "Pulls your shoulder blades together.",
+      "tip": "Row with your elbows out and let your shoulder blades move fully.",
+      "trainGroup": "back",
+      "sources": [
+        "ace-back",
+        "ekstrom"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "chest-supported-row",
+          "seal-row",
+          "chest-supported-t-bar",
+          "seated-cable-row-wide",
+          "barbell-row",
+          "wide-incline-db-row",
+          "incline-db-row",
+          "machine-row",
+          "pendlay-row",
+          "inverted-row"
+        ],
+        "plyo": [
+          "plyo-speed-cable-row",
+          "plyo-band-pull-snap",
+          "plyo-prone-y-snap",
+          "plyo-explosive-pullup",
+          "plyo-high-pull-shrug"
+        ],
+        "stab": [
+          "stab-staggered-single-row",
+          "stab-prone-ytw-control",
+          "stab-renegade-row",
+          "stab-scapular-pullup",
+          "stab-scap-wall-slide",
+          "stab-cuff-90-90-control",
+          "stab-half-kneeling-pulldown",
+          "stab-suitcase-carry",
+          "stab-bird-dog"
+        ],
+        "iso": [
+          "iso-mid-trap-row-hold",
+          "iso-reverse-fly-hold",
+          "iso-prone-y-hold",
+          "iso-imtp-shrug-hold",
+          "iso-flexed-arm-hang"
+        ],
+        "mobility": [
+          "mob-scapular-cars",
+          "mob-thread-the-needle",
+          "mob-active-chest-opener",
+          "mob-deep-squat-sky-reach",
+          "mob-thoracic-open-book",
+          "mob-overhead-wall-slide",
+          "mob-segmental-cat-camel",
+          "mob-worlds-greatest-stretch",
+          "mob-wall-pec-opener",
+          "mob-sleeper-ir-pails"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/mid-traps"
+    },
+    {
+      "id": "lower-traps",
+      "name": "Lower Traps",
+      "short": "Lower traps",
+      "latin": "Trapezius, lower part",
+      "group": "Back",
+      "view": "back",
+      "role": "Pulls your shoulder blades down and tilts them up.",
+      "tip": "Arms overhead in a Y is the position that works best.",
+      "trainGroup": "back",
+      "sources": [
+        "ekstrom",
+        "ace-back"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "incline-y-raise",
+          "cable-face-pull",
+          "scapular-pull-up",
+          "barbell-row",
+          "high-cable-row",
+          "chest-supported-row",
+          "pull-up",
+          "pendlay-row",
+          "incline-db-row",
+          "seal-row"
+        ],
+        "plyo": [
+          "plyo-prone-y-snap",
+          "plyo-band-pull-snap",
+          "plyo-speed-cable-row",
+          "plyo-explosive-pullup",
+          "plyo-high-pull-shrug",
+          "plyo-cuff-ball-drop",
+          "plyo-back-ext-throw"
+        ],
+        "stab": [
+          "stab-scapular-pullup",
+          "stab-prone-ytw-control",
+          "stab-scap-wall-slide",
+          "stab-cuff-90-90-control",
+          "stab-half-kneeling-pulldown",
+          "stab-staggered-single-row",
+          "stab-waiters-walk",
+          "stab-bird-dog"
+        ],
+        "iso": [
+          "iso-prone-y-hold",
+          "iso-mid-trap-row-hold",
+          "iso-reverse-fly-hold",
+          "iso-flexed-arm-hang",
+          "iso-lat-pulldown-hold",
+          "iso-dead-hang-grip"
+        ],
+        "mobility": [
+          "mob-overhead-wall-slide",
+          "mob-scapular-cars",
+          "mob-active-chest-opener",
+          "mob-deep-squat-sky-reach",
+          "mob-cervical-chin-glide",
+          "mob-shoulder-cars",
+          "mob-controlled-cobra",
+          "mob-bench-lat-opener",
+          "mob-thread-the-needle",
+          "mob-thoracic-open-book"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lower-traps"
+    },
+    {
+      "id": "lats",
+      "name": "Lats",
+      "short": "Lats",
+      "latin": "Latissimus dorsi",
+      "group": "Back",
+      "view": "back",
+      "role": "Pulls your arm down and back.",
+      "tip": "Vertical pulls lead. Grip width and hand position make little difference.",
+      "trainGroup": "back",
+      "sources": [
+        "ace-back",
+        "andersen"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "pull-up",
+          "neutral-lat-pulldown",
+          "chin-up",
+          "wide-lat-pulldown",
+          "kneeling-single-arm-pulldown",
+          "single-arm-cable-pulldown",
+          "assisted-pull-up",
+          "reverse-grip-pulldown",
+          "machine-high-row",
+          "seated-cable-row"
+        ],
+        "plyo": [
+          "plyo-explosive-pullup",
+          "plyo-medball-slam",
+          "plyo-speed-cable-row"
+        ],
+        "stab": [
+          "stab-half-kneeling-pulldown",
+          "stab-staggered-single-row",
+          "stab-scapular-pullup",
+          "stab-renegade-row"
+        ],
+        "iso": [
+          "iso-lat-pulldown-hold",
+          "iso-flexed-arm-hang",
+          "iso-imtp-shrug-hold",
+          "iso-mid-trap-row-hold",
+          "iso-dead-hang-grip",
+          "iso-lsit-hold"
+        ],
+        "mobility": [
+          "mob-bench-lat-opener",
+          "mob-lateral-side-bend-reach",
+          "mob-overhead-wall-slide",
+          "mob-thread-the-needle",
+          "mob-overhead-triceps-opener",
+          "mob-shoulder-cars",
+          "mob-segmental-cat-camel"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lats"
+    },
+    {
+      "id": "lower-back",
+      "name": "Lower Back",
+      "short": "Lower back",
+      "latin": "Erector spinae",
+      "group": "Back",
+      "view": "back",
+      "role": "Keeps your spine straight and extends it.",
+      "tip": "Heavy hinges and back extensions activate it about equally.",
+      "trainGroup": "lower-back",
+      "sources": [
+        "andersen-hip"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "back-extension-45",
+          "conventional-deadlift",
+          "snatch-grip-deadlift",
+          "back-extension-machine",
+          "barbell-good-morning",
+          "barbell-rdl",
+          "rack-pull",
+          "stiff-leg-deadlift",
+          "trap-bar-deadlift",
+          "reverse-hyper"
+        ],
+        "plyo": [
+          "plyo-back-ext-throw",
+          "plyo-kb-swing-speed",
+          "plyo-high-pull-shrug"
+        ],
+        "stab": [
+          "stab-bird-dog",
+          "stab-suitcase-carry",
+          "stab-single-leg-rdl",
+          "stab-side-plank-star",
+          "stab-single-leg-bridge-march"
+        ],
+        "iso": [
+          "iso-sorensen-back-hold",
+          "iso-imtp-shrug-hold",
+          "iso-side-plank-hold"
+        ],
+        "mobility": [
+          "mob-jefferson-curl",
+          "mob-segmental-cat-camel",
+          "mob-straddle-good-morning",
+          "mob-controlled-cobra",
+          "mob-prone-scorpion-opener",
+          "mob-crab-thoracic-reach",
+          "mob-loaded-pancake",
+          "mob-lateral-side-bend-reach",
+          "mob-deep-squat-pry",
+          "mob-active-pigeon-liftoff"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lower-back"
+    },
+    {
+      "id": "biceps-long",
+      "name": "Biceps, Long Head",
+      "short": "Biceps long",
+      "latin": "Biceps brachii, long head",
+      "group": "Arms",
+      "view": "front",
+      "role": "Bends your elbow. The outer head, which makes the peak.",
+      "tip": "Curls with your arms behind your body stretch it. Growth differs little between good curls.",
+      "trainGroup": "biceps",
+      "sources": [
+        "kassiano-curl",
+        "attarieh",
+        "ace-biceps"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "incline-db-curl",
+          "bayesian-cable-curl",
+          "barbell-curl",
+          "ez-bar-curl",
+          "db-curl",
+          "cable-curl",
+          "drag-curl",
+          "concentration-curl",
+          "incline-hammer-curl",
+          "preacher-curl"
+        ],
+        "plyo": [
+          "plyo-biceps-speed-curl",
+          "plyo-hammer-cable-snap",
+          "plyo-explosive-pullup",
+          "plyo-speed-cable-row"
+        ],
+        "stab": [
+          "stab-single-leg-curl-control",
+          "stab-supinated-preacher-control",
+          "stab-hammer-balance-curl",
+          "stab-half-kneeling-pulldown"
+        ],
+        "iso": [
+          "iso-biceps-90-hold",
+          "iso-flexed-arm-hang",
+          "iso-preacher-short-hold",
+          "iso-hammer-90-hold"
+        ],
+        "mobility": [
+          "mob-biceps-extension-opener",
+          "mob-crab-thoracic-reach",
+          "mob-wall-pec-opener",
+          "mob-overhead-triceps-opener",
+          "mob-wrist-extensor-rocks"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/biceps-long"
+    },
+    {
+      "id": "biceps-short",
+      "name": "Biceps, Short Head",
+      "short": "Biceps short",
+      "latin": "Biceps brachii, short head",
+      "group": "Arms",
+      "view": "front",
+      "role": "Bends your elbow and turns your palm up. The inner head.",
+      "tip": "Curls with your arms in front of your body, such as preacher curls.",
+      "trainGroup": "biceps",
+      "sources": [
+        "kassiano-curl",
+        "zabaleta",
+        "ace-biceps"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "preacher-curl",
+          "machine-preacher-curl",
+          "concentration-curl",
+          "spider-curl",
+          "barbell-curl",
+          "ez-bar-curl",
+          "cable-curl",
+          "db-curl",
+          "high-cable-curl",
+          "incline-db-curl"
+        ],
+        "plyo": [
+          "plyo-biceps-speed-curl",
+          "plyo-explosive-pullup",
+          "plyo-speed-cable-row",
+          "plyo-hammer-cable-snap"
+        ],
+        "stab": [
+          "stab-supinated-preacher-control",
+          "stab-single-leg-curl-control",
+          "stab-half-kneeling-pulldown"
+        ],
+        "iso": [
+          "iso-preacher-short-hold",
+          "iso-flexed-arm-hang",
+          "iso-biceps-90-hold",
+          "iso-hammer-90-hold"
+        ],
+        "mobility": [
+          "mob-biceps-extension-opener",
+          "mob-wall-pec-opener",
+          "mob-active-chest-opener",
+          "mob-overhead-triceps-opener",
+          "mob-crab-thoracic-reach",
+          "mob-wrist-flexor-rocks"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/biceps-short"
+    },
+    {
+      "id": "brachialis",
+      "name": "Brachialis & Brachioradialis",
+      "short": "Brachialis",
+      "latin": "Brachialis and brachioradialis",
+      "group": "Arms",
+      "view": "front",
+      "role": "Bends your elbow in every hand position.",
+      "tip": "It helps in all curls. A neutral or overhand grip gives it a bigger share, though studies are mixed.",
+      "trainGroup": "biceps",
+      "sources": [
+        "coratella"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "db-hammer-curl",
+          "cable-hammer-curl",
+          "incline-hammer-curl",
+          "reverse-ez-curl",
+          "cross-body-hammer-curl",
+          "cable-reverse-curl",
+          "preacher-curl",
+          "machine-preacher-curl",
+          "spider-curl",
+          "chin-up"
+        ],
+        "plyo": [
+          "plyo-hammer-cable-snap",
+          "plyo-biceps-speed-curl",
+          "plyo-explosive-pullup",
+          "plyo-speed-cable-row",
+          "plyo-high-pull-shrug"
+        ],
+        "stab": [
+          "stab-hammer-balance-curl",
+          "stab-single-leg-curl-control",
+          "stab-supinated-preacher-control",
+          "stab-half-kneeling-pulldown",
+          "stab-staggered-single-row"
+        ],
+        "iso": [
+          "iso-hammer-90-hold",
+          "iso-flexed-arm-hang",
+          "iso-preacher-short-hold",
+          "iso-biceps-90-hold",
+          "iso-dead-hang-grip"
+        ],
+        "mobility": [
+          "mob-biceps-extension-opener",
+          "mob-wrist-extensor-rocks",
+          "mob-overhead-triceps-opener",
+          "mob-wrist-flexor-rocks"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/brachialis"
+    },
+    {
+      "id": "triceps-long",
+      "name": "Triceps, Long Head",
+      "short": "Triceps long",
+      "latin": "Triceps brachii, long head",
+      "group": "Arms",
+      "view": "back",
+      "role": "Straightens your elbow and pulls your arm back.",
+      "tip": "Train it overhead: that gave about 40% more triceps growth than pushdowns.",
+      "trainGroup": "triceps",
+      "sources": [
+        "maeo-triceps"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "overhead-cable-ext",
+          "seated-db-overhead-ext",
+          "ez-overhead-extension",
+          "incline-skull-crusher",
+          "skull-crusher",
+          "bodyweight-skull-crusher",
+          "cross-cable-extension",
+          "rope-pushdown",
+          "machine-triceps-ext",
+          "cable-triceps-kickback"
+        ],
+        "plyo": [
+          "plyo-triceps-overhead-snap",
+          "plyo-medball-overhead-throw",
+          "plyo-plyo-dip-pop",
+          "plyo-push-press-speed",
+          "plyo-medball-slam",
+          "plyo-clap-pushup",
+          "plyo-medball-chest-pass"
+        ],
+        "stab": [
+          "stab-triceps-split-overhead",
+          "stab-waiters-walk"
+        ],
+        "iso": [
+          "iso-overhead-triceps-hold",
+          "iso-dip-mid-hold",
+          "iso-lat-pulldown-hold",
+          "iso-ohp-mid-hold"
+        ],
+        "mobility": [
+          "mob-overhead-triceps-opener",
+          "mob-bench-lat-opener",
+          "mob-biceps-extension-opener",
+          "mob-crab-thoracic-reach",
+          "mob-lateral-side-bend-reach",
+          "mob-controlled-cobra"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/triceps-long"
+    },
+    {
+      "id": "triceps-lateral",
+      "name": "Triceps, Lateral Head",
+      "short": "Triceps outer",
+      "latin": "Triceps brachii, lateral and medial heads",
+      "group": "Arms",
+      "view": "back",
+      "role": "Straightens your elbow.",
+      "tip": "Pushdowns, dips and close presses all work well.",
+      "trainGroup": "triceps",
+      "sources": [
+        "ace-triceps",
+        "maeo-triceps"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "cable-triceps-pushdown",
+          "weighted-triceps-dip",
+          "diamond-push-up",
+          "cross-cable-extension",
+          "rope-pushdown",
+          "close-grip-bench",
+          "overhead-cable-ext",
+          "machine-triceps-ext",
+          "skull-crusher",
+          "dip-machine"
+        ],
+        "plyo": [
+          "plyo-plyo-dip-pop",
+          "plyo-clap-pushup",
+          "plyo-triceps-overhead-snap",
+          "plyo-incline-pushup",
+          "plyo-medball-chest-pass",
+          "plyo-medball-overhead-throw",
+          "plyo-push-press-speed"
+        ],
+        "stab": [
+          "stab-triceps-split-overhead",
+          "stab-waiters-walk",
+          "stab-single-arm-db-bench",
+          "stab-plank-shoulder-tap",
+          "stab-half-kneeling-landmine",
+          "stab-renegade-row"
+        ],
+        "iso": [
+          "iso-dip-mid-hold",
+          "iso-pushup-bottom-hold",
+          "iso-overhead-triceps-hold",
+          "iso-ohp-mid-hold",
+          "iso-lsit-hold"
+        ],
+        "mobility": [
+          "mob-overhead-triceps-opener",
+          "mob-crab-thoracic-reach",
+          "mob-biceps-extension-opener",
+          "mob-controlled-cobra",
+          "mob-wrist-flexor-rocks",
+          "mob-wrist-extensor-rocks",
+          "mob-bench-lat-opener"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/triceps-lateral"
+    },
+    {
+      "id": "forearms",
+      "name": "Forearm Flexors",
+      "short": "Forearms",
+      "latin": "Wrist and finger flexors",
+      "group": "Arms",
+      "view": "front",
+      "role": "Bends your wrist and closes your hand.",
+      "tip": "Wrist curls for size, heavy holding for grip strength.",
+      "trainGroup": "forearms",
+      "sources": [],
+      "rankingsByModality": {
+        "strength": [
+          "barbell-wrist-curl",
+          "cable-wrist-curl",
+          "db-wrist-curl",
+          "behind-back-wrist-curl",
+          "farmers-walk",
+          "dead-hang",
+          "suitcase-carry",
+          "wrist-roller",
+          "snatch-grip-deadlift",
+          "conventional-deadlift"
+        ],
+        "plyo": [
+          "plyo-wrist-ball-catch",
+          "plyo-hammer-cable-snap",
+          "plyo-explosive-pullup",
+          "plyo-high-pull-shrug",
+          "plyo-biceps-speed-curl"
+        ],
+        "stab": [
+          "stab-suitcase-carry",
+          "stab-wrist-pronation-control",
+          "stab-bottoms-up-kb-press",
+          "stab-scapular-pullup",
+          "stab-hammer-balance-curl",
+          "stab-waiters-walk",
+          "stab-renegade-row",
+          "stab-single-leg-curl-control",
+          "stab-supinated-preacher-control"
+        ],
+        "iso": [
+          "iso-dead-hang-grip",
+          "iso-imtp-shrug-hold",
+          "iso-flexed-arm-hang",
+          "iso-hammer-90-hold",
+          "iso-mid-trap-row-hold",
+          "iso-biceps-90-hold",
+          "iso-preacher-short-hold",
+          "iso-reverse-wrist-hold"
+        ],
+        "mobility": [
+          "mob-wrist-flexor-rocks",
+          "mob-wrist-extensor-rocks",
+          "mob-jefferson-curl",
+          "mob-crab-thoracic-reach",
+          "mob-sleeper-ir-pails",
+          "mob-controlled-cobra"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/forearms"
+    },
+    {
+      "id": "forearm-extensors",
+      "name": "Forearm Extensors",
+      "short": "Wrist extensors",
+      "latin": "Wrist and finger extensors",
+      "group": "Arms",
+      "view": "back",
+      "role": "Lifts your hand and stabilises your wrist.",
+      "tip": "Small muscles: light weight and many reps.",
+      "trainGroup": "forearms",
+      "sources": [],
+      "rankingsByModality": {
+        "strength": [
+          "reverse-wrist-curl",
+          "wrist-roller",
+          "reverse-ez-curl",
+          "cable-reverse-curl",
+          "farmers-walk",
+          "suitcase-carry",
+          "db-hammer-curl",
+          "cable-hammer-curl",
+          "cross-body-hammer-curl",
+          "incline-hammer-curl"
+        ],
+        "plyo": [
+          "plyo-wrist-ball-catch",
+          "plyo-hammer-cable-snap",
+          "plyo-high-pull-shrug",
+          "plyo-cuff-ball-drop"
+        ],
+        "stab": [
+          "stab-wrist-pronation-control",
+          "stab-hammer-balance-curl",
+          "stab-suitcase-carry",
+          "stab-bottoms-up-kb-press",
+          "stab-waiters-walk",
+          "stab-scapular-pullup"
+        ],
+        "iso": [
+          "iso-reverse-wrist-hold",
+          "iso-hammer-90-hold",
+          "iso-imtp-shrug-hold",
+          "iso-dead-hang-grip",
+          "iso-flexed-arm-hang"
+        ],
+        "mobility": [
+          "mob-wrist-extensor-rocks",
+          "mob-wrist-flexor-rocks",
+          "mob-biceps-extension-opener",
+          "mob-sleeper-ir-pails"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/forearm-extensors"
+    },
+    {
+      "id": "upper-abs",
+      "name": "Upper Abs",
+      "short": "Upper abs",
+      "latin": "Rectus abdominis, upper part",
+      "group": "Core",
+      "view": "front",
+      "role": "Curls your ribs towards your pelvis.",
+      "tip": "Load them like any other muscle. Rollouts and weighted crunches lead.",
+      "trainGroup": "abs",
+      "sources": [
+        "escamilla06",
+        "escamilla10"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "kneeling-cable-crunch",
+          "machine-crunch",
+          "weighted-decline-crunch",
+          "ab-wheel-rollout",
+          "dragon-flag",
+          "standing-cable-crunch",
+          "decline-sit-up",
+          "hanging-leg-raise",
+          "v-up",
+          "bicycle-crunch"
+        ],
+        "plyo": [
+          "plyo-medball-slam",
+          "plyo-explosive-vup",
+          "plyo-mountain-sprint",
+          "plyo-rotational-medball-throw"
+        ],
+        "stab": [
+          "stab-dead-bug",
+          "stab-bear-hover-tap",
+          "stab-renegade-row",
+          "stab-plank-shoulder-tap",
+          "stab-pallof-press",
+          "stab-single-arm-db-bench",
+          "stab-waiters-walk",
+          "stab-pushup-plus-control",
+          "stab-triceps-split-overhead",
+          "stab-bird-dog"
+        ],
+        "iso": [
+          "iso-rkc-plank",
+          "iso-hollow-body-hold",
+          "iso-pallof-static-hold",
+          "iso-lsit-hold",
+          "iso-pushup-bottom-hold",
+          "iso-serratus-protract-hold"
+        ],
+        "mobility": [
+          "mob-controlled-cobra",
+          "mob-crab-thoracic-reach",
+          "mob-segmental-cat-camel",
+          "mob-reverse-nordic-reach",
+          "mob-bench-lat-opener",
+          "mob-jefferson-curl",
+          "mob-supine-active-leg-lower",
+          "mob-lateral-side-bend-reach",
+          "mob-active-couch-stretch",
+          "mob-overhead-wall-slide"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/upper-abs"
+    },
+    {
+      "id": "lower-abs",
+      "name": "Lower Abs",
+      "short": "Lower abs",
+      "latin": "Rectus abdominis, lower part",
+      "group": "Core",
+      "view": "front",
+      "role": "Curls your pelvis towards your ribs.",
+      "tip": "Exercises that lift your pelvis score highest: hanging raises and reverse crunches.",
+      "trainGroup": "abs",
+      "sources": [
+        "escamilla06",
+        "escamilla10"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "hanging-leg-raise",
+          "incline-reverse-crunch",
+          "cable-reverse-crunch",
+          "dragon-flag",
+          "ab-wheel-rollout",
+          "captains-chair-raise",
+          "hanging-oblique-raise",
+          "reverse-crunch",
+          "v-up",
+          "kneeling-cable-crunch"
+        ],
+        "plyo": [
+          "plyo-explosive-vup",
+          "plyo-mountain-sprint",
+          "plyo-tuck-jump",
+          "plyo-medball-slam",
+          "plyo-rotational-medball-throw"
+        ],
+        "stab": [
+          "stab-dead-bug",
+          "stab-bear-hover-tap",
+          "stab-pallof-press",
+          "stab-plank-shoulder-tap",
+          "stab-renegade-row",
+          "stab-kneeling-hip-flexor-march",
+          "stab-bird-dog",
+          "stab-copenhagen-march",
+          "stab-single-leg-bridge-march",
+          "stab-reverse-nordic-control"
+        ],
+        "iso": [
+          "iso-hollow-body-hold",
+          "iso-rkc-plank",
+          "iso-lsit-hold",
+          "iso-pallof-static-hold",
+          "iso-copenhagen-hold"
+        ],
+        "mobility": [
+          "mob-controlled-cobra",
+          "mob-supine-active-leg-lower",
+          "mob-segmental-cat-camel",
+          "mob-reverse-nordic-reach",
+          "mob-active-couch-stretch",
+          "mob-jefferson-curl",
+          "mob-90-90-trail-lift",
+          "mob-frog-adductor-rocks",
+          "mob-lateral-side-bend-reach",
+          "mob-active-pigeon-liftoff"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lower-abs"
+    },
+    {
+      "id": "obliques",
+      "name": "Obliques",
+      "short": "Obliques",
+      "latin": "External and internal obliques",
+      "group": "Core",
+      "view": "front",
+      "role": "Turns and bends your trunk.",
+      "tip": "Rotate against resistance, or resist being turned.",
+      "trainGroup": "abs",
+      "sources": [
+        "escamilla10"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "cable-woodchopper",
+          "hanging-oblique-raise",
+          "torso-rotation-machine",
+          "cable-rotation",
+          "side-bend-45",
+          "side-plank",
+          "low-high-woodchop",
+          "bicycle-crunch",
+          "side-bend",
+          "windshield-wipers"
+        ],
+        "plyo": [
+          "plyo-rotational-medball-throw",
+          "plyo-medball-slam",
+          "plyo-mountain-sprint"
+        ],
+        "stab": [
+          "stab-pallof-press",
+          "stab-renegade-row",
+          "stab-suitcase-carry",
+          "stab-plank-shoulder-tap",
+          "stab-bear-hover-tap",
+          "stab-side-plank-star",
+          "stab-copenhagen-march",
+          "stab-single-arm-db-bench",
+          "stab-staggered-single-row",
+          "stab-half-kneeling-landmine"
+        ],
+        "iso": [
+          "iso-side-plank-hold",
+          "iso-pallof-static-hold",
+          "iso-copenhagen-hold",
+          "iso-rkc-plank",
+          "iso-hollow-body-hold",
+          "iso-glute-med-wall-push"
+        ],
+        "mobility": [
+          "mob-lateral-side-bend-reach",
+          "mob-thoracic-open-book",
+          "mob-prone-scorpion-opener",
+          "mob-deep-squat-sky-reach",
+          "mob-worlds-greatest-stretch",
+          "mob-thread-the-needle",
+          "mob-90-90-trail-lift",
+          "mob-90-90-hip-switches",
+          "mob-shoulder-cars"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/obliques"
+    },
+    {
+      "id": "serratus",
+      "name": "Serratus",
+      "short": "Serratus",
+      "latin": "Serratus anterior",
+      "group": "Core",
+      "view": "front",
+      "role": "Holds your shoulder blade against your ribs and moves it forward.",
+      "tip": "Reach at the end of every push. Pinning your shoulder blades switches it off.",
+      "trainGroup": "serratus",
+      "sources": [
+        "decker",
+        "ekstrom"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "push-up-plus",
+          "landmine-press",
+          "handstand-push-up",
+          "standing-barbell-ohp",
+          "seated-db-ohp",
+          "standing-db-press",
+          "pike-push-up",
+          "arnold-press",
+          "decline-push-up",
+          "push-up"
+        ],
+        "plyo": [
+          "plyo-serratus-wall-rebound",
+          "plyo-medball-chest-pass",
+          "plyo-incline-pushup",
+          "plyo-clap-pushup",
+          "plyo-medball-overhead-throw",
+          "plyo-mountain-sprint",
+          "plyo-push-press-speed",
+          "plyo-plyo-dip-pop"
+        ],
+        "stab": [
+          "stab-pushup-plus-control",
+          "stab-scap-wall-slide",
+          "stab-half-kneeling-landmine",
+          "stab-plank-shoulder-tap",
+          "stab-waiters-walk",
+          "stab-bottoms-up-kb-press",
+          "stab-renegade-row",
+          "stab-bear-hover-tap",
+          "stab-single-arm-db-bench",
+          "stab-triceps-split-overhead"
+        ],
+        "iso": [
+          "iso-serratus-protract-hold",
+          "iso-pushup-bottom-hold",
+          "iso-rkc-plank",
+          "iso-lsit-hold",
+          "iso-ohp-mid-hold",
+          "iso-dip-mid-hold"
+        ],
+        "mobility": [
+          "mob-overhead-wall-slide",
+          "mob-scapular-cars",
+          "mob-segmental-cat-camel",
+          "mob-lateral-side-bend-reach",
+          "mob-shoulder-cars",
+          "mob-bench-lat-opener",
+          "mob-thread-the-needle",
+          "mob-worlds-greatest-stretch",
+          "mob-overhead-triceps-opener",
+          "mob-wrist-flexor-rocks"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/serratus"
+    },
+    {
+      "id": "hip-flexors",
+      "name": "Hip Flexors",
+      "short": "Hip flexors",
+      "latin": "Iliopsoas, sartorius and tensor fasciae latae",
+      "group": "Hips & Glutes",
+      "view": "front",
+      "role": "Lifts your thigh.",
+      "tip": "Go above hip height: that is where they work hardest.",
+      "trainGroup": "hip-flexors",
+      "sources": [],
+      "rankingsByModality": {
+        "strength": [
+          "cable-knee-drive",
+          "hanging-leg-raise",
+          "seated-hip-flexor-lift",
+          "l-sit",
+          "captains-chair-raise",
+          "hanging-oblique-raise",
+          "lying-leg-raise",
+          "v-up",
+          "decline-sit-up",
+          "flutter-kicks"
+        ],
+        "plyo": [
+          "plyo-tuck-jump",
+          "plyo-mountain-sprint",
+          "plyo-explosive-vup",
+          "plyo-sprint-bound",
+          "plyo-box-jump",
+          "plyo-split-squat-jump"
+        ],
+        "stab": [
+          "stab-kneeling-hip-flexor-march",
+          "stab-dead-bug",
+          "stab-reverse-nordic-control",
+          "stab-bear-hover-tap",
+          "stab-copenhagen-march"
+        ],
+        "iso": [
+          "iso-lsit-hold",
+          "iso-hollow-body-hold",
+          "iso-rkc-plank",
+          "iso-copenhagen-hold"
+        ],
+        "mobility": [
+          "mob-active-couch-stretch",
+          "mob-worlds-greatest-stretch",
+          "mob-prone-scorpion-opener",
+          "mob-90-90-trail-lift",
+          "mob-supine-active-leg-lower",
+          "mob-reverse-nordic-reach",
+          "mob-controlled-cobra",
+          "mob-loaded-pancake",
+          "mob-crab-thoracic-reach",
+          "mob-active-pigeon-liftoff"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/hip-flexors"
+    },
+    {
+      "id": "glute-max",
+      "name": "Glute Max",
+      "short": "Glute max",
+      "latin": "Gluteus maximus",
+      "group": "Hips & Glutes",
+      "view": "back",
+      "role": "Straightens your hip.",
+      "tip": "Deep squats and hip thrusts give the same growth. Combine a stretch and a squeeze.",
+      "trainGroup": "glutes",
+      "sources": [
+        "plotkin",
+        "neto",
+        "kubo"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "barbell-hip-thrust",
+          "high-bar-back-squat",
+          "bulgarian-split-squat",
+          "walking-lunge",
+          "step-up",
+          "single-leg-hip-thrust",
+          "db-lunge",
+          "glute-back-extension",
+          "smith-squat",
+          "barbell-rdl"
+        ],
+        "plyo": [
+          "plyo-broad-jump",
+          "plyo-sprint-bound",
+          "plyo-countermovement-jump",
+          "plyo-kb-swing-speed",
+          "plyo-box-jump",
+          "plyo-split-squat-jump",
+          "plyo-depth-jump",
+          "plyo-skater-bound",
+          "plyo-high-pull-shrug",
+          "plyo-back-ext-throw"
+        ],
+        "stab": [
+          "stab-single-leg-bridge-march",
+          "stab-single-leg-rdl",
+          "stab-bulgarian-tempo",
+          "stab-bird-dog",
+          "stab-star-reach",
+          "stab-cossack-control",
+          "stab-slider-hamstring-control",
+          "stab-banded-monster-walk"
+        ],
+        "iso": [
+          "iso-glute-bridge-hold",
+          "iso-split-squat-hold",
+          "iso-imtp-shrug-hold",
+          "iso-sorensen-back-hold",
+          "iso-hamstring-bridge-hold",
+          "iso-glute-med-wall-push",
+          "iso-nordic-catch-hold",
+          "iso-spanish-squat"
+        ],
+        "mobility": [
+          "mob-active-pigeon-liftoff",
+          "mob-90-90-hip-switches",
+          "mob-deep-squat-pry",
+          "mob-worlds-greatest-stretch",
+          "mob-crab-thoracic-reach",
+          "mob-active-couch-stretch",
+          "mob-prone-scorpion-opener",
+          "mob-cossack-shift",
+          "mob-deep-squat-sky-reach",
+          "mob-straddle-good-morning"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/glute-max"
+    },
+    {
+      "id": "glute-med",
+      "name": "Glute Med & Min",
+      "short": "Glute med",
+      "latin": "Gluteus medius and minimus",
+      "group": "Hips & Glutes",
+      "view": "back",
+      "role": "Moves your leg out and keeps your pelvis level.",
+      "tip": "Abduction plus exercises on one leg.",
+      "trainGroup": "glutes",
+      "sources": [
+        "distefano",
+        "boren"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "machine-hip-abduction",
+          "cable-hip-abduction",
+          "side-plank-leg-raise",
+          "side-lying-hip-abduction",
+          "banded-side-walk",
+          "side-plank",
+          "single-leg-rdl",
+          "pistol-squat",
+          "curtsy-lunge",
+          "bulgarian-split-squat"
+        ],
+        "plyo": [
+          "plyo-skater-bound",
+          "plyo-split-squat-jump",
+          "plyo-single-leg-hop",
+          "plyo-sprint-bound",
+          "plyo-rotational-medball-throw"
+        ],
+        "stab": [
+          "stab-side-plank-star",
+          "stab-single-leg-rdl",
+          "stab-banded-monster-walk",
+          "stab-star-reach",
+          "stab-single-leg-bridge-march",
+          "stab-bulgarian-tempo",
+          "stab-waiters-walk",
+          "stab-suitcase-carry",
+          "stab-copenhagen-march",
+          "stab-kneeling-hip-flexor-march"
+        ],
+        "iso": [
+          "iso-glute-med-wall-push",
+          "iso-glute-bridge-hold",
+          "iso-split-squat-hold",
+          "iso-side-plank-hold",
+          "iso-copenhagen-hold",
+          "iso-pallof-static-hold"
+        ],
+        "mobility": [
+          "mob-90-90-trail-lift",
+          "mob-90-90-hip-switches",
+          "mob-active-pigeon-liftoff",
+          "mob-cossack-shift",
+          "mob-deep-squat-pry",
+          "mob-frog-adductor-rocks",
+          "mob-lateral-side-bend-reach",
+          "mob-active-couch-stretch",
+          "mob-thoracic-open-book",
+          "mob-soleus-wall-drive"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/glute-med"
+    },
+    {
+      "id": "quads-outer",
+      "name": "Quads, Outer",
+      "short": "Outer quads",
+      "latin": "Vastus lateralis and intermedius",
+      "group": "Upper Legs",
+      "view": "front",
+      "role": "Straightens your knee.",
+      "tip": "Squats, leg presses and leg extensions all grow it well. Go deep.",
+      "trainGroup": "quads",
+      "sources": [
+        "kinoshita-quad",
+        "kubo"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "hack-squat",
+          "pendulum-squat",
+          "high-bar-back-squat",
+          "leg-press",
+          "barbell-front-squat",
+          "leg-extension",
+          "belt-squat",
+          "smith-squat",
+          "heel-elevated-squat",
+          "bulgarian-split-squat"
+        ],
+        "plyo": [
+          "plyo-countermovement-jump",
+          "plyo-depth-jump",
+          "plyo-box-jump",
+          "plyo-split-squat-jump",
+          "plyo-broad-jump",
+          "plyo-tuck-jump",
+          "plyo-skater-bound"
+        ],
+        "stab": [
+          "stab-bulgarian-tempo",
+          "stab-star-reach",
+          "stab-reverse-nordic-control",
+          "stab-cossack-control",
+          "stab-bear-hover-tap",
+          "stab-banded-monster-walk"
+        ],
+        "iso": [
+          "iso-spanish-squat",
+          "iso-split-squat-hold",
+          "iso-leg-ext-60-hold",
+          "iso-imtp-shrug-hold"
+        ],
+        "mobility": [
+          "mob-reverse-nordic-reach",
+          "mob-active-couch-stretch",
+          "mob-cossack-shift",
+          "mob-deep-squat-pry",
+          "mob-deep-squat-sky-reach",
+          "mob-kneeling-tibialis-rock",
+          "mob-worlds-greatest-stretch",
+          "mob-loaded-pancake",
+          "mob-gastroc-active-pulse",
+          "mob-supine-active-leg-lower"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/quads-outer"
+    },
+    {
+      "id": "quads-center",
+      "name": "Quads, Middle",
+      "short": "Middle quads",
+      "latin": "Rectus femoris",
+      "group": "Upper Legs",
+      "view": "front",
+      "role": "Straightens your knee and lifts your thigh.",
+      "tip": "Squats hardly grow it. Leg extensions do, even more when you lean back.",
+      "trainGroup": "quads",
+      "sources": [
+        "kinoshita-quad",
+        "larsen-rf",
+        "kubo"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "leg-extension",
+          "reverse-nordic",
+          "sissy-squat-machine",
+          "l-sit",
+          "cable-knee-drive",
+          "seated-hip-flexor-lift",
+          "heel-elevated-squat",
+          "hack-squat",
+          "pendulum-squat",
+          "leg-press"
+        ],
+        "plyo": [
+          "plyo-tuck-jump",
+          "plyo-sprint-bound",
+          "plyo-split-squat-jump",
+          "plyo-depth-jump",
+          "plyo-box-jump",
+          "plyo-explosive-vup",
+          "plyo-mountain-sprint",
+          "plyo-countermovement-jump"
+        ],
+        "stab": [
+          "stab-reverse-nordic-control",
+          "stab-star-reach",
+          "stab-bulgarian-tempo",
+          "stab-bear-hover-tap",
+          "stab-kneeling-hip-flexor-march"
+        ],
+        "iso": [
+          "iso-leg-ext-60-hold",
+          "iso-lsit-hold",
+          "iso-spanish-squat",
+          "iso-split-squat-hold",
+          "iso-hollow-body-hold"
+        ],
+        "mobility": [
+          "mob-reverse-nordic-reach",
+          "mob-active-couch-stretch",
+          "mob-supine-active-leg-lower",
+          "mob-prone-scorpion-opener",
+          "mob-loaded-pancake",
+          "mob-kneeling-tibialis-rock",
+          "mob-straddle-good-morning"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/quads-center"
+    },
+    {
+      "id": "quads-inner",
+      "name": "Quads, Inner",
+      "short": "Inner quads",
+      "latin": "Vastus medialis",
+      "group": "Upper Legs",
+      "view": "front",
+      "role": "Straightens your knee. The teardrop above it.",
+      "tip": "Go deep and finish with straight knees.",
+      "trainGroup": "quads",
+      "sources": [
+        "kubo"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "hack-squat",
+          "pendulum-squat",
+          "leg-extension",
+          "high-bar-back-squat",
+          "barbell-front-squat",
+          "leg-press",
+          "belt-squat",
+          "heel-elevated-squat",
+          "smith-squat",
+          "bulgarian-split-squat"
+        ],
+        "plyo": [
+          "plyo-depth-jump",
+          "plyo-split-squat-jump",
+          "plyo-countermovement-jump",
+          "plyo-box-jump",
+          "plyo-broad-jump",
+          "plyo-tuck-jump",
+          "plyo-skater-bound"
+        ],
+        "stab": [
+          "stab-star-reach",
+          "stab-bulgarian-tempo",
+          "stab-cossack-control",
+          "stab-reverse-nordic-control",
+          "stab-bear-hover-tap"
+        ],
+        "iso": [
+          "iso-spanish-squat",
+          "iso-leg-ext-60-hold",
+          "iso-split-squat-hold",
+          "iso-imtp-shrug-hold"
+        ],
+        "mobility": [
+          "mob-reverse-nordic-reach",
+          "mob-cossack-shift",
+          "mob-active-couch-stretch",
+          "mob-deep-squat-pry",
+          "mob-deep-squat-sky-reach",
+          "mob-kneeling-tibialis-rock",
+          "mob-gastroc-active-pulse",
+          "mob-ankle-pails-rails",
+          "mob-soleus-wall-drive"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/quads-inner"
+    },
+    {
+      "id": "adductors",
+      "name": "Adductors",
+      "short": "Adductors",
+      "latin": "Adductor magnus, longus, brevis and gracilis",
+      "group": "Upper Legs",
+      "view": "front",
+      "role": "Pulls your leg in and helps straighten your hip.",
+      "tip": "Deep squats grow them well. The adduction machine isolates them.",
+      "trainGroup": "adductors",
+      "sources": [
+        "serner",
+        "kubo"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "machine-hip-adduction",
+          "copenhagen-plank",
+          "cable-hip-adduction",
+          "high-bar-back-squat",
+          "sumo-db-squat",
+          "cossack-squat",
+          "sumo-deadlift",
+          "lateral-lunge",
+          "box-squat",
+          "belt-squat"
+        ],
+        "plyo": [
+          "plyo-skater-bound",
+          "plyo-split-squat-jump",
+          "plyo-broad-jump",
+          "plyo-sprint-bound"
+        ],
+        "stab": [
+          "stab-copenhagen-march",
+          "stab-cossack-control",
+          "stab-bulgarian-tempo",
+          "stab-star-reach"
+        ],
+        "iso": [
+          "iso-copenhagen-hold",
+          "iso-split-squat-hold",
+          "iso-spanish-squat"
+        ],
+        "mobility": [
+          "mob-cossack-shift",
+          "mob-loaded-pancake",
+          "mob-frog-adductor-rocks",
+          "mob-deep-squat-pry",
+          "mob-straddle-good-morning",
+          "mob-worlds-greatest-stretch",
+          "mob-90-90-hip-switches",
+          "mob-deep-squat-sky-reach",
+          "mob-90-90-trail-lift",
+          "mob-active-pigeon-liftoff"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/adductors"
+    },
+    {
+      "id": "hamstrings-outer",
+      "name": "Hamstrings, Outer",
+      "short": "Outer hamstrings",
+      "latin": "Biceps femoris",
+      "group": "Upper Legs",
+      "view": "back",
+      "role": "Bends your knee and straightens your hip.",
+      "tip": "Combine a leg curl with a hinge: hinges favour this side.",
+      "trainGroup": "hamstrings",
+      "sources": [
+        "maeo-ham",
+        "bourne"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "seated-leg-curl",
+          "barbell-rdl",
+          "stiff-leg-deadlift",
+          "lying-leg-curl",
+          "b-stance-rdl",
+          "glute-ham-raise",
+          "nordic-curl",
+          "barbell-good-morning",
+          "single-leg-rdl",
+          "back-extension-45"
+        ],
+        "plyo": [
+          "plyo-sprint-bound",
+          "plyo-broad-jump",
+          "plyo-kb-swing-speed",
+          "plyo-countermovement-jump",
+          "plyo-depth-jump",
+          "plyo-split-squat-jump",
+          "plyo-high-pull-shrug",
+          "plyo-back-ext-throw"
+        ],
+        "stab": [
+          "stab-slider-hamstring-control",
+          "stab-single-leg-rdl",
+          "stab-single-leg-bridge-march"
+        ],
+        "iso": [
+          "iso-hamstring-bridge-hold",
+          "iso-nordic-catch-hold",
+          "iso-sorensen-back-hold",
+          "iso-imtp-shrug-hold",
+          "iso-glute-bridge-hold"
+        ],
+        "mobility": [
+          "mob-supine-active-leg-lower",
+          "mob-jefferson-curl",
+          "mob-loaded-pancake",
+          "mob-straddle-good-morning",
+          "mob-worlds-greatest-stretch",
+          "mob-active-pigeon-liftoff",
+          "mob-crab-thoracic-reach",
+          "mob-cossack-shift",
+          "mob-gastroc-active-pulse",
+          "mob-prone-scorpion-opener"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/hamstrings-outer"
+    },
+    {
+      "id": "hamstrings-inner",
+      "name": "Hamstrings, Inner",
+      "short": "Inner hamstrings",
+      "latin": "Semitendinosus and semimembranosus",
+      "group": "Upper Legs",
+      "view": "back",
+      "role": "Bends your knee and straightens your hip.",
+      "tip": "Seated leg curls beat lying ones. Nordic curls favour this side.",
+      "trainGroup": "hamstrings",
+      "sources": [
+        "maeo-ham",
+        "bourne"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "seated-leg-curl",
+          "nordic-curl",
+          "lying-leg-curl",
+          "glute-ham-raise",
+          "barbell-rdl",
+          "stiff-leg-deadlift",
+          "b-stance-rdl",
+          "barbell-good-morning",
+          "single-leg-rdl",
+          "back-extension-45"
+        ],
+        "plyo": [
+          "plyo-sprint-bound",
+          "plyo-broad-jump",
+          "plyo-kb-swing-speed",
+          "plyo-depth-jump",
+          "plyo-back-ext-throw",
+          "plyo-countermovement-jump"
+        ],
+        "stab": [
+          "stab-slider-hamstring-control",
+          "stab-single-leg-rdl",
+          "stab-single-leg-bridge-march",
+          "stab-cossack-control"
+        ],
+        "iso": [
+          "iso-nordic-catch-hold",
+          "iso-hamstring-bridge-hold",
+          "iso-sorensen-back-hold",
+          "iso-imtp-shrug-hold",
+          "iso-glute-bridge-hold"
+        ],
+        "mobility": [
+          "mob-loaded-pancake",
+          "mob-supine-active-leg-lower",
+          "mob-straddle-good-morning",
+          "mob-jefferson-curl",
+          "mob-cossack-shift",
+          "mob-worlds-greatest-stretch",
+          "mob-frog-adductor-rocks"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/hamstrings-inner"
+    },
+    {
+      "id": "calves-gastroc",
+      "name": "Gastrocnemius",
+      "short": "Calves",
+      "latin": "Gastrocnemius",
+      "group": "Lower Legs",
+      "view": "back",
+      "role": "Lifts your heel when your knee is straight.",
+      "tip": "Keep your knees straight. Seated raises barely train it.",
+      "trainGroup": "calves",
+      "sources": [
+        "kinoshita-calf"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "standing-calf-raise",
+          "donkey-calf-raise",
+          "smith-calf-raise",
+          "leg-press-calf-raise",
+          "single-leg-calf-raise",
+          "bodyweight-calf-raise",
+          "sled-push"
+        ],
+        "plyo": [
+          "plyo-depth-jump",
+          "plyo-pogo-hop",
+          "plyo-single-leg-hop",
+          "plyo-countermovement-jump",
+          "plyo-broad-jump",
+          "plyo-tuck-jump",
+          "plyo-sprint-bound",
+          "plyo-box-jump",
+          "plyo-split-squat-jump",
+          "plyo-skater-bound"
+        ],
+        "stab": [
+          "stab-single-calf-balance",
+          "stab-single-leg-rdl",
+          "stab-star-reach"
+        ],
+        "iso": [
+          "iso-achilles-standing-hold",
+          "iso-hamstring-bridge-hold",
+          "iso-nordic-catch-hold"
+        ],
+        "mobility": [
+          "mob-gastroc-active-pulse",
+          "mob-ankle-pails-rails",
+          "mob-soleus-wall-drive",
+          "mob-jefferson-curl",
+          "mob-supine-active-leg-lower",
+          "mob-worlds-greatest-stretch",
+          "mob-kneeling-tibialis-rock"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/calves-gastroc"
+    },
+    {
+      "id": "calves-soleus",
+      "name": "Soleus",
+      "short": "Soleus",
+      "latin": "Soleus",
+      "group": "Lower Legs",
+      "view": "back",
+      "role": "Lifts your heel, also with a bent knee.",
+      "tip": "Seated and standing raises grow it equally.",
+      "trainGroup": "calves",
+      "sources": [
+        "kinoshita-calf"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "seated-calf-raise",
+          "standing-calf-raise",
+          "bent-knee-calf-raise",
+          "smith-calf-raise",
+          "seated-db-calf-raise",
+          "leg-press-calf-raise",
+          "donkey-calf-raise",
+          "single-leg-calf-raise",
+          "bodyweight-calf-raise",
+          "sled-push"
+        ],
+        "plyo": [
+          "plyo-single-leg-hop",
+          "plyo-pogo-hop",
+          "plyo-depth-jump",
+          "plyo-countermovement-jump",
+          "plyo-tuck-jump",
+          "plyo-skater-bound",
+          "plyo-sprint-bound",
+          "plyo-shin-snap-hop"
+        ],
+        "stab": [
+          "stab-seated-soleus-balance",
+          "stab-single-calf-balance",
+          "stab-star-reach",
+          "stab-single-leg-rdl",
+          "stab-tibialis-balance-rock",
+          "stab-bulgarian-tempo"
+        ],
+        "iso": [
+          "iso-soleus-seated-hold",
+          "iso-achilles-standing-hold",
+          "iso-split-squat-hold"
+        ],
+        "mobility": [
+          "mob-ankle-pails-rails",
+          "mob-soleus-wall-drive",
+          "mob-gastroc-active-pulse",
+          "mob-deep-squat-pry",
+          "mob-cossack-shift",
+          "mob-deep-squat-sky-reach",
+          "mob-kneeling-tibialis-rock"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/calves-soleus"
+    },
+    {
+      "id": "tibialis",
+      "name": "Shins",
+      "short": "Shins",
+      "latin": "Tibialis anterior and fibularis",
+      "group": "Lower Legs",
+      "view": "front",
+      "role": "Lifts your foot.",
+      "tip": "Few exercises exist, and all of them work. Many reps, full range.",
+      "trainGroup": "tibialis",
+      "sources": [],
+      "rankingsByModality": {
+        "strength": [
+          "tib-bar-raise",
+          "cable-dorsiflexion",
+          "kettlebell-shin-raise",
+          "standing-tib-raise",
+          "seated-shin-raise"
+        ],
+        "plyo": [
+          "plyo-shin-snap-hop",
+          "plyo-pogo-hop",
+          "plyo-single-leg-hop",
+          "plyo-tuck-jump",
+          "plyo-sprint-bound"
+        ],
+        "stab": [
+          "stab-tibialis-balance-rock",
+          "stab-star-reach",
+          "stab-single-calf-balance",
+          "stab-single-leg-rdl",
+          "stab-cossack-control",
+          "stab-seated-soleus-balance"
+        ],
+        "iso": [
+          "iso-tibialis-dorsiflex-hold",
+          "iso-achilles-standing-hold",
+          "iso-soleus-seated-hold",
+          "iso-spanish-squat"
+        ],
+        "mobility": [
+          "mob-kneeling-tibialis-rock",
+          "mob-ankle-pails-rails",
+          "mob-soleus-wall-drive",
+          "mob-deep-squat-pry",
+          "mob-gastroc-active-pulse",
+          "mob-reverse-nordic-reach",
+          "mob-cossack-shift",
+          "mob-deep-squat-sky-reach"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/tibialis"
+    },
+    {
+      "id": "neck",
+      "name": "Neck",
+      "short": "Neck",
+      "latin": "Sternocleidomastoid, scalenes and splenius",
+      "group": "Shoulders",
+      "view": "front",
+      "role": "Moves and stabilises your head.",
+      "tip": "Only direct neck training makes your neck grow.",
+      "trainGroup": "neck",
+      "sources": [
+        "conley"
+      ],
+      "rankingsByModality": {
+        "strength": [
+          "neck-extension",
+          "neck-curl",
+          "neck-harness",
+          "neck-side-machine"
+        ],
+        "plyo": [
+          "plyo-neck-reactive-catch",
+          "plyo-back-ext-throw",
+          "plyo-prone-y-snap"
+        ],
+        "stab": [
+          "stab-neck-chin-tuck",
+          "stab-band-neck-control"
+        ],
+        "iso": [
+          "iso-neck-extension-hold",
+          "iso-neck-flexion-hold",
+          "iso-imtp-shrug-hold"
+        ],
+        "mobility": [
+          "mob-neck-cars",
+          "mob-cervical-chin-glide",
+          "mob-jefferson-curl",
+          "mob-segmental-cat-camel",
+          "mob-scapular-cars"
+        ]
+      },
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/neck"
+    }
+  ]
+}

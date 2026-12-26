@@ -1,7 +1,7 @@
 /**
  * Kinetic Atlas: page logic.
  * The address (#/muscle/…, #/pick/…, #/combo/…, #/exercise/…, #/exercises,
- * #/workout, #/build/…, #/plan/…) decides what is shown; the panel works on its own, also while the 3D view is loading or
+ * #/workout, #/import/…, #/build/…, #/plan/…) decides what is shown; the panel works on its own, also while the 3D view is loading or
  * when a browser cannot show it.
  */
 import { EXERCISES, rankFor } from './data/exercises.js';
@@ -93,8 +93,54 @@ function toggleModality(mod) {
 }
 
 // ---------------------------------------------------------------- address
+function parseImport(raw) {
+  const qIdx = raw.indexOf('?');
+  const itemsStr = (qIdx >= 0 ? raw.slice(0, qIdx) : raw).replace(/\/+$/, '').trim();
+  const queryStr = qIdx >= 0 ? raw.slice(qIdx + 1) : '';
+  let title = '';
+  if (queryStr) {
+    try {
+      title = (new URLSearchParams(queryStr).get('title') || '').trim().slice(0, 80);
+    } catch {
+      title = '';
+    }
+  }
+  const items = [];
+  if (!itemsStr) return { items, title };
+  for (const entry of itemsStr.split(',')) {
+    if (items.length >= 40) break;
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    const [rawId, rawSets, rawRest, ...restParts] = trimmed.split(':');
+    let id = rawId.trim();
+    try { id = decodeURIComponent(id).trim(); } catch { /* keep raw */ }
+    if (!Object.hasOwn(EXERCISES, id)) continue;
+    const parsedSets = rawSets !== undefined && rawSets !== '' ? Number(rawSets) : NaN;
+    const sets = Number.isFinite(parsedSets) ? Math.min(12, Math.max(1, Math.round(parsedSets))) : 3;
+    const item = { id, sets };
+    if (rawRest !== undefined && rawRest !== '') {
+      const parsedRest = Number(rawRest);
+      if (Number.isFinite(parsedRest) && parsedRest >= 30 && parsedRest <= 600) {
+        item.rest = Math.round(parsedRest);
+      }
+    }
+    const rawPart = restParts.join(':');
+    if (rawPart) {
+      try {
+        const part = decodeURIComponent(rawPart).trim().slice(0, 80);
+        if (part) item.part = part;
+      } catch { /* ignore malformed part */ }
+    }
+    items.push(item);
+  }
+  return { items, title };
+}
 function parse() {
   const hash = location.hash.replace(/^#\/?/, ''), [a, b] = hash.split('/');
+  if (a === 'import' || a.startsWith('import?')) {
+    const raw = a === 'import' ? hash.slice(a.length + 1) : hash.slice('import'.length);
+    return { mode: 'import', id: '', ...parseImport(raw) };
+  }
   if (a === 'pick' || a === 'combo') { const sel = readSel(b); return a === 'combo' && sel.length ? { mode: 'combo', id: keyOf(sel), sel } : { mode: 'pick', id: '', sel }; }
   if (a === 'muscle' && Object.hasOwn(MUSCLES, b)) return { mode: 'muscle', id: b }; if (a === 'exercise' && Object.hasOwn(EXERCISES, b)) return { mode: 'exercise', id: b };
   if (a === 'build' || a === 'plan') { const cfg = b ? readPlan(hash.slice(a.length + 1)) : S.cfg; return a === 'plan' && cfg.parts.some((p) => p.length) ? { mode: 'plan', id: writePlan(cfg), cfg } : { mode: 'build', id: '', cfg }; }
@@ -104,7 +150,23 @@ function parse() {
 const here = (path) => history.replaceState(null, '', `#/${path}`);
 const TAB = { library: 'library', workout: 'workout', build: 'workout', plan: 'workout' };
 function route(first) {
-  const r = parse(), was = { mode: S.mode, id: S.id }; if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
+  let r = parse();
+  const was = { mode: S.mode, id: S.id };
+  let importNotice = null;
+  if (r.mode === 'import') {
+    const { items, title } = r;
+    if (items.length > 0) {
+      const had = Workout.items.length > 0;
+      const undo = Workout.load(items);
+      const label = `${items.length} ${items.length === 1 ? 'exercise' : 'exercises'}`;
+      importNotice = [title ? `Loaded “${title}” (${label})` : `Loaded ${label}`, had ? undo : null];
+    } else {
+      importNotice = ['Could not load workout link', null];
+    }
+    here('workout');
+    r = { mode: 'workout', id: '' };
+  }
+  if (!first) S.pos[`${was.mode}/${was.id}`] = scroll.scrollTop; Object.assign(S, r);
   S.heatFocus = null; S.heatHover = null;
   if (r.mode === 'combo') S.combo = r.id; else if (r.mode !== 'exercise') S.combo = '';
   if (r.mode === 'plan') {
@@ -127,6 +189,7 @@ function route(first) {
   $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (TAB[r.mode] || (S.list ? S.list.tab || 'workout' : 'atlas')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const name = r.mode === 'muscle' ? MUSCLES[r.id].name : r.mode === 'combo' ? r.sel.map(([m]) => MUSCLES[m].short).join(' + ') : r.mode === 'exercise' ? EXERCISES[r.id].name : { library: 'All exercises', workout: 'Your workout', pick: 'Pick muscles', build: 'Build a workout', plan: `${S.cfg.min} min workout` }[r.mode]; document.title = name ? `${name} · Kinetic Atlas` : 'Kinetic Atlas';
   if (!first) $('h1', page)?.focus({ preventScroll: true }); if (ready) show(was);
+  if (importNotice) toast(...importNotice);
 }
 /** The way back from an exercise is the list it was opened from: a workout, all exercises, several muscles together, or one. Paging only works inside that list. */
 function trail() {

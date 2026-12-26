@@ -1,0 +1,779 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kinetic Atlas Public Static JSON API",
+    "version": "1.0.0",
+    "summary": "Read-only static JSON API for Kinetic Atlas’s 474-exercise, 35-muscle, 5-modality biomechanics library and workout deep-link contract.",
+    "description": "Static GitHub Pages JSON API serving Kinetic Atlas’s exercise catalog, muscle atlas, modalities, Sport & Goal presets, and biomechanical progressions.\n\n### Interactive Web App Deep Links\n- **Exercise 3D View**: `https://axelsledz-afk.github.io/kinetic-atlas/#/exercise/{id}`\n- **Muscle Ranking View**: `https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/{muscleId}`\n- **Multi-Muscle Combo**: `https://axelsledz-afk.github.io/kinetic-atlas/#/combo/{muscle1}+{muscle2}:{weight}`\n- **Generated Workout Plan**: `https://axelsledz-afk.github.io/kinetic-atlas/#/plan/{minutes}/{part1}[/{part2}][?mod=strength+mobility&gear=all&v=0]`\n- **Custom Workout 1-Click Import**: `https://axelsledz-afk.github.io/kinetic-atlas/#/import/{item1},{item2},...[?title={encodedTitle}]`\n  - Each item: `{id}:{sets}`, `{id}:{sets}:{rest}`, or `{id}:{sets}:{rest}:{encodedPart}` (`sets` 1–12, `rest` 0 or 30–600 s, `part` max 80 chars, max 40 items)."
+  },
+  "servers": [
+    {
+      "url": "https://axelsledz-afk.github.io/kinetic-atlas",
+      "description": "GitHub Pages production host"
+    }
+  ],
+  "x-deep-link-spec": {
+    "baseUrl": "https://axelsledz-afk.github.io/kinetic-atlas/",
+    "routes": {
+      "exercise": {
+        "template": "https://axelsledz-afk.github.io/kinetic-atlas/#/exercise/{id}",
+        "example": "https://axelsledz-afk.github.io/kinetic-atlas/#/exercise/barbell-rdl"
+      },
+      "muscle": {
+        "template": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/{muscleId}",
+        "example": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/glute-max"
+      },
+      "combo": {
+        "template": "https://axelsledz-afk.github.io/kinetic-atlas/#/combo/{muscle1}+{muscle2}:{weight}",
+        "example": "https://axelsledz-afk.github.io/kinetic-atlas/#/combo/lats+biceps-long:2"
+      },
+      "plan": {
+        "template": "https://axelsledz-afk.github.io/kinetic-atlas/#/plan/{minutes}/{part1}[/{part2}][?mod={mods}&gear={gear}&v={version}]",
+        "example": "https://axelsledz-afk.github.io/kinetic-atlas/#/plan/45/quads+hamstrings+glutes+calves+abs?mod=plyo+stab+strength",
+        "parameters": {
+          "minutes": "Integer 10..180 (rounded to multiples of 5)",
+          "parts": "1 or 2 \"+\"-joined lists of TRAIN group keys or single muscle IDs",
+          "mod": "Optional \"+\"-joined modality IDs (default strength)",
+          "gear": "Optional equipment filter: all, machines, free, dumbbells, body",
+          "v": "Optional variation seed 0..999"
+        }
+      },
+      "import": {
+        "template": "https://axelsledz-afk.github.io/kinetic-atlas/#/import/{item1},{item2},...[?title={encodedTitle}]",
+        "itemFormat": "{id}:{sets} | {id}:{sets}:{rest} | {id}:{sets}:{rest}:{encodedPart}",
+        "example": "https://axelsledz-afk.github.io/kinetic-atlas/#/import/mob-thoracic-open-book:2:45:Warm-Up,barbell-rdl:4:120:Strength,stab-pallof-press:3:0:Finisher?title=Athletic%20Posterior%20Chain",
+        "rules": {
+          "id": "Valid Kinetic Atlas exercise ID",
+          "sets": "Integer 1..12 (defaults to 3 if omitted)",
+          "rest": "Optional custom rest in seconds (30..600); omit or pass 0 to use exercise default rest",
+          "part": "Optional URI-encoded section heading (max 80 chars); pass rest=0 if using default rest with a part label",
+          "title": "Optional URI-encoded query parameter ?title=... (max 80 chars)",
+          "maxItems": 40
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/atlas.json": {
+      "get": {
+        "operationId": "getAtlas",
+        "summary": "Complete Kinetic Atlas catalog bundle",
+        "description": "Returns metadata, deep-link spec, modalities, groups, muscles, builder groups, equipment filters, presets, templates, sources, progressions, and all 474 exercises.",
+        "responses": {
+          "200": {
+            "description": "Complete catalog JSON bundle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasBundle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercises.json": {
+      "get": {
+        "operationId": "listExercises",
+        "summary": "All 474 exercises across all 5 modalities",
+        "responses": {
+          "200": {
+            "description": "Exercise catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "exercises"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "type": "object"
+                    },
+                    "exercises": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Exercise"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/muscles.json": {
+      "get": {
+        "operationId": "listMuscles",
+        "summary": "All 35 muscles, anatomical groups, and builder trainGroups",
+        "responses": {
+          "200": {
+            "description": "Muscle catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "groups",
+                    "trainGroups",
+                    "muscles"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "type": "object"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "trainGroups": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/TrainGroup"
+                      }
+                    },
+                    "muscles": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Muscle"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modalities.json": {
+      "get": {
+        "operationId": "listModalities",
+        "summary": "All 5 training modalities with theme tokens and KPI labels",
+        "responses": {
+          "200": {
+            "description": "Modality definitions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "modalityIds",
+                    "modalities"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "type": "object"
+                    },
+                    "modalityIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "modalities": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Modality"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/presets.json": {
+      "get": {
+        "operationId": "listPresets",
+        "summary": "All 5 Sport & Goal presets, quick templates, durations, and equipment filters",
+        "responses": {
+          "200": {
+            "description": "Presets and builder configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "presets",
+                    "templates",
+                    "defaultDurations",
+                    "gearFilters",
+                    "trainGroups"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "type": "object"
+                    },
+                    "presets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SportPreset"
+                      }
+                    },
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "defaultDurations": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "gearFilters": {
+                      "type": "object"
+                    },
+                    "trainGroups": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progressions.json": {
+      "get": {
+        "operationId": "listProgressions",
+        "summary": "Easier/harder biomechanical progression map for all 474 exercises",
+        "responses": {
+          "200": {
+            "description": "Progression graph",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "meta",
+                    "progressions"
+                  ],
+                  "properties": {
+                    "meta": {
+                      "type": "object"
+                    },
+                    "progressions": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/ProgressionStep"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSpec",
+        "summary": "OpenAPI 3.1.0 schema for Kinetic Atlas static JSON API",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1.0 specification document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AtlasBundle": {
+        "type": "object",
+        "required": [
+          "meta",
+          "deepLinkSpec",
+          "modalities",
+          "groups",
+          "muscles",
+          "trainGroups",
+          "gearFilters",
+          "presets",
+          "progressions",
+          "exercises"
+        ],
+        "properties": {
+          "meta": {
+            "type": "object"
+          },
+          "deepLinkSpec": {
+            "type": "object"
+          },
+          "modalities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Modality"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "muscles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            }
+          },
+          "trainGroups": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TrainGroup"
+            }
+          },
+          "gearFilters": {
+            "type": "object"
+          },
+          "presets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SportPreset"
+            }
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sources": {
+            "type": "object"
+          },
+          "progressions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProgressionStep"
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exercise"
+            }
+          }
+        }
+      },
+      "Modality": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "short",
+          "tagline",
+          "colors",
+          "scoreLabel",
+          "liveLabel",
+          "kpiLabels",
+          "exerciseCount"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "plyo",
+              "stab",
+              "iso",
+              "mobility"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "short": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "colors": {
+            "type": "object",
+            "properties": {
+              "hex": {
+                "type": "string"
+              },
+              "soft": {
+                "type": "string"
+              },
+              "deep": {
+                "type": "string"
+              },
+              "labelText": {
+                "type": "string"
+              }
+            }
+          },
+          "scoreLabel": {
+            "type": "string"
+          },
+          "liveLabel": {
+            "type": "string"
+          },
+          "kpiLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exerciseCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "Muscle": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "short",
+          "latin",
+          "group",
+          "view",
+          "role",
+          "tip",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "short": {
+            "type": "string"
+          },
+          "latin": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "tip": {
+            "type": "string"
+          },
+          "trainGroup": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rankingsByModality": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "TrainGroup": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "tier",
+          "muscles"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "main",
+              "secondary"
+            ]
+          },
+          "muscles": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "SportPreset": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "hint",
+          "mods",
+          "keys"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "mods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "strength",
+                "plyo",
+                "stab",
+                "iso",
+                "mobility"
+              ]
+            }
+          },
+          "keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ProgressionStep": {
+        "type": "object",
+        "required": [
+          "easier",
+          "harder"
+        ],
+        "properties": {
+          "easier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "harder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Exercise": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "mod",
+          "category",
+          "gear",
+          "dose",
+          "rest",
+          "load",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mod": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "plyo",
+              "stab",
+              "iso",
+              "mobility"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Push",
+              "Pull",
+              "Legs",
+              "Core"
+            ]
+          },
+          "gear": {
+            "type": "string"
+          },
+          "gearGroup": {
+            "type": "string"
+          },
+          "liveMode": {
+            "type": "string"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "rest": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "load": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "topMuscles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "muscle": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "muscleRoles": {
+            "type": "object",
+            "properties": {
+              "primary": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "synergists": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "metaItems": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "mistakes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "similar": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "progressions": {
+            "$ref": "#/components/schemas/ProgressionStep"
+          },
+          "timer": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "rest",
+                  "hold"
+                ]
+              },
+              "seconds": {
+                "type": "integer"
+              },
+              "restSeconds": {
+                "type": "integer"
+              },
+              "holdSeconds": {
+                "type": "integer"
+              },
+              "prepDefault": {
+                "type": "boolean"
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    }
+  }
+}

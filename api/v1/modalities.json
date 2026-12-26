@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "count": 5
+  },
+  "modalityIds": [
+    "strength",
+    "plyo",
+    "stab",
+    "iso",
+    "mobility"
+  ],
+  "modalities": [
+    {
+      "id": "strength",
+      "label": "Strength",
+      "short": "Strength",
+      "tagline": "Mechanical tension & progressive overload",
+      "colors": {
+        "hex": "#f43f5e",
+        "soft": "#fda4af",
+        "deep": "#7c182c",
+        "labelText": "#fda4af"
+      },
+      "scoreLabel": "Tension score",
+      "liveLabel": "tension",
+      "kpiLabels": [
+        "Peak EMG",
+        "Hypertrophy",
+        "Sets × Reps"
+      ],
+      "exerciseCount": 320
+    },
+    {
+      "id": "plyo",
+      "label": "Plyometrics",
+      "short": "Plyo",
+      "tagline": "Explosive impulse, elastic recoil & landing mechanics",
+      "colors": {
+        "hex": "#00e5ff",
+        "soft": "#7df4ff",
+        "deep": "#0a4c5e",
+        "labelText": "#7df4ff"
+      },
+      "scoreLabel": "Explosive impulse",
+      "liveLabel": "impulse",
+      "kpiLabels": [
+        "SSC & contact",
+        "Force & landing",
+        "Contacts & rest"
+      ],
+      "exerciseCount": 36
+    },
+    {
+      "id": "stab",
+      "label": "Stabilization",
+      "short": "Stabilize",
+      "tagline": "Joint alignment, anti-rotation & neuromuscular control",
+      "colors": {
+        "hex": "#10b981",
+        "soft": "#6ee7b7",
+        "deep": "#0b4f3a",
+        "labelText": "#6ee7b7"
+      },
+      "scoreLabel": "Control score",
+      "liveLabel": "stability",
+      "kpiLabels": [
+        "Control plane",
+        "Balance demand",
+        "Tempo & breath"
+      ],
+      "exerciseCount": 40
+    },
+    {
+      "id": "iso",
+      "label": "Isometrics",
+      "short": "Isometric",
+      "tagline": "Static joint-angle tension & tendon stiffness",
+      "colors": {
+        "hex": "#f59e0b",
+        "soft": "#fcd34d",
+        "deep": "#6b3a07",
+        "labelText": "#fcd34d"
+      },
+      "scoreLabel": "Static load",
+      "liveLabel": "hold tension",
+      "kpiLabels": [
+        "Joint angle",
+        "Hold & effort",
+        "Tissue target"
+      ],
+      "exerciseCount": 40
+    },
+    {
+      "id": "mobility",
+      "label": "Mobility",
+      "short": "Mobility",
+      "tagline": "Active flexibility, joint ROM & end-range control",
+      "colors": {
+        "hex": "#a855f7",
+        "soft": "#d8b4fe",
+        "deep": "#581c87",
+        "labelText": "#d8b4fe"
+      },
+      "scoreLabel": "ROM & control",
+      "liveLabel": "mobility",
+      "kpiLabels": [
+        "Target joint & ROM",
+        "End-range focus",
+        "Breathing & hold"
+      ],
+      "exerciseCount": 38
+    }
+  ]
+}

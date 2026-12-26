@@ -76,6 +76,58 @@ Plain HTML, CSS and ES modules with [three.js](https://threejs.org).
 
 **After any change:** raise the number after `v=` everywhere in `index.html`. Browsers then load the new files at once and never mix them with old ones. A new script file also gets its own line in the list there.
 
+## Public JSON API, Local MCP Server & Workout Deep Links
+
+### Public Static JSON API (`api/v1/`)
+
+All 474 exercises, 35 muscles, 5 training modalities, 5 Sport & Goal presets, and biomechanical progressions are published as static JSON files on GitHub Pages under `https://axelsledz-afk.github.io/kinetic-atlas/api/v1/`:
+
+| Endpoint | Contents |
+| --- | --- |
+| `api/v1/atlas.json` | Complete catalog bundle (metadata, deep-link spec, modalities, muscles, presets, progressions, sources, and all 474 exercises) |
+| `api/v1/exercises.json` | All 474 exercises with muscle load scores, primary/synergist roles, modality KPIs, cues, mistakes, progressions, similar exercises, and timer specs |
+| `api/v1/muscles.json` | All 35 muscles with Latin names, anatomical groups, `TRAIN` builder keys, and per-modality top rankings |
+| `api/v1/modalities.json` | All 5 modalities (`strength`, `plyo`, `stab`, `iso`, `mobility`) with colors, score labels, and KPI labels |
+| `api/v1/presets.json` | All 5 Sport & Goal presets, templates, durations, and equipment filters |
+| `api/v1/progressions.json` | Direct `easier` / `harder` biomechanical progression map |
+| `api/v1/openapi.json` | OpenAPI 3.1.0 specification |
+
+Regenerate all static JSON files after editing `js/data/*` with:
+
+```bash
+node scripts/build-api.mjs
+```
+
+### Local MCP Server (`mcp/server.mjs`)
+
+`mcp/server.mjs` is a zero-dependency Node.js ES module implementing a Model Context Protocol (MCP) stdio server (JSON-RPC 2.0) directly on top of Kinetic Atlas's data and planner modules:
+
+```json
+{
+  "mcpServers": {
+    "kinetic-atlas": {
+      "command": "node",
+      "args": ["/absolute/path/to/kinetic-atlas/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+- **Resources:** `kinetic-atlas://summary`, `kinetic-atlas://muscles`, `kinetic-atlas://modalities`, `kinetic-atlas://presets`.
+- **Tools:** `list_muscles`, `list_modalities_and_presets`, `search_exercises`, `get_exercise`, `rank_for_muscle`, `generate_workout`, `create_custom_workout`, and `analyze_workout`.
+
+### Custom Workout Deep Links (`#/import/...`)
+
+External apps and AI assistants can generate 1-click links that load any custom workout directly into **Your workout** (with 3D muscle heatmap, set-completion dots, and Rest/Hold timer):
+
+```text
+https://axelsledz-afk.github.io/kinetic-atlas/#/import/<item1>,<item2>,...[?title=<encodedTitle>]
+```
+
+- Each item uses `<id>:<sets>`, `<id>:<sets>:<rest>`, or `<id>:<sets>:<rest>:<encodedPart>`.
+- `sets`: integer `1–12` (default `3`); `rest`: `0` (exercise default) or `30–600` seconds; `part`: optional URI-encoded section heading (max 80 chars, up to 40 items).
+- Example: `#/import/mob-thoracic-open-book:2:45:Warm-Up,barbell-rdl:4:120:Strength,stab-pallof-press:3:0:Finisher?title=Posterior%20Chain`
+
 ## Credits
 
 - **Anatomical model:** adapted from [Écorché](https://github.com/Charleeh/ecorche), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. The adapted files in `assets/` carry the same CC BY-SA 4.0 licence; see `assets/LICENSE-model.md`.
