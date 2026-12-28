@@ -345,4 +345,38 @@ export default (X) => {
     'Roll the weight up and slowly back down. Works both sides of your forearms.',
     ['hands|Roll with one hand after the other.', 'elbows|Arms straight in front of you.', 'shoulders|Rest your arms on a rack if your shoulders give out first.'],
     ['Letting the weight drop on the way down.', 'Turning with your whole arm.']);
+
+  // --- expanded pull ---
+  X('kelso-shrug', 'Incline Chest-Supported Kelso Shrug', 'Dumbbells', 'kelsoShrug', {}, 'mid-traps:94 lower-traps:82 rear-delts:64 upper-traps:52 forearms:54', '3–4 × 10–15', '90 s',
+    'Heavy horizontal shrugs on an incline bench isolate the mid and lower traps without your arms or lower back fatiguing first.',
+    ['chest|Keep your chest flat against a 35–40° incline bench.', 'elbows|Leave your arms hanging straight: never bend your elbows to row.', 'upperback|Let your shoulder blades spread wide at the bottom, then squeeze them together and pause.'],
+    ['Bending your elbows and turning it into a short row.', 'Shrugging up towards your ears instead of pulling your blades back.']);
+  X('cable-y-raise', 'Standing Cable Y-Raise', 'Cables', 'cableYRaise', {}, 'lower-traps:93 rear-delts:76 mid-traps:74 rotator-cuff:68 side-delts:52 serratus:44', '3 × 12–15', '60–75 s',
+    'Crossed low cables keep steady tension on the lower traps and rear delts from the very bottom of the Y-shaped arc.',
+    ['hands|Cross the low cables in front of your thighs and lead with your thumbs back.', 'shoulders|Sweep up and out into a wide Y while keeping your shoulders away from your ears.', 'core|Stand tall and brace so your lower back stays still.'],
+    ['Leaning back to heave the cables overhead.', 'Pulling straight out to the sides instead of into an angled Y.']);
+  X('cable-pullover', 'Kneeling Cable Pullover', 'Cable', 'kneelPullover', {}, 'lats:89 serratus:62 triceps-long:56 upper-abs:42 lower-traps:44 mid-lower-chest:32', '3–4 × 10–15', '75 s',
+    'Kneeling under a high pulley stretches the lats further overhead than standing pulldowns while isolating shoulder extension.',
+    ['elbows|Keep a slight, fixed bend in your elbows from full stretch to finish.', 'shoulders|Reach long overhead to stretch your lats, then sweep the bar down to your thighs.', 'core|Keep your ribs down and hips steady over your knees.'],
+    ['Bending your elbows into a triceps pushdown.', 'Sitting back onto your heels to use body weight.']);
+  X('gorilla-row', 'Alternating Kettlebell Gorilla Row', 'Kettlebell', 'gorillaRow', {}, 'lats:85 mid-traps:84 lower-back:76 rear-delts:68 forearms:64 lower-traps:64 brachialis:58 obliques:54 hamstrings-outer:46 hamstrings-inner:46 glute-max:44 biceps-long:44 biceps-short:44', '3–4 × 8–12 / side', '90 s',
+    'Pushing down into the grounded kettlebell braces your spine while the other arm rows through a strong anti-rotation pull.',
+    ['feet|Take a wide stance with both kettlebells between your feet.', 'lowerback|Hinge flat-backed and push firmly down into the resting handle.', 'elbows|Row the working bell back towards your hip without twisting your shoulders.'],
+    ['Rounding your lower back to reach the handles.', 'Twisting your torso up on every pull.']);
+  X('zottman-curl', 'Dumbbell Zottman Curl', 'Dumbbells', 'zottmanCurl', {}, 'brachialis:90 forearm-extensors:86 biceps-short:85 biceps-long:84 forearms:64', '3 × 8–12', '75–90 s',
+    'Curling palms-up trains the biceps at full strength, then flipping palms-down overloads the brachialis and forearm extensors on the way down.',
+    ['hands|Curl up with palms facing up, then rotate palms down at the top.', 'wrists|Keep your wrists straight during the slow palms-down lowering.', 'elbows|Pin your elbows beside your ribs the whole set.'],
+    ['Dropping the dumbbells quickly on the palms-down eccentric.', 'Swinging your hips to start the curl.']);
+  X('cable-reverse-wrist-curl', 'Cable Reverse Wrist Curl', 'Cable', 'cableRevWrist', {}, 'forearm-extensors:93 forearms:24 brachialis:32', '3 × 15–20', '60 s',
+    'A low cable loads the back of your forearms smoothly through the full wrist range without dropping off at the bottom.',
+    ['elbows|Rest your forearms firmly along your thighs with palms facing down.', 'wrists|Lower slowly into full flexion, then lift your knuckles as high as you can.', 'hands|Keep a steady grip without curling your arms.'],
+    ['Lifting your forearms off your thighs to help.', 'Using too much weight and rushing the lowering.']);
+  X('suspension-face-pull', 'Suspension Face Pull', 'Suspension trainer', 'suspFacePull', {}, 'rear-delts:86 rotator-cuff:84 mid-traps:84 lower-traps:78 forearms:44 upper-abs:34 brachialis:36', '3 × 12–15', '60–75 s',
+    'Pulling high and wide on suspension straps builds rear delts, external rotators and upper back using only bodyweight.',
+    ['core|Hold one straight line from heels to head as you lean back.', 'elbows|Pull your elbows high and wide to shoulder height.', 'hands|Finish with your knuckles beside your ears and shoulder blades squeezed.'],
+    ['Dropping your elbows low into a regular suspension row.', 'Letting your hips sag or stepping so steep that you lose form.']);
+  X('kettlebell-high-pull', 'Kettlebell High Pull', 'Kettlebell', 'kbHighPull', {}, 'upper-traps:86 rear-delts:72 side-delts:70 glute-max:72 forearms:66 mid-traps:64 hamstrings-outer:56 hamstrings-inner:54 lower-back:60', '3–4 × 8–12', '90 s',
+    'Combines a crisp hip drive with a high-elbow pull to load the upper traps, rear delts and posterior chain together.',
+    ['hips|Hinge back cleanly, then drive your hips tall to launch the bell.', 'elbows|Lead with your elbows high and wide up to shoulder height.', 'shoulders|Finish with the bell near your upper chest and ribs braced.'],
+    ['Squatting straight down instead of hinging at the hips.', 'Letting your wrists bend or shrugging before your hips extend.']);
 };

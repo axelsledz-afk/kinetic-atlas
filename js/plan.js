@@ -60,9 +60,9 @@ export const TIMES = [20, 30, 45, 60, 75, 90];
 export const KIT = {
   all: ['Everything', () => true],
   machines: ['Machines and cables', (e) => /Machines|Cables/.test(gearOf(e))],
-  free: ['Free weights', (e) => /Barbell|Dumbbells|Kettlebell/.test(gearOf(e)) || /Medicine ball|Band|Plyo box|Tib bar|Sliders|Dowel|Plate|Wall/i.test(e.gear) || (e.mod === 'mobility' && gearOf(e) === 'Bodyweight')],
-  dumbbells: ['Dumbbells only', (e) => gearOf(e) === 'Dumbbells' || /^(Bodyweight|Bench|Step|Band|Plyo box|Dowel|Plate|Wall|Mat|Floor)$/i.test(e.gear) || (e.mod === 'mobility' && /Band|Dowel|Plate|Wall|Bench|Plyo box/i.test(e.gear))],
-  body: ['Bodyweight', (e) => (gearOf(e) === 'Bodyweight' && !/^(Ab wheel|Parallettes|Captain)/.test(e.gear)) || /^(Plyo box|Sliders|Wall|Dowel|Mat|Floor)$/i.test(e.gear) || (e.mod === 'mobility' && /Band|Dowel|Wall|Bench|Plyo box/i.test(e.gear))],
+  free: ['Free weights', (e) => /Barbell|Dumbbells|Kettlebell/.test(gearOf(e)) || /Medicine ball|Stability ball|Band|Plyo box|Tib bar|Sliders|Dowel|Plate|Wall/i.test(e.gear) || (e.mod === 'mobility' && gearOf(e) === 'Bodyweight')],
+  dumbbells: ['Dumbbells only', (e) => gearOf(e) === 'Dumbbells' || /^(Bodyweight|Bench|Step|Band|Plyo box|Stability ball|Dowel|Plate|Wall|Mat|Floor)$/i.test(e.gear) || (e.mod === 'mobility' && /Band|Dowel|Plate|Wall|Bench|Plyo box/i.test(e.gear))],
+  body: ['Bodyweight', (e) => (gearOf(e) === 'Bodyweight' && !/^(Ab wheel|Parallettes|Captain)/.test(e.gear)) || /^(Plyo box|Stability ball|Sliders|Wall|Dowel|Mat|Floor)$/i.test(e.gear) || (e.mod === 'mobility' && /Band|Dowel|Wall|Bench|Plyo box/i.test(e.gear))],
 };
 
 /** What most people know and every gym has: the first choice. */
@@ -74,7 +74,8 @@ const STAPLE = new Set(('barbell-bench-press flat-db-bench-press machine-chest-p
   + 'kneeling-cable-crunch machine-crunch weighted-decline-crunch ab-wheel-rollout hanging-leg-raise captains-chair-raise incline-reverse-crunch cable-reverse-crunch reverse-crunch bicycle-crunch crunch plank side-plank cable-woodchopper torso-rotation-machine side-bend russian-twist '
   + 'high-bar-back-squat barbell-front-squat smith-squat hack-squat leg-press goblet-squat db-squat leg-extension bulgarian-split-squat db-lunge walking-lunge step-up bodyweight-squat bodyweight-lunge barbell-rdl stiff-leg-deadlift single-leg-rdl conventional-deadlift trap-bar-deadlift seated-leg-curl lying-leg-curl '
   + 'barbell-hip-thrust single-leg-hip-thrust glute-machine cable-glute-kickback machine-hip-abduction cable-hip-abduction side-lying-hip-abduction glute-bridge back-extension-45 machine-hip-adduction cable-hip-adduction standing-calf-raise seated-calf-raise leg-press-calf-raise smith-calf-raise single-leg-calf-raise bodyweight-calf-raise '
-  + 'standing-tib-raise cable-dorsiflexion tib-bar-raise cable-external-rotation side-lying-external-rotation push-up-plus cable-knee-drive neck-curl neck-extension').split(' '));
+  + 'standing-tib-raise cable-dorsiflexion band-dorsiflexion tib-bar-raise cable-external-rotation side-lying-external-rotation push-up-plus cable-knee-drive neck-curl neck-extension band-neck-extension '
+  + 'incline-cable-fly katana-cable-ext cable-y-raise cable-pullover zottman-curl cable-reverse-wrist-curl standing-db-calf-raise half-kneeling-cable-chop garhammer-raise').split(' '));
 /** The classics of every group: these come first. */
 const CORE = new Set(('barbell-bench-press flat-db-bench-press incline-barbell-press incline-db-press machine-chest-press pec-deck seated-cable-fly pull-up chin-up neutral-lat-pulldown wide-lat-pulldown seated-cable-row seated-cable-row-wide barbell-row chest-supported-row machine-row cable-face-pull '
   + 'seated-db-ohp machine-shoulder-press standing-barbell-ohp cable-lateral-raise db-lateral-raise machine-lateral-raise reverse-pec-deck cable-rear-delt-fly ez-bar-curl barbell-curl db-curl incline-db-curl preacher-curl db-hammer-curl close-grip-bench cable-triceps-pushdown rope-pushdown overhead-cable-ext seated-db-overhead-ext '
@@ -83,7 +84,8 @@ const CORE = new Set(('barbell-bench-press flat-db-bench-press incline-barbell-p
 /** Hard to learn, or on a machine few gyms have: only when little else is left. */
 const ODD = new Set(('handstand-push-up pike-push-up dragon-flag nordic-curl reverse-nordic glute-ham-raise pistol-squat l-sit renegade-row snatch-grip-deadlift zercher-squat windshield-wipers copenhagen-plank push-press thruster kettlebell-swing cossack-squat curtsy-lunge bodyweight-skull-crusher '
   + 'landmine-rotation landmine-squat landmine-press seal-row meadows-row wrist-roller overhead-carry v-up hanging-oblique-raise pendulum-squat belt-squat reverse-hyper donkey-calf-raise sled-push neck-harness sissy-squat-machine reverse-grip-bench drag-curl behind-back-wrist-curl '
-  + 'rack-pull pendlay-row leaning-lateral-raise behind-back-lateral-raise cross-cable-extension cable-triceps-kickback high-cable-curl slider-leg-curl standing-cable-crunch cable-rotation side-bend-45 chest-supported-t-bar b-stance-rdl barbell-good-morning kneeling-single-arm-pulldown wide-incline-db-row heel-elevated-squat dead-hang').split(' '));
+  + 'rack-pull pendlay-row leaning-lateral-raise behind-back-lateral-raise cross-cable-extension cable-triceps-kickback high-cable-curl slider-leg-curl standing-cable-crunch cable-rotation side-bend-45 chest-supported-t-bar b-stance-rdl barbell-good-morning kneeling-single-arm-pulldown wide-incline-db-row heel-elevated-squat dead-hang '
+  + 'z-press standing-ab-wheel-rollout copenhagen-adduction-raise spanish-squat poliquin-step-up atg-split-squat seated-good-morning kb-psoas-march body-saw-plank kelso-shrug cuban-rotation').split(' '));
 
 // ---------------------------------------------------------------- time
 const range = (s) => { const [a, b = a] = s.match(/\d+(?:\.\d+)?/g).map(Number); return [a, b]; };

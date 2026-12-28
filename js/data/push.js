@@ -343,4 +343,34 @@ export default (X) => {
     'Your knee holds your elbow still, so the cuff has nowhere to hide.',
     ['elbows|Rest your elbow on your raised knee.', 'hands|Lower slowly, then rotate your forearm back up.', 'shoulders|Keep your shoulder down.'],
     ['Lifting your elbow off your knee.', 'Rushing the way down.']);
+
+  // --- expanded push ---
+  X('cable-serratus-punch', 'Cable Serratus Punch', 'Cable', 'serratusPunch', {}, 'serratus:93 front-delts:46 mid-lower-chest:38 upper-chest:34 obliques:36 upper-abs:30', '3 × 12–15 / side', '60 s',
+    'Loads scapular protraction directly with an adjustable cable, training the serratus without bending the elbow.',
+    ['shoulders|Start with your shoulder blade pulled back, then punch it smoothly forward.', 'elbows|Keep your arm long and nearly straight from start to finish.', 'core|Stand in a split stance and stop your ribs from twisting.'],
+    ['Rotating your whole torso to reach further.', 'Bending and pressing your elbow like a chest press.']);
+  X('z-press', 'Barbell Z-Press', 'Barbell', 'zPress', {}, 'front-delts:91 side-delts:68 triceps-lateral:64 triceps-long:42 serratus:78 upper-traps:58 lower-traps:54 upper-abs:54 lower-back:50 upper-chest:36', '3–4 × 5–10', '2–3 min',
+    'Sitting flat on the floor with straight legs removes all leg drive and backrest support, forcing a strict vertical press.',
+    ['hips|Sit tall on the floor with legs straight in a wide V.', 'core|Brace hard so your lower back neither arches nor rounds.', 'elbows|Keep your elbows slightly in front of the bar at the start.', 'head|Move your head through once the bar clears your forehead.'],
+    ['Leaning back to turn it into an incline press.', 'Rounding your lower back because your hamstrings are too tight.']);
+  X('kb-clean-and-press', 'Kettlebell Clean & Press', 'Kettlebell', 'kbCleanPress', {}, 'front-delts:86 side-delts:64 triceps-lateral:62 upper-traps:60 glute-max:58 obliques:54 serratus:72 forearms:56 lower-back:46 triceps-long:38', '3–4 × 6–10 / side', '90 s',
+    'Pairs a hip-driven clean into the rack with a strict unilateral press for full-body coordination and shoulder strength.',
+    ['hips|Snap your hips forward to float the bell smoothly into the rack.', 'elbows|Keep your elbow close to your ribs as the bell lands softly on your forearm.', 'core|Brace your trunk tight before pressing straight overhead.', 'wrists|Keep your wrist straight from the rack to lockout.'],
+    ['Letting the kettlebell flip over and bang your forearm.', 'Leaning sideways away from the bell as you press.']);
+  X('incline-cable-fly', 'Incline Cable Fly', 'Cables', 'arc', { body: 'supine', th: 30, s: [1, -0.10, -0.16], e: [0.12, 0.10, 1], axis: [[0, 1, 0]], flex: [34, 16], load: 'cable', pulley: [1.15, 0.45, -0.12] }, 'upper-chest:89 mid-lower-chest:62 front-delts:52 biceps-short:24 serratus:26', '3–4 × 10–15', '90 s',
+    'A 30° bench locks your torso in place while low cables keep tension on the upper chest all the way to the top.',
+    ['chest|Set the bench to about 30° between the pulleys.', 'elbows|Hold a soft, steady bend in your elbows through the whole arc.', 'hands|Sweep up and together over your upper chest, then open slowly.'],
+    ['Setting the bench too steep so your front delts take over.', 'Bending your elbows into a press as the set gets hard.']);
+  X('katana-cable-ext', 'Cross-Body Overhead Cable Extension', 'Cables', 'katanaExt', {}, 'triceps-long:95 triceps-lateral:86 forearms:22 upper-abs:22 serratus:24', '3–4 × 10–15', '90 s',
+    'Crossed cables overhead align cleanly with your arms and stretch the long head hard without the rope catching your head.',
+    ['elbows|Hold your upper arms high and slightly angled behind your head.', 'hands|Extend smoothly up and out until both arms are straight.', 'core|Take a split stance and keep your ribs down.'],
+    ['Letting your elbows swing forward as you extend.', 'Arching your lower back when the weight pulls behind you.']);
+  X('lu-raise', 'Full-Range Lateral Raise (Lu Raise)', 'Dumbbells', 'luRaise', {}, 'side-delts:91 lower-traps:78 upper-traps:72 serratus:66 front-delts:52 rear-delts:38', '3 × 10–15', '60–90 s',
+    'Taking the lateral raise all the way overhead builds the side delts through full range while training upward scapular rotation.',
+    ['hands|Raise wide to shoulder height, then turn your thumbs up as you continue overhead.', 'shoulders|Let your shoulder blades rotate upward smoothly without pinching your neck.', 'core|Stand tall with ribs down so you do not lean back at the top.'],
+    ['Using heavy dumbbells and swinging them up with your hips.', 'Stopping short of overhead or shrugging tightly into your ears.']);
+  X('cuban-rotation', 'Dumbbell Cuban Rotation', 'Dumbbells', 'cubanRot', {}, 'rotator-cuff:91 rear-delts:66 side-delts:60 lower-traps:62 mid-traps:54 upper-traps:44', '3 × 12–15', '60 s',
+    'External rotation at 90° abduction loads the infraspinatus and teres minor in the overhead position shoulders need most.',
+    ['elbows|Hold your upper arms level with your shoulders and elbows bent at 90°.', 'hands|Rotate your forearms slowly from pointing down to pointing straight up.', 'shoulders|Keep your shoulder blades set down and back throughout.'],
+    ['Using weights too heavy: 2–5 kg is enough.', 'Letting your elbows drop below shoulder height as you rotate.']);
 };

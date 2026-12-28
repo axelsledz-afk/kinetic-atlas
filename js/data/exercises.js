@@ -116,23 +116,50 @@ view(58, 10, 'dragon-flag reverse-crunch standing-cable-crunch table-top-crunch 
 view(40, 22, 'heel-taps windshield-wipers');
 view(22, 7, 'cable-rotation');
 view(72, 6, 'side-bend-45');
+// Expanded Strength camera angles
+view(32, 12, 'incline-cable-fly');
+view(52, 7, 'cable-serratus-punch kettlebell-high-pull');
+view(44, 9, 'z-press gorilla-row');
+view(42, 7, 'kb-clean-and-press');
+view(46, 8, 'katana-cable-ext');
+view(26, 7, 'lu-raise');
+view(32, 8, 'cuban-rotation');
+view(138, 10, 'kelso-shrug');
+view(142, 8, 'cable-y-raise');
+view(62, 8, 'cable-pullover');
+view(38, 7, 'zottman-curl');
+view(55, 6, 'cable-reverse-wrist-curl');
+view(132, 9, 'suspension-face-pull');
+view(56, 7, 'poliquin-step-up');
+view(58, 7, 'atg-split-squat spanish-squat single-leg-back-extension');
+view(22, 14, 'copenhagen-adduction-raise');
+view(132, 7, 'standing-db-calf-raise');
+view(58, 8, 'band-dorsiflexion band-neck-extension');
+view(52, 8, 'seated-good-morning');
+view(58, 10, 'garhammer-raise');
+view(28, 9, 'half-kneeling-cable-chop');
+view(56, 10, 'standing-ab-wheel-rollout body-saw-plank');
+view(54, 7, 'kb-psoas-march');
 // Modality exercise camera angles
-view(52, 8, 'plyo-countermovement-jump plyo-depth-jump plyo-box-jump plyo-broad-jump plyo-tuck-jump plyo-split-squat-jump plyo-sprint-bound plyo-kb-swing-speed plyo-pogo-hop plyo-single-leg-hop plyo-shin-snap-hop');
-view(18, 8, 'plyo-skater-bound plyo-lateral-speed-swing plyo-rotational-medball-throw plyo-band-pull-snap plyo-cuff-ball-drop plyo-neck-reactive-catch');
-view(48, 10, 'plyo-clap-pushup plyo-incline-pushup plyo-medball-chest-pass plyo-medball-overhead-throw plyo-push-press-speed plyo-triceps-overhead-snap plyo-medball-slam plyo-back-ext-throw plyo-plyo-dip-pop plyo-mountain-sprint');
+view(52, 8, 'plyo-countermovement-jump plyo-depth-jump plyo-box-jump plyo-broad-jump plyo-tuck-jump plyo-split-squat-jump plyo-sprint-bound plyo-kb-swing-speed plyo-pogo-hop plyo-single-leg-hop plyo-shin-snap-hop plyo-hurdle-hop plyo-single-leg-broad-jump plyo-kneeling-jump-up');
+view(18, 8, 'plyo-skater-bound plyo-lateral-speed-swing plyo-rotational-medball-throw plyo-band-pull-snap plyo-cuff-ball-drop plyo-neck-reactive-catch plyo-lateral-box-pushoff plyo-lateral-zigzag-hop plyo-medball-side-slam');
+view(48, 10, 'plyo-clap-pushup plyo-incline-pushup plyo-medball-chest-pass plyo-medball-overhead-throw plyo-push-press-speed plyo-triceps-overhead-snap plyo-medball-slam plyo-back-ext-throw plyo-plyo-dip-pop plyo-mountain-sprint plyo-kb-snatch-power plyo-medball-scoop-toss plyo-landmine-punch-throw');
 view(122, 10, 'plyo-serratus-wall-rebound');
+view(126, 9, 'plyo-cuff-wall-dribble');
 view(140, 7, 'plyo-explosive-pullup plyo-speed-cable-row plyo-high-pull-shrug plyo-prone-y-snap');
-view(42, 7, 'plyo-biceps-speed-curl plyo-hammer-cable-snap plyo-wrist-ball-catch plyo-explosive-vup');
-view(36, 8, 'stab-bottoms-up-kb-press stab-half-kneeling-landmine stab-single-arm-db-bench stab-waiters-walk stab-single-leg-curl-control stab-hammer-balance-curl stab-wrist-pronation-control stab-supinated-preacher-control');
-view(48, 11, 'stab-plank-shoulder-tap stab-pushup-plus-control stab-renegade-row stab-dead-bug stab-bird-dog stab-bear-hover-tap stab-neck-chin-tuck');
-view(22, 9, 'stab-cuff-90-90-control stab-leaning-side-raise-control stab-suitcase-carry stab-pallof-press stab-side-plank-star stab-copenhagen-march stab-banded-monster-walk stab-cossack-control stab-band-neck-control');
+view(60, 8, 'plyo-inverted-row-pop');
+view(42, 7, 'plyo-biceps-speed-curl plyo-hammer-cable-snap plyo-wrist-ball-catch plyo-explosive-vup plyo-plate-pinch-flip');
+view(36, 8, 'stab-bottoms-up-kb-press stab-half-kneeling-landmine stab-single-arm-db-bench stab-waiters-walk stab-single-leg-curl-control stab-hammer-balance-curl stab-wrist-pronation-control stab-supinated-preacher-control stab-farmers-balance-march stab-half-kneel-cable-curl stab-suspension-dip-support');
+view(48, 11, 'stab-plank-shoulder-tap stab-pushup-plus-control stab-renegade-row stab-dead-bug stab-bird-dog stab-bear-hover-tap stab-neck-chin-tuck stab-stir-the-pot stab-suspension-pushup stab-half-turkish-getup');
+view(22, 9, 'stab-cuff-90-90-control stab-leaning-side-raise-control stab-suitcase-carry stab-pallof-press stab-side-plank-star stab-copenhagen-march stab-banded-monster-walk stab-cossack-control stab-band-neck-control stab-windmill-kb stab-pallof-overhead-raise');
 view(128, 9, 'stab-scap-wall-slide');
 view(140, 7, 'stab-scapular-pullup stab-half-kneeling-pulldown stab-staggered-single-row stab-prone-ytw-control stab-single-calf-balance');
-view(56, 8, 'stab-triceps-split-overhead stab-kneeling-hip-flexor-march stab-single-leg-rdl stab-star-reach stab-single-leg-bridge-march stab-bulgarian-tempo stab-slider-hamstring-control stab-tibialis-balance-rock stab-reverse-nordic-control stab-seated-soleus-balance');
-view(38, 10, 'iso-incline-press-hold iso-pushup-bottom-hold iso-pec-fly-stretch-hold iso-ohp-mid-hold iso-serratus-protract-hold iso-dip-mid-hold iso-biceps-90-hold iso-preacher-short-hold iso-hammer-90-hold iso-dead-hang-grip iso-reverse-wrist-hold');
-view(22, 9, 'iso-lateral-raise-hold iso-cuff-er-hold iso-cuff-ir-hold iso-side-plank-hold iso-pallof-static-hold iso-glute-med-wall-push iso-copenhagen-hold');
-view(142, 7, 'iso-flexed-arm-hang iso-lat-pulldown-hold iso-mid-trap-row-hold iso-prone-y-hold iso-reverse-fly-hold iso-achilles-standing-hold');
-view(56, 8, 'iso-overhead-triceps-hold iso-imtp-shrug-hold iso-sorensen-back-hold iso-neck-extension-hold iso-neck-flexion-hold iso-rkc-plank iso-hollow-body-hold iso-lsit-hold iso-spanish-squat iso-split-squat-hold iso-leg-ext-60-hold iso-glute-bridge-hold iso-hamstring-bridge-hold iso-nordic-catch-hold iso-soleus-seated-hold iso-tibialis-dorsiflex-hold');
+view(56, 8, 'stab-triceps-split-overhead stab-kneeling-hip-flexor-march stab-single-leg-rdl stab-star-reach stab-single-leg-bridge-march stab-bulgarian-tempo stab-slider-hamstring-control stab-tibialis-balance-rock stab-reverse-nordic-control stab-seated-soleus-balance stab-offset-rack-split-squat stab-hamstring-walkout stab-tiptoe-balance-reach stab-adductor-bridge-march');
+view(38, 10, 'iso-incline-press-hold iso-pushup-bottom-hold iso-pec-fly-stretch-hold iso-ohp-mid-hold iso-serratus-protract-hold iso-dip-mid-hold iso-biceps-90-hold iso-preacher-short-hold iso-hammer-90-hold iso-dead-hang-grip iso-reverse-wrist-hold iso-pin-bench-press iso-overhead-pin-press');
+view(22, 9, 'iso-lateral-raise-hold iso-cuff-er-hold iso-cuff-ir-hold iso-side-plank-hold iso-pallof-static-hold iso-glute-med-wall-push iso-copenhagen-hold iso-wall-lateral-push');
+view(118, 8, 'iso-achilles-wall-push');
+view(142, 7, 'iso-flexed-arm-hang iso-lat-pulldown-hold iso-mid-trap-row-hold iso-prone-y-hold iso-reverse-fly-hold iso-achilles-standing-hold iso-single-bent-calf-hold iso-scapular-depression-hold');
+view(56, 8, 'iso-overhead-triceps-hold iso-imtp-shrug-hold iso-sorensen-back-hold iso-neck-extension-hold iso-neck-flexion-hold iso-rkc-plank iso-hollow-body-hold iso-lsit-hold iso-spanish-squat iso-split-squat-hold iso-leg-ext-60-hold iso-glute-bridge-hold iso-hamstring-bridge-hold iso-nordic-catch-hold iso-soleus-seated-hold iso-tibialis-dorsiflex-hold iso-cable-tibialis-hold iso-banded-hip-flexor-hold iso-seated-leg-curl-hold iso-knee-height-deadlift-hold iso-skull-crusher-mid-hold iso-adductor-ball-squeeze');
 // Mobility exercise camera angles
 view(32, 22, 'mob-90-90-hip-switches mob-90-90-trail-lift mob-active-pigeon-liftoff');
 view(26, 24, 'mob-thoracic-open-book mob-sleeper-ir-pails');
@@ -143,8 +170,8 @@ view(28, 7, 'mob-shoulder-cars mob-active-chest-opener mob-neck-cars mob-cervica
 view(35, 8, 'mob-wall-pec-opener');
 view(145, 7, 'mob-scapular-cars');
 view(132, 9, 'mob-overhead-wall-slide');
-view(62, 12, 'mob-bench-lat-opener');
-view(26, 10, 'mob-deep-squat-pry mob-deep-squat-sky-reach');
+view(62, 12, 'mob-bench-lat-opener mob-butchers-block-stretch mob-thoracic-bench-extension');
+view(26, 10, 'mob-deep-squat-pry mob-deep-squat-sky-reach mob-dowel-forearm-rotation');
 view(18, 9, 'mob-cossack-shift');
 view(62, 10, 'mob-jefferson-curl');
 view(30, 18, 'mob-loaded-pancake mob-straddle-good-morning');
@@ -152,6 +179,21 @@ view(58, 14, 'mob-supine-active-leg-lower');
 view(62, 8, 'mob-ankle-pails-rails mob-soleus-wall-drive mob-gastroc-active-pulse mob-kneeling-tibialis-rock');
 view(58, 9, 'mob-active-couch-stretch mob-worlds-greatest-stretch mob-reverse-nordic-reach');
 view(56, 7, 'mob-biceps-extension-opener mob-overhead-triceps-opener');
+view(52, 9, 'mob-wall-biceps-opener');
+view(34, 10, 'mob-wall-angel-glide');
+view(38, 10, 'mob-kneeling-wall-windmill');
+view(32, 9, 'mob-hip-cars-standing mob-levator-scap-opener');
+view(34, 18, 'mob-shin-box-hip-extension');
+view(32, 12, 'mob-hip-airplane');
+view(28, 16, 'mob-kneeling-adductor-rock');
+view(56, 10, 'mob-elephant-walk mob-half-kneeling-quad-pull mob-banded-shoulder-distraction');
+view(56, 12, 'mob-seated-pike-liftoff');
+view(36, 12, 'mob-ankle-cars');
+view(60, 9, 'mob-slant-gastroc-rock');
+view(48, 8, 'mob-dowel-pass-through');
+view(44, 24, 'mob-prone-swimmer-hover mob-supine-iron-cross');
+view(26, 20, 'mob-kb-arm-bar');
+view(32, 14, 'mob-wrist-cars');
 
 export const EXERCISES = {};
 const parse = (s) => (s ? s.split(' ').map((x) => { const [m, v] = x.split(':'); return [m, +v]; }) : []);
@@ -168,58 +210,58 @@ const FAMILIES = [
   'barbell-bench-press wide-grip-bench flat-db-bench-press smith-bench-press machine-chest-press decline-bench-press decline-db-press machine-decline-press',
   'close-grip-bench reverse-grip-bench neutral-db-press db-floor-press',
   'incline-barbell-press incline-db-press smith-incline-press machine-incline-press',
-  'pec-deck seated-cable-fly cable-crossover single-arm-cable-fly low-to-high-cable-fly db-fly incline-db-fly standing-cable-press',
-  'push-up wide-push-up weighted-push-up incline-push-up knee-push-up deficit-push-up decline-push-up diamond-push-up push-up-plus',
+  'pec-deck seated-cable-fly cable-crossover single-arm-cable-fly low-to-high-cable-fly incline-cable-fly db-fly incline-db-fly standing-cable-press',
+  'push-up wide-push-up weighted-push-up incline-push-up knee-push-up deficit-push-up decline-push-up diamond-push-up push-up-plus cable-serratus-punch',
   'weighted-chest-dip weighted-triceps-dip assisted-dip dip-machine bench-dip',
-  'seated-db-ohp standing-db-press machine-shoulder-press smith-shoulder-press arnold-press kettlebell-press landmine-press',
-  'standing-barbell-ohp seated-barbell-ohp push-press handstand-push-up pike-push-up',
-  'cable-lateral-raise behind-back-lateral-raise db-lateral-raise seated-lateral-raise machine-lateral-raise leaning-lateral-raise cable-upright-row barbell-upright-row',
+  'seated-db-ohp standing-db-press machine-shoulder-press smith-shoulder-press arnold-press kettlebell-press kb-clean-and-press landmine-press',
+  'standing-barbell-ohp seated-barbell-ohp z-press push-press handstand-push-up pike-push-up',
+  'cable-lateral-raise behind-back-lateral-raise db-lateral-raise seated-lateral-raise machine-lateral-raise leaning-lateral-raise lu-raise cable-upright-row barbell-upright-row',
   'cable-front-raise db-front-raise plate-front-raise',
-  'reverse-pec-deck cable-rear-delt-fly bent-over-reverse-fly incline-reverse-fly band-pull-apart cable-face-pull incline-y-raise',
-  'side-lying-external-rotation cable-external-rotation cable-external-rotation-90 seated-external-rotation cable-internal-rotation',
+  'reverse-pec-deck cable-rear-delt-fly bent-over-reverse-fly incline-reverse-fly band-pull-apart cable-face-pull suspension-face-pull incline-y-raise cable-y-raise',
+  'side-lying-external-rotation cable-external-rotation cable-external-rotation-90 seated-external-rotation cuban-rotation cable-internal-rotation',
   'pull-up wide-pull-up weighted-pull-up chin-up neutral-pull-up assisted-pull-up scapular-pull-up',
   'neutral-lat-pulldown wide-lat-pulldown mag-pulldown reverse-grip-pulldown single-arm-cable-pulldown kneeling-single-arm-pulldown',
-  'straight-arm-pulldown db-pullover',
-  'barbell-row underhand-row pendlay-row smith-row db-bent-over-row t-bar-row db-row meadows-row renegade-row',
-  'chest-supported-row incline-db-row wide-incline-db-row seal-row chest-supported-t-bar machine-row machine-high-row',
+  'straight-arm-pulldown cable-pullover db-pullover',
+  'barbell-row underhand-row pendlay-row smith-row db-bent-over-row t-bar-row db-row gorilla-row meadows-row renegade-row',
+  'chest-supported-row kelso-shrug incline-db-row wide-incline-db-row seal-row chest-supported-t-bar machine-row machine-high-row',
   'seated-cable-row single-arm-cable-row underhand-cable-row seated-cable-row-wide high-cable-row', 'inverted-row suspension-row',
-  'barbell-shrug dumbbell-shrug trap-bar-shrug smith-shrug cable-shrug', 'farmers-walk suitcase-carry overhead-carry dead-hang',
+  'barbell-shrug dumbbell-shrug trap-bar-shrug smith-shrug cable-shrug kettlebell-high-pull', 'farmers-walk suitcase-carry overhead-carry dead-hang',
   'barbell-curl ez-bar-curl drag-curl db-curl seated-db-curl cable-curl high-cable-curl incline-db-curl bayesian-cable-curl',
   'preacher-curl machine-preacher-curl db-preacher-curl spider-curl concentration-curl',
-  'db-hammer-curl incline-hammer-curl hammer-preacher-curl cable-hammer-curl cross-body-hammer-curl reverse-barbell-curl reverse-ez-curl cable-reverse-curl',
-  'barbell-wrist-curl cable-wrist-curl behind-back-wrist-curl db-wrist-curl', 'reverse-wrist-curl barbell-reverse-wrist-curl wrist-roller',
+  'db-hammer-curl incline-hammer-curl hammer-preacher-curl cable-hammer-curl cross-body-hammer-curl zottman-curl reverse-barbell-curl reverse-ez-curl cable-reverse-curl',
+  'barbell-wrist-curl cable-wrist-curl behind-back-wrist-curl db-wrist-curl', 'reverse-wrist-curl barbell-reverse-wrist-curl cable-reverse-wrist-curl wrist-roller',
   'cable-triceps-pushdown rope-pushdown single-arm-pushdown reverse-grip-pushdown cross-cable-extension machine-triceps-ext triceps-kickback cable-triceps-kickback',
-  'overhead-cable-ext seated-db-overhead-ext ez-overhead-extension single-arm-overhead-extension', 'incline-skull-crusher skull-crusher db-skull-crusher bodyweight-skull-crusher',
+  'overhead-cable-ext katana-cable-ext seated-db-overhead-ext ez-overhead-extension single-arm-overhead-extension', 'incline-skull-crusher skull-crusher db-skull-crusher bodyweight-skull-crusher',
   'high-bar-back-squat low-bar-squat box-squat barbell-front-squat zercher-squat smith-squat',
   'goblet-squat heel-elevated-squat landmine-squat db-squat sumo-db-squat thruster bodyweight-squat pistol-squat wall-sit',
-  'hack-squat pendulum-squat belt-squat leg-press seated-leg-press low-foot-leg-press high-foot-leg-press single-leg-press', 'leg-extension single-leg-extension sissy-squat-machine reverse-nordic',
-  'bulgarian-split-squat db-lunge deficit-split-squat smith-split-squat step-up', 'walking-lunge reverse-lunge barbell-reverse-lunge bodyweight-lunge curtsy-lunge lateral-lunge cossack-squat sled-push',
-  'barbell-rdl db-rdl smith-rdl b-stance-rdl stiff-leg-deadlift single-leg-rdl barbell-good-morning cable-pull-through kettlebell-swing',
+  'hack-squat pendulum-squat belt-squat leg-press seated-leg-press low-foot-leg-press high-foot-leg-press single-leg-press', 'leg-extension single-leg-extension sissy-squat-machine spanish-squat reverse-nordic',
+  'bulgarian-split-squat atg-split-squat db-lunge deficit-split-squat smith-split-squat step-up poliquin-step-up', 'walking-lunge reverse-lunge barbell-reverse-lunge bodyweight-lunge curtsy-lunge lateral-lunge cossack-squat sled-push',
+  'barbell-rdl db-rdl smith-rdl b-stance-rdl stiff-leg-deadlift single-leg-rdl barbell-good-morning seated-good-morning cable-pull-through kettlebell-swing',
   'conventional-deadlift trap-bar-deadlift sumo-deadlift snatch-grip-deadlift deficit-deadlift kettlebell-deadlift rack-pull',
-  'back-extension-45 glute-back-extension back-extension-machine reverse-hyper superman bird-dog',
+  'back-extension-45 single-leg-back-extension glute-back-extension back-extension-machine reverse-hyper superman bird-dog',
   'seated-leg-curl single-leg-seated-curl lying-leg-curl standing-cable-leg-curl nordic-curl glute-ham-raise slider-leg-curl',
   'barbell-hip-thrust hip-thrust-machine single-leg-hip-thrust b-stance-hip-thrust barbell-glute-bridge glute-bridge single-leg-glute-bridge frog-pump', 'glute-machine cable-glute-kickback donkey-kick fire-hydrant',
-  'machine-hip-abduction cable-hip-abduction side-lying-hip-abduction banded-side-walk clamshell', 'machine-hip-adduction cable-hip-adduction copenhagen-plank side-lying-adduction',
-  'cable-knee-drive seated-hip-flexor-lift',
-  'standing-calf-raise donkey-calf-raise smith-calf-raise leg-press-calf-raise single-leg-calf-raise bodyweight-calf-raise', 'seated-calf-raise seated-db-calf-raise bent-knee-calf-raise', 'tib-bar-raise cable-dorsiflexion kettlebell-shin-raise standing-tib-raise seated-shin-raise',
+  'machine-hip-abduction cable-hip-abduction side-lying-hip-abduction banded-side-walk clamshell', 'machine-hip-adduction cable-hip-adduction copenhagen-plank copenhagen-adduction-raise side-lying-adduction',
+  'cable-knee-drive seated-hip-flexor-lift kb-psoas-march',
+  'standing-calf-raise standing-db-calf-raise donkey-calf-raise smith-calf-raise leg-press-calf-raise single-leg-calf-raise bodyweight-calf-raise', 'seated-calf-raise seated-db-calf-raise bent-knee-calf-raise', 'tib-bar-raise cable-dorsiflexion band-dorsiflexion kettlebell-shin-raise standing-tib-raise seated-shin-raise',
   'kneeling-cable-crunch standing-cable-crunch machine-crunch weighted-decline-crunch decline-sit-up sit-up crunch table-top-crunch bicycle-crunch',
   'hanging-leg-raise toes-to-bar hanging-knee-raise hanging-oblique-raise captains-chair-raise captains-chair-leg-raise lying-leg-raise flutter-kicks',
-  'incline-reverse-crunch reverse-crunch cable-reverse-crunch dragon-flag', 'ab-wheel-rollout plank long-lever-plank bear-plank hollow-hold v-up l-sit dead-bug mountain-climber',
+  'incline-reverse-crunch reverse-crunch garhammer-raise cable-reverse-crunch dragon-flag', 'ab-wheel-rollout standing-ab-wheel-rollout body-saw-plank plank long-lever-plank bear-plank hollow-hold v-up l-sit dead-bug mountain-climber',
   'side-plank side-plank-dips side-plank-leg-raise side-bend cable-side-bend side-bend-45',
-  'cable-woodchopper low-high-woodchop cable-rotation landmine-rotation torso-rotation-machine cable-pallof-press russian-twist windshield-wipers heel-taps', 'neck-curl neck-extension neck-side-machine neck-harness',
+  'cable-woodchopper half-kneeling-cable-chop low-high-woodchop cable-rotation landmine-rotation torso-rotation-machine cable-pallof-press russian-twist windshield-wipers heel-taps', 'neck-curl neck-extension band-neck-extension neck-side-machine neck-harness',
   // Mobility families
-  'mob-90-90-hip-switches mob-90-90-trail-lift mob-active-pigeon-liftoff',
-  'mob-thoracic-open-book mob-thread-the-needle mob-segmental-cat-camel mob-prone-scorpion-opener',
-  'mob-shoulder-cars mob-scapular-cars mob-overhead-wall-slide mob-sleeper-ir-pails',
-  'mob-wall-pec-opener mob-active-chest-opener mob-bench-lat-opener',
-  'mob-deep-squat-pry mob-cossack-shift mob-deep-squat-sky-reach',
-  'mob-jefferson-curl mob-loaded-pancake mob-straddle-good-morning mob-supine-active-leg-lower',
-  'mob-ankle-pails-rails mob-soleus-wall-drive mob-gastroc-active-pulse mob-kneeling-tibialis-rock',
-  'mob-active-couch-stretch mob-worlds-greatest-stretch mob-frog-adductor-rocks mob-reverse-nordic-reach',
-  'mob-biceps-extension-opener mob-overhead-triceps-opener',
-  'mob-wrist-flexor-rocks mob-wrist-extensor-rocks',
-  'mob-neck-cars mob-cervical-chin-glide',
-  'mob-crab-thoracic-reach mob-controlled-cobra mob-lateral-side-bend-reach',
+  'mob-90-90-hip-switches mob-90-90-trail-lift mob-active-pigeon-liftoff mob-hip-cars-standing mob-shin-box-hip-extension mob-hip-airplane',
+  'mob-thoracic-open-book mob-thread-the-needle mob-segmental-cat-camel mob-prone-scorpion-opener mob-kneeling-wall-windmill mob-thoracic-bench-extension',
+  'mob-shoulder-cars mob-scapular-cars mob-overhead-wall-slide mob-sleeper-ir-pails mob-prone-swimmer-hover mob-wall-angel-glide mob-dowel-pass-through',
+  'mob-wall-pec-opener mob-active-chest-opener mob-bench-lat-opener mob-kb-arm-bar mob-butchers-block-stretch mob-banded-shoulder-distraction',
+  'mob-deep-squat-pry mob-cossack-shift mob-deep-squat-sky-reach mob-kneeling-adductor-rock',
+  'mob-jefferson-curl mob-loaded-pancake mob-straddle-good-morning mob-supine-active-leg-lower mob-elephant-walk mob-seated-pike-liftoff',
+  'mob-ankle-pails-rails mob-soleus-wall-drive mob-gastroc-active-pulse mob-kneeling-tibialis-rock mob-ankle-cars mob-slant-gastroc-rock',
+  'mob-active-couch-stretch mob-worlds-greatest-stretch mob-frog-adductor-rocks mob-reverse-nordic-reach mob-half-kneeling-quad-pull',
+  'mob-biceps-extension-opener mob-overhead-triceps-opener mob-wall-biceps-opener',
+  'mob-wrist-flexor-rocks mob-wrist-extensor-rocks mob-wrist-cars mob-dowel-forearm-rotation',
+  'mob-neck-cars mob-cervical-chin-glide mob-levator-scap-opener',
+  'mob-crab-thoracic-reach mob-controlled-cobra mob-lateral-side-bend-reach mob-supine-iron-cross',
 ].map((s) => s.split(' '));
 export const similar = (id) => (FAMILIES.find((f) => f.includes(id)) || []).filter((x) => x !== id);
 /** Near twins of an exercise that is already listed. Left out of the rankings, so a top 10 stays ten real choices. */

@@ -214,4 +214,30 @@ export default (X) => {
     'The plate hangs from a head strap, so you can add weight in small steps.',
     ['hands|Lean forward, hands on your knees.', 'neck|Lower your chin slowly, then lift your head.', 'upperback|Keep your back still.'],
     ['Moving your whole torso.', 'Starting heavy: begin with 2–5 kg.']);
+
+  // --- expanded core & neck ---
+  X('garhammer-raise', 'Garhammer Raise', 'Bodyweight', 'garhammer', {}, 'lower-abs:91 upper-abs:76 hip-flexors:66 obliques:52', '3 × 10–15', '60 s',
+    'Starting with thighs vertical and curling only upward removes hip-flexor momentum and keeps continuous tension on the lower abs.',
+    ['knees|Start with thighs vertical and knees bent at 90°.', 'hips|Curl your tailbone off the floor to pull your knees straight towards your chest.', 'lowerback|Unroll slowly and stop as soon as your thighs return to vertical.'],
+    ['Lowering your legs towards the floor so your hip flexors take over.', 'Kicking your heels up to bounce your hips off the mat.']);
+  X('half-kneeling-cable-chop', 'Half-Kneeling Cable Chop', 'Cable', 'kneelChop', {}, 'obliques:91 upper-abs:62 lower-abs:52 glute-med:60 serratus:44 lats:38', '3 × 10–15 / side', '60 s',
+    'Half-kneeling locks your pelvis in place so your obliques rotate your ribcage against resistance without leg momentum.',
+    ['knees|Kneel on the knee closest to the cable and plant your outside foot firmly in front.', 'core|Pull the handle diagonally across your chest down past your outside hip.', 'hips|Keep your pelvis tall and still through the entire chop.'],
+    ['Letting your front knee cave inward as you chop.', 'Bending your elbows and pressing down instead of turning your trunk.']);
+  X('standing-ab-wheel-rollout', 'Standing Ab Wheel Rollout', 'Ab wheel', 'standAbWheel', {}, 'upper-abs:94 lower-abs:93 lats:64 serratus:62 obliques:76 triceps-long:46 hip-flexors:54 lower-back:36', '3 × 4–8', '2 min',
+    'Rolling out from your feet extends the lever to your full body length, creating elite anti-extension tension across the abs and lats.',
+    ['core|Tuck your pelvis and brace your abs hard before rolling forward.', 'hands|Push the wheel smoothly out until your body hovers nearly flat above the mat.', 'lowerback|Never let your lower back sag as you pull back to your feet.'],
+    ['Attempting full standing reps before mastering kneeling rollouts.', 'Collapsing into a lower-back arch at full extension.']);
+  X('kb-psoas-march', 'Kettlebell Foot-Hook Psoas March', 'Kettlebell', 'kbPsoasMarch', {}, 'hip-flexors:93 quads-center:66 lower-abs:58 glute-med:64 obliques:46 tibialis:48', '3 × 10–15 / side', '60 s',
+    'Hooking a kettlebell over your foot while standing loads the psoas above 90° of hip flexion where it works hardest.',
+    ['feet|Hook the handle across your forefoot and pull your toes up firmly.', 'knees|Drive your loaded knee above hip height and pause for a second.', 'core|Stay dead upright with your standing leg locked and glute tight.'],
+    ['Leaning backward to lift your knee higher.', 'Letting your standing knee bend or your hip drop sideways.']);
+  X('body-saw-plank', 'Slider Body Saw', 'Sliders', 'bodySaw', {}, 'upper-abs:88 lower-abs:86 serratus:72 lats:56 obliques:68 hip-flexors:46 front-delts:42', '3 × 8–12', '75 s',
+    'Gliding backward on sliders lengthens your plank lever every rep, multiplying abdominal and serratus tension over a static hold.',
+    ['elbows|Start in a tight forearm plank with both toes on sliders.', 'shoulders|Push smoothly backward through your forearms until your shoulders pass behind your elbows.', 'hips|Keep your glutes squeezed and ribs tucked as you pull back forward.'],
+    ['Letting your lower back dip at the back of the slide.', 'Hiking your hips up to shorten the movement.']);
+  X('band-neck-extension', 'Banded 4-Way Neck Extension', 'Band', 'bandNeck', {}, 'neck:90 upper-traps:48', '2–3 × 15–20', '60 s',
+    'Smooth, rising band resistance strengthens the posterior neck safely without needing plates or a harness.',
+    ['head|Loop the band snugly around the back of your head with your chin gently tucked.', 'shoulders|Sit tall with your shoulders down and upper back still.', 'core|Move slowly from chin-down flexion to upright extension against the band.'],
+    ['Rocking your torso back to move the band.', 'Using a band so heavy that your chin juts forward.']);
 };

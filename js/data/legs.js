@@ -437,4 +437,38 @@ export default (X) => {
     'The lightest way to train your shins. You can do it at your desk.',
     ['feet|Heels stay on the floor.', 'ankles|Lift your toes as high as you can.', 'knees|Slide your feet forward to make it harder.'],
     ['Rolling your feet outwards.', 'Stopping before it burns.']);
+
+  // --- expanded legs ---
+  X('poliquin-step-up', 'Poliquin Heel-Elevated Step-Up', 'Dumbbells', 'poliquinStep', {}, 'quads-inner:91 quads-outer:86 quads-center:62 glute-max:72 glute-med:66 calves-soleus:48 adductors:54', '3 × 10–15 / side', '75 s',
+    'A raised heel and controlled front-heel touch maximize knee-over-toe travel for the inner quad without pushing off the back foot.',
+    ['feet|Place your working heel on the wedge and pull the toes of your free foot up.', 'knees|Let your working knee glide smoothly forward over your toes.', 'hips|Tap your free heel lightly on the floor, then drive straight back up.'],
+    ['Pushing off the floor with your free toes.', 'Dropping quickly into the bottom without control.']);
+  X('atg-split-squat', 'ATG Full-Range Split Squat', 'Dumbbells', 'atgSplit', {}, 'quads-inner:92 quads-outer:89 quads-center:68 glute-max:86 hip-flexors:66 adductors:68 glute-med:64 calves-soleus:52', '3 × 8–12 / side', '90 s',
+    'Full knee flexion loads the quads at maximum length while the straight back leg stretches the hip flexors under control.',
+    ['knees|Drive your front knee far forward until your hamstring covers your calf.', 'hips|Keep your back leg long and straight with the rear knee off the floor.', 'chest|Stay tall over your hips through the whole descent and drive.'],
+    ['Dropping your back knee straight down into a short lunge.', 'Rounding your torso forward onto your front thigh.']);
+  X('spanish-squat', 'Banded Spanish Squat', 'Band', 'spanishSquat', {}, 'quads-outer:91 quads-inner:90 quads-center:74 glute-max:64 adductors:56 calves-soleus:32', '3–4 × 10–15', '90 s',
+    'A heavy band behind your knees lets you sit straight back with vertical shins, isolating the quads and patellar tendon safely.',
+    ['knees|Anchor a thick band behind both knee creases and lean back into its tension.', 'chest|Keep your torso upright and shins vertical as you sit to parallel.', 'hips|Drive your knees back straight into the band to lock out cleanly.'],
+    ['Letting the band pull your knees forward over your toes.', 'Folding your chest forward instead of sitting upright.']);
+  X('copenhagen-adduction-raise', 'Dynamic Copenhagen Adductor Raise', 'Bench', 'copeRaise', {}, 'adductors:94 obliques:76 glute-med:58 upper-abs:42 lower-abs:40', '3 × 8–12 / side', '90 s',
+    'Dynamic eccentric and concentric adductor loading shown in clinical trials to build groin strength and lower adductor injury risk.',
+    ['hips|Support your top inner leg on the bench and lower your hips smoothly towards the floor.', 'knees|Drive your hips back into a straight line while lifting your bottom leg to meet the bench.', 'elbows|Keep your bottom elbow stacked under your shoulder.'],
+    ['Rolling your chest forward instead of staying stacked sideways.', 'Using a straight-leg lever before you can control knee-supported reps.']);
+  X('standing-db-calf-raise', 'Standing Dumbbell Calf Raise', 'Dumbbells', 'dbStandCalf', {}, 'calves-gastroc:89 calves-soleus:84 forearms:50 upper-traps:36', '4 × 10–15', '75 s',
+    'Straight-knee calf raises with heavy dumbbells load the gastrocnemius deeply in the stretched position without needing a machine.',
+    ['feet|Place the balls of both feet firmly on the edge of a solid block.', 'ankles|Lower your heels into a full stretch and pause briefly at the bottom.', 'knees|Keep both knees straight as you press high onto your big toes.'],
+    ['Bouncing rapidly out of the bottom stretch.', 'Bending your knees to push the weight higher.']);
+  X('band-dorsiflexion', 'Banded Seated Tibialis Dorsiflexion', 'Band', 'bandTib', {}, 'tibialis:88', '3 × 15–25 / side', '45–60 s',
+    'A light anchored band loads ankle dorsiflexion smoothly at peak shortening to strengthen the shins anywhere.',
+    ['feet|Loop the band snugly across your forefoot with tension already on it.', 'ankles|Pull your toes back towards your shin as far as they will go.', 'knees|Keep your leg straight and still so only your ankle moves.'],
+    ['Letting the band snap your foot back without control.', 'Pulling your knee back instead of flexing your ankle.']);
+  X('single-leg-back-extension', 'Single-Leg 45° Back Extension', 'Roman chair', 'slBackExt', {}, 'hamstrings-outer:88 glute-max:87 lower-back:84 hamstrings-inner:85 glute-med:56 obliques:46 adductors:44', '3 × 8–12 / side', '90 s',
+    'Locking one leg on the 45° bench doubles posterior-chain load per side and fixes left-right hamstring and glute imbalances.',
+    ['hips|Set the pad below your hip crease and keep both hip bones level.', 'feet|Lock one heel firmly under the roller while the free leg stays clear.', 'lowerback|Hinge smoothly down and extend until your body forms one straight line.'],
+    ['Twisting your pelvis open towards the free side.', 'Overarching your lower back past a straight line at the top.']);
+  X('seated-good-morning', 'Seated Barbell Good Morning', 'Barbell', 'seatedGM', {}, 'adductors:86 lower-back:87 glute-max:80 hamstrings-outer:52 hamstrings-inner:54 upper-abs:34', '3–4 × 8–12', '2 min',
+    'Sitting wide on a bench takes hamstring tightness out and loads your adductors and spinal erectors through a deep hip hinge.',
+    ['feet|Straddle the bench with feet wide and toes turned out.', 'lowerback|Brace hard and fold forward from your hips with a flat back.', 'shoulders|Keep the bar locked tight across your upper back as you drive tall.'],
+    ['Rounding your lower back to reach deeper between your knees.', 'Letting your heels lift off the floor as you hinge.']);
 };

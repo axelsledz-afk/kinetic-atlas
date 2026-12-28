@@ -1,8 +1,9 @@
 /** More stations and postures: cable press, seal row, pendulum squat, sled, glute-ham raise, neck machine and others. */
-import { V, D, X, Y, Z, DOWN, Torso, lerp, mix, rot, clamp, smooth, keys, solve1, stand, sit, hipFrom, holdBar, holdBells, holdHandle, handLoad, midGrip, grips, place, trunk, legTo, onToes, sideRest, straight, BACK, SEAT, SHO, PEL, T1, T2, ANK } from './moves.js';
-import { crossover, rack, base, SINK } from './gym.js';
+import { V, D, X, Y, Z, DOWN, Torso, lerp, mix, rot, clamp, smooth, keys, solve1, stand, sit, hipFrom, holdBar, holdBells, holdHandle, handLoad, midGrip, grips, place, trunk, legTo, onToes, sideRest, straight, bend, fit, track, clearLegs, hang, BACK, SEAT, SHO, PEL, T1, T2, ANK, REACH } from './moves.js';
+import { crossover, rack, base, upright, SINK } from './gym.js';
 import { hinge } from './moves-pull.js';
-import { ballFromAnkle, ballFromHeel, rollFoot, rolledAnkle, landBar, landBase } from './moves-legs.js';
+import { ballFromAnkle, ankleFromBall, ballFromHeel, rollFoot, rolledAnkle, landBar, landBase } from './moves-legs.js';
+import { chest, curlUp } from './moves-core.js';
 import { cyl, rbox, Flex } from './kit.js';
 
 const LEG = T1 + T2, BOX = { w: 0.07, h: 0.07, bend: 0 }, RAIL = { w: 0.07, h: 0.05, bend: 0 };
@@ -316,4 +317,682 @@ export function neckHarness(k) {
   return { stretch: 0, joint: 'neck', free: true,
     pose: (p) => ({ root: h.t.root, spine: { f: 4 }, neck: { f: lerp(30, -28, p) }, arms: { L: 'knee' }, legs: h.legs }),
     sync: (rig) => { hd.position.copy(rig.at('head', V())); hd.quaternion.copy(rig.q[rig.idx.head]); const [a, b] = ends(rig), m = a.clone().add(b).multiplyScalar(0.5), q = m.clone().add(V(0, -0.40, 0)); k.span(ch[0], a, q); k.span(ch[1], b, q); k.span(ch[2], q, q.clone().add(V(0, -0.06, 0))); pl.position.copy(q).add(V(0, -0.085, 0)); pl.rotation.y = Math.PI / 2; }, load: (rig) => { const [a, b] = ends(rig); return { at: a.add(b).multiplyScalar(0.5), dir: DOWN }; } };
+}
+
+// =============================================================================
+// EXPANSION STRENGTH PATTERNS (Group A)
+// =============================================================================
+
+/** Single-arm standing cable serratus punch: straight arm protracts forward against a rear tower. */
+export function serratusPunch(k) {
+  const tw = k.tower({ p: [0.22, 0, -1.08], rot: 0, h: 1.24 }), go = follow(tw, k.dhandle());
+  const t = new Torso(V(0, 0.885, 0.04), 6);
+  return { stretch: 0, side: 0,
+    pose: (p) => {
+      const u = V(0.02, lerp(-0.04, 0.08, p), 1).normalize(), f = u.clone().add(V(-0.02, 0.02, 0)).normalize();
+      return {
+        root: t.root, spine: { f: lerp(-2, 3, p), r: lerp(6, -10, p) }, neck: { look: 2, r: lerp(-4, 6, p) },
+        arms: { L: { u, f, a: Y, pole: V(0.7, -0.8, -0.3), rad: 0.0155, gird: { pro: lerp(-16, 22, p), up: lerp(-2, 7, p), el: lerp(-2, 3, p) } }, R: 'hip' },
+        legs: { L: { p: V(0.13, 0, -0.14), r: [18, 0, 0] }, R: { p: V(-0.13, 0, 0.36), r: [0, 0, 0] } },
+      };
+    },
+    sync: (rig) => go(grips(rig, 0.0155)[0]),
+    load: (rig) => toward(tw, grips(rig, 0.0155)[0].g.clone()) };
+}
+
+/** Barbell Z-press: seated directly on a mat with straight V-spread legs and upright torso. */
+export function zPress(k) {
+  mat(k, 0.22, 2.05);
+  const bar = k.barbell({ plates: [0.15] }), w = 0.29, y0 = 0.007 + SEAT + 0.016, z0 = -0.34;
+  const t0 = new Torso(V(0, y0, z0), 2), sh = t0.at(0.17, PEL + SHO, 0);
+  const A = t0.at(w, 1.475, 0.13);
+  const leg = { u: V(0.30, -0.02, 0.954).normalize(), f: V(0.30, -0.03, 0.954).normalize(), pole: Y, ank: -8 };
+  let yTop = sh.y + 0.68;
+  const pose = (p, yt = yTop) => {
+    const t = new Torso(V(0, y0, z0), lerp(3, -1, p)), B = V(w, yt, sh.z - 0.02), g = mix(A, B, p);
+    g.z += 0.026 * Math.sin(Math.PI * clamp(p * 1.7));
+    return {
+      root: t.root, spine: { f: lerp(-4, -2, p) }, neck: { look: 2 },
+      arms: { L: { g, a: V(-1, 0, 0), pole: V(0.55, -1, 0.55 - 0.35 * p), ext: 10, gird: { el: 6 * p, up: 4 * p } } },
+      legs: { L: leg },
+    };
+  };
+  yTop = straight(k, (v) => pose(1, v), sh.y + 0.52, sh.y + 0.80) - 0.008;
+  return { stretch: 0, free: true, pose: (p) => pose(p), sync: (rig) => holdBar(bar, rig), load: handLoad };
+}
+
+/** Single-arm kettlebell clean & press: athletic hike -> front rack -> overhead lockout. */
+export function kbCleanPress(k) {
+  const kb = k.kettlebell(), w = 0.21;
+  const standH = hipFrom(3, 5, { out: 8 }), tRack = new Torso(standH, -1), shRack = tRack.at(0.17, PEL + SHO, 0);
+  const A0 = V(0.04, 0.50, 0.05), A1 = tRack.at(0.195, 1.475, 0.112);
+  const a0 = V(-0.96, 0.08, -0.26).normalize(), a1 = V(-0.35, 0.10, -1).normalize(), a2 = V(-1, 0, -0.18).normalize();
+  let yTop = shRack.y + 0.69;
+  const pose = (p, yt = yTop) => {
+    const c = smooth(0, 0.45, p), r = smooth(0.45, 1, p);
+    const h = hipFrom(lerp(13, 3, c), lerp(48, 5, c), { out: lerp(22, 8, c) });
+    h.y -= 0.016 * (1 - c);
+    const t = new Torso(h, lerp(52, -1, c), lerp(0, -2.5, r)), A2 = V(0.185, yt, shRack.z - 0.01);
+    let g, a, pole;
+    if (p <= 0.45) {
+      g = mix(A0, A1, c); g.z += 0.055 * Math.sin(Math.PI * c); g.x += 0.025 * Math.sin(Math.PI * c);
+      a = mix(a0, a1, smooth(0.62, 1.0, c)).normalize();
+      pole = mix(V(0.45, -0.2, -1), V(0.32, -1, 0.25), c);
+    } else {
+      g = mix(A1, A2, r); g.x += 0.02 * Math.sin(Math.PI * r); g.z += 0.015 * Math.sin(Math.PI * r);
+      a = mix(a1, a2, smooth(0.1, 0.78, r)).normalize();
+      pole = mix(V(0.32, -1, 0.25), V(0.75, -1, 0.2), r);
+    }
+    return {
+      root: t.root, spine: { f: -3, l: -2.5 * r, r: lerp(-5, 0, c) }, neck: { look: lerp(-10, 2, c) },
+      arms: {
+        L: { g, a, pole, rad: 0.0165, gird: { el: 7 * r, up: 4 * r } },
+        R: { u: V(-0.36, -0.90, lerp(-0.22, 0.05, c)).normalize(), f: V(-0.22, -0.88, lerp(0.16, 0.36, c)).normalize(), pole: V(-0.4, 0, -1), pron: 80, curl: 0.75 },
+      },
+      legs: { L: { p: V(w, 0, 0.107), r: [0, 8, 0] } },
+    };
+  };
+  yTop = straight(k, (v) => pose(1, v), shRack.y + 0.56, shRack.y + 0.80) - 0.008;
+  return { stretch: 0, side: 0, free: true, pose: (p) => pose(p),
+    sync: (rig, p) => {
+      const g = grips(rig, 0.0165)[0], sh = rig.joint('shoulder', 0);
+      const uSwing = sh.clone().sub(g.g).normalize(), uRack = g.n.clone().multiplyScalar(0.96).addScaledVector(g.d, 0.28).normalize();
+      place(kb, g.g, g.a, mix(uSwing, uRack, smooth(0.18, 0.44, p)).normalize());
+    },
+    load: (rig) => ({ at: grips(rig, 0.0165)[0].g.clone(), dir: DOWN }) };
+}
+
+/** Cross-body overhead cable triceps extension ("Katana"): dual crossover cables behind back. */
+export function katanaExt(k) {
+  const c = crossover(k, { h: 0.92, z: -0.48, x: 1.12 }), tw = [c.R, c.L], go = tw.map((q) => follow(q, k.dhandle()));
+  const t = new Torso(V(0, 0.875, 0.22), 18);
+  return { stretch: 0,
+    pose: (p) => {
+      const u = V(lerp(0.38, 0.56, p), lerp(0.88, 0.80, p), lerp(0.28, 0.20, p)).normalize();
+      const hin = V(-0.82, 0.36, -0.44).normalize();
+      return {
+        root: t.root, spine: { f: -2 }, neck: { look: 2 },
+        arms: { L: bend(u, hin, lerp(118, 8, p), 90, { rad: 0.0155, gird: { up: 10, el: 5 } }) },
+        legs: { L: { p: V(0.14, 0, 0.56), r: [0, 0, 0] }, R: { p: V(-0.14, 0, 0.04), r: [18, 0, 0] } },
+      };
+    },
+    sync: (rig) => { const g = grips(rig, 0.0155); go.forEach((f, i) => f(g[i])); },
+    load: (rig) => ({ ...toward(tw[0], grips(rig, 0.0155)[0].g.clone()), both: true }) };
+}
+
+/** Full-range lateral raise (Lu raise): lateral sweep through 90° rotating palms up to overhead meet. */
+export function luRaise(k) {
+  const s = stand({ w: 0.15, knee: 8, pitch: 1 }), bells = [k.dumbbell(0.052, 0.068), k.dumbbell(0.052, 0.068)];
+  return { stretch: 0, free: true,
+    pose: (p) => {
+      const el = lerp(-82, 87, p) * D, z = 0.22 * Math.sin(Math.PI * p);
+      const u = V(Math.cos(el), Math.sin(el), z).normalize();
+      const q = smooth(0.45, 0.96, p);
+      const h = mix(V(Math.sin(el), -Math.cos(el), 0), V(0, 0, 1), q).normalize();
+      const roll = lerp(90, 26, smooth(0.32, 0.68, p)) + lerp(0, 58, smooth(0.66, 1, p));
+      return {
+        root: s.t.root, spine: { f: -2 }, neck: { look: 0 },
+        arms: { L: bend(u, h, lerp(8, 12, Math.sin(Math.PI * p)), roll, { rad: 0.0155, gird: { el: lerp(0, 12, smooth(0.35, 1, p)), up: lerp(0, 20, smooth(0.35, 1, p)), pro: lerp(2, -4, p) } }) },
+        legs: s.legs,
+      };
+    },
+    sync: (rig) => holdBells(bells, rig),
+    load: (rig) => ({ at: grips(rig, 0.0155)[0].g.clone(), dir: DOWN, both: true }) };
+}
+
+/** Dumbbell Cuban rotation: upper arms pinned at 90° abduction, forearms rotate -86° to +88°. */
+export function cubanRot(k) {
+  const s = stand({ w: 0.15, knee: 8, pitch: 2 }), bells = [k.dumbbell(0.045, 0.056), k.dumbbell(0.045, 0.056)];
+  const u = V(0.985, 0.02, 0.17).normalize(), ax = u.clone().negate();
+  return { stretch: 0, free: true,
+    pose: (p) => {
+      const a = lerp(-86, 88, p) * D;
+      const f = V(-0.17 * Math.cos(a), Math.sin(a), 0.985 * Math.cos(a)).normalize();
+      return {
+        root: s.t.root, spine: { f: -2 }, neck: { look: 0 },
+        arms: { L: { u, f, a: ax, pole: V(0, -Math.cos(a), -Math.sin(a)), rad: 0.0155, gird: { el: 2, pro: lerp(6, -10, p) } } },
+        legs: s.legs,
+      };
+    },
+    sync: (rig) => holdBells(bells, rig),
+    load: (rig) => ({ at: grips(rig, 0.0155)[0].g.clone(), dir: DOWN, both: true }) };
+}
+
+/** Incline chest-supported Kelso shrug: arms hang straight while shoulder blades protract and retract. */
+export function kelsoShrug(k) {
+  const th = 38, t = new Torso(V(0, 0.86, -0.36), 90 - th), bells = [k.dumbbell(0.072, 0.092), k.dumbbell(0.072, 0.092)];
+  const c = (y) => t.at(0, y, 0.15), mid = c(1.30);
+  k.pad(0.27, 0.74, { p: mid.toArray(), r: [-th, 0, 0], h: 0.065 });
+  const pa = t.at(0, 0.98, 0.24), pb = t.at(0, 1.60, 0.24);
+  k.tube([pa.toArray(), pb.toArray()], { w: 0.05, h: 0.05, bend: 0 });
+  k.tube([t.at(0, 1.42, 0.25).toArray(), [0, 0.06, t.at(0, 1.42, 0.25).z + 0.02]], { w: 0.06, h: 0.06, bend: 0 });
+  base(k, -0.36, pb.z + 0.05, { w: 0.5 });
+  k.tube([pa.toArray(), [0, 0.06, pa.z - 0.04]], { w: 0.06, h: 0.06, bend: 0 });
+  const s = t.at(0.17, PEL + SHO, 0), legs = { L: { p: V(0.17, 0, -0.72), r: [34, 0, 0], pole: V(0.1, 0, 1) } };
+  const make = (y, p) => ({
+    root: t.root, spine: { f: lerp(4, -5, p) }, neck: { f: -12 },
+    arms: { L: { g: V(0.22, y, s.z), a: Z, pole: V(0.6, 0.4, -1), rad: 0.0155, gird: { pro: lerp(22, -20, p), el: lerp(-3, -1, p), up: lerp(-2, -6, p) } } },
+    legs,
+  });
+  const yh = track(k, make, (r) => r.gap[0], 0.004, s.y - 0.72, s.y - 0.46, 6);
+  return { stretch: 0, joint: 'scap', free: true,
+    pose: (p) => make(yh(p), p),
+    sync: (rig) => holdBells(bells, rig),
+    load: (rig) => ({ at: grips(rig, 0.0155)[0].g.clone(), dir: DOWN, both: true }) };
+}
+
+/** Standing bilateral crossed-cable Y-raise from low crossover towers. */
+export function cableYRaise(k) {
+  const c = crossover(k, { h: 0.30, z: 0.32, x: 1.12 }), tw = [c.R, c.L], go = tw.map((q) => follow(q, k.dhandle()));
+  const s = stand({ w: 0.16, knee: 10, pitch: 7 });
+  const arm = (side, p) => {
+    const sx = side ? -1 : 1, zOff = side ? -0.05 : 0.05;
+    const u0 = V(-sx * 0.22, -0.92, 0.34 + zOff).normalize(), u1 = V(sx * 0.64, 0.74, 0.20).normalize();
+    const u = mix(u0, u1, p).add(V(sx * 0.14 * Math.sin(Math.PI * p), 0, 0.32 * Math.sin(Math.PI * p))).normalize();
+    const hin = V(-sx * 0.45, -0.55, 0.70).normalize();
+    return bend(u, hin, lerp(14, 10, p), lerp(110, 48, p), { rad: 0.0155, gird: { pro: lerp(12, -12, p), up: lerp(0, 14, p), el: lerp(-2, 6, p) } });
+  };
+  return { stretch: 0,
+    pose: (p) => ({ root: s.t.root, spine: { f: lerp(3, -5, p) }, neck: { look: 2 }, arms: { L: arm(0, p), R: arm(1, p) }, legs: s.legs }),
+    sync: (rig) => { const g = grips(rig, 0.0155); go.forEach((f, i) => f(g[i])); },
+    load: (rig) => ({ ...toward(tw[0], grips(rig, 0.0155)[0].g.clone()), both: true }) };
+}
+
+/** Kneeling high-cable straight-arm bar pullover on a mat. */
+export function kneelPullover(k) {
+  mat(k, -0.10, 1.15);
+  const tw = k.tower({ p: [0, 0, 1.44], rot: 180, h: 1.98 }), bar = k.straightbar(0.56), top = V(); let rest = null;
+  const ky = 0.062, w = 0.22;
+  const body = (p) => {
+    const th = lerp(18, 12, p), h = V(0, ky + T1 * Math.cos(th * D), -0.04 - T1 * Math.sin(th * D)), t = new Torso(h, lerp(38, 22, p));
+    return { th, t, pose: { root: t.root, spine: { f: lerp(3, -5, p) }, neck: { f: lerp(-6, -2, p) } } };
+  };
+  const make = (rad, p) => {
+    const b = body(p), sh = trunk(k, b.pose).at('thorax', 0.17, PEL + SHO, 0), ang = lerp(52, -70, p) * D;
+    const g = V(w, sh.y + rad * Math.sin(ang), sh.z + rad * Math.cos(ang));
+    return {
+      ...b.pose,
+      arms: { L: { g, a: V(-1, 0, 0), pole: V(0.45, -0.35, -1), rad: 0.0155, gird: { el: lerp(12, -6, p), up: lerp(10, -4, p), pro: lerp(6, -6, p) } } },
+      legs: { L: { u: V(0.05, -Math.cos(b.th * D), Math.sin(b.th * D)), f: V(0, 0.02, -1), pole: Z, ank: 66 } },
+    };
+  };
+  const rr = track(k, make, (r) => r.gap[0], -0.008, 0.50, 0.72, 6);
+  return { stretch: 0, pose: (p) => make(rr(p), p),
+    sync: (rig) => { const c = midGrip(rig, V()); place(bar, c, X, tw.P.clone().sub(c)); top.set(0, bar.userData.top, 0).applyQuaternion(bar.quaternion).add(bar.position); tw.set(top, rest ?? (rest = tw.P.distanceTo(top))); },
+    load: (rig) => toward(tw, midGrip(rig, V())) };
+}
+
+/** Alternating wide-stance kettlebell gorilla row off the floor between the feet. */
+export function gorillaRow(k) {
+  const kbs = [k.kettlebell(), k.kettlebell()], w = 0.36, h = hipFrom(18, 62, { out: 32 });
+  const t = new Torso(h, 74), zKB = 0.14;
+  const floorL = V(0.125, 0.226, zKB), floorR = V(-0.125, 0.226, zKB);
+  const topL = t.at(0.24, 1.12, 0.05), topR = t.at(-0.24, 1.12, 0.05);
+  return { stretch: 0, swap: true, free: true,
+    pose: (p) => {
+      const lUp = smooth(0.46, 0, p), rUp = smooth(0.54, 1, p);
+      return {
+        root: t.root, spine: { f: -2, r: lerp(-5, 5, p) }, neck: { f: -18 },
+        arms: {
+          L: { g: mix(floorL, topL, lUp), a: Z, pole: V(0.45, 0.9, -0.85), rad: 0.0165, gird: { pro: lerp(12, -14, lUp) } },
+          R: { g: mix(floorR, topR, rUp), a: Z, pole: V(-0.45, 0.9, -0.85), rad: 0.0165, gird: { pro: lerp(12, -14, rUp) } },
+        },
+        legs: { L: { p: V(w, 0, 0.107), r: [0, 16, 0] } },
+      };
+    },
+    sync: (rig) => { const g = grips(rig, 0.0165); kbs.forEach((kb, i) => place(kb, g[i].g, g[i].a, Y)); },
+    load: (rig, p) => ({ at: grips(rig, 0.0165)[p < 0.5 ? 0 : 1].g.clone(), dir: DOWN }) };
+}
+
+/** Dumbbell Zottman curl: supinated curl up -> pronate at top -> slow pronated lower -> reset. */
+export function zottmanCurl(k) {
+  const s = stand({ w: 0.14, knee: 8, pitch: 1 }), bells = [k.dumbbell(0.056, 0.072), k.dumbbell(0.056, 0.072)];
+  return { stretch: 0, free: true, oneWay: true, continuous: true, dur: 3.6, gap: 0,
+    pose: (p) => {
+      let flex, roll;
+      if (p < 0.38) { flex = lerp(10, 134, smooth(0, 0.38, p)); roll = 4; }
+      else if (p < 0.50) { flex = 134; roll = lerp(4, 172, smooth(0.38, 0.50, p)); }
+      else if (p < 0.88) { flex = lerp(134, 10, smooth(0.50, 0.88, p)); roll = 172; }
+      else { flex = 10; roll = lerp(172, 4, smooth(0.88, 1, p)); }
+      const q = (flex - 10) / 124, u = V(lerp(0.20, 0.11, q), -1, lerp(-0.02, 0.10, q)).normalize();
+      return {
+        root: s.t.root, spine: { f: -2 }, neck: { look: 0 },
+        arms: { L: bend(u, V(-1, 0, 0), flex, roll, { rad: 0.0155 }) },
+        legs: s.legs,
+      };
+    },
+    sync: (rig) => holdBells(bells, rig),
+    load: (rig) => ({ at: grips(rig, 0.0155)[0].g.clone(), dir: DOWN, both: true }) };
+}
+
+/** Seated low-cable reverse wrist curl with a straight bar and forearms resting on thighs. */
+export function cableRevWrist(k) {
+  const H = 0.46, s = sit({ H, foot: 0.46, w: 0.16, pitch: 24 });
+  seatBench(k, -0.35, 0.22, H, { w: 0.32 });
+  const bar = k.straightbar(0.58), tw = k.tower({ p: [0, 0, 1.36], rot: 180, h: 0.24 }), end = V(); let rest = null;
+  return { stretch: 0, joint: 'wrist',
+    pose: (p) => ({
+      root: s.t.root, spine: { f: 22 }, neck: { f: 10 },
+      arms: { L: { u: V(0.10, -0.90, 0.50), f: V(-0.12, 0.02, 1), pole: V(0.75, -1, -0.6), a: V(-1, 0, 0), ext: lerp(-44, 44, p), rad: 0.0155, gird: { pro: 8 } } },
+      legs: s.legs,
+    }),
+    sync: (rig) => { const c = midGrip(rig, V()); place(bar, c, X, tw.P.clone().sub(c)); end.set(0, bar.userData.top, 0).applyQuaternion(bar.quaternion).add(bar.position); tw.set(end, rest ?? (rest = tw.P.distanceTo(end))); },
+    load: (rig) => toward(tw, midGrip(rig, V())) };
+}
+
+/** Suspension face pull: leaning straight-body plank on overhead straps pulling wide to temples. */
+export function suspFacePull(k) {
+  const top = V(0, 2.22, 0.76), H = [0, 1].map(() => ({ o: k.dhandle(), c: k.cable(0.0065) })), e = V();
+  rack(k, { z: 0.76, h: 2.25, x: 0.6, depth: 0.6, f: -1 });
+  k.add(rbox(0.05, 0.05, 0.05, 0.012, 2), 'dark', { p: [0, 2.205, 0.76] });
+  const piv = V(0, ANK, 0.44), L = PEL - ANK, R = 0.87;
+  const gEnd = (p) => {
+    const lean = lerp(-36, -13, p), a = lean * D;
+    const t = new Torso(V(0, piv.y + L * Math.cos(a), piv.z + L * Math.sin(a)), lean);
+    const sh = t.at(0, PEL + SHO, 0), d0 = top.clone().sub(sh).normalize();
+    const A = sh.clone().addScaledVector(d0, 0.61).setX(0.09);
+    const B = t.at(0.26, PEL + SHO + 0.13, 0.08);
+    const g = mix(A, B, p); g.x = lerp(A.x, B.x, smooth(0, 1, p));
+    const v = g.clone().sub(top); v.setLength(R); g.copy(top).add(v);
+    return { t, g, lean };
+  };
+  return { stretch: 0,
+    pose: (p) => {
+      const { t, g } = gEnd(p), fp = [lerp(-14, -4, p), 4, 0];
+      return {
+        root: t.root, spine: { f: lerp(2, -5, p) }, neck: { look: 0 },
+        arms: { L: { g, a: mix(V(0.14, 0.78, -0.60), V(-0.56, 0.42, -0.71), smooth(0.1, 1, p)).normalize(), pole: V(1, 0.22, -0.35), rad: 0.0155, gird: { pro: lerp(14, -16, p), el: 0 } } },
+        legs: { L: { p: ballFromHeel(V(0.14, 0.002, 0.38), fp), r: fp, pole: V(0.05, 0, 1) } },
+      };
+    },
+    sync: (rig) => { const g = grips(rig, 0.0155); H.forEach(({ o, c }, i) => k.span(c, top, holdHandle(o, g[i].g, g[i].a, top, e))); },
+    load: (rig) => { const c = midGrip(rig, V()); return { at: c, dir: top.clone().sub(c).normalize() }; } };
+}
+
+/** Two-hand kettlebell high pull: hip-hinge swing exploding into high wide elbows at clavicle. */
+export function kbHighPull(k) {
+  const kb = k.kettlebell(), w = 0.28;
+  return { stretch: 0, free: true,
+    pose: (p) => {
+      const q = smooth(0, 0.50, p), r = smooth(0.28, 1, p);
+      const h = hipFrom(lerp(10, 2, q), lerp(48, 3, q), { out: lerp(24, 12, q) });
+      h.y -= 0.02 * q;
+      const t = new Torso(h, lerp(56, -3, q)), sh = t.at(0.17, PEL + SHO, 0);
+      const gx = 0.056, gy = Math.max(sh.y - 0.585, lerp(0.49, 1.35, r));
+      const gz = Math.max(clearLegs(h, gy, 0.03), lerp(0.05, 0.34, r) + 0.06 * Math.sin(Math.PI * r));
+      const d = V(gx - sh.x, gy - sh.y, gz - sh.z);
+      if (d.length() > 0.595) d.setLength(0.595);
+      const g = V(gx, sh.y + d.y, sh.z + d.z);
+      return {
+        root: t.root, spine: { f: -3 }, neck: { f: lerp(-14, 0, q) },
+        arms: { L: { g, a: V(-1, 0, 0), pole: mix(V(0.55, -0.2, -1), V(0.75, 0.65, -1), r), rad: 0.0165, gird: { el: lerp(-2, 14, r), pro: lerp(6, -14, r) } } },
+        legs: { L: { p: V(w, 0, 0.107), r: [0, 10, 0] } },
+      };
+    },
+    sync: (rig, p) => {
+      const c = midGrip(rig, V()), s = rig.joint('shoulder', 0).add(rig.joint('shoulder', 1)).multiplyScalar(0.5);
+      place(kb, c, X, mix(s.sub(c).normalize(), Y, smooth(0.25, 0.65, p)).normalize());
+    },
+    load: handLoad };
+}
+
+/** Poliquin heel-elevated step-up: working left leg on slant wedge atop step, straight right heel taps floor. */
+export function poliquinStep(k) {
+  const bells = [k.dumbbell(0.065, 0.08), k.dumbbell(0.065, 0.08)], yStep = 0.14, slant = 18;
+  k.add(rbox(0.36, yStep, 0.44, 0.012, 3), 'dark', { p: [0.16, yStep / 2, 0.06] });
+  const a = slant * D, sw = 0.105, wy = yStep + 0.004 + sw * Math.sin(a) - 0.010, wz = 0.107 - sw * Math.cos(a);
+  k.add(rbox(0.32, 0.016, 0.20, 0.005, 2), 'rubber', { p: [0.16, wy, wz], r: [slant, 0, 0] });
+  for (const q of [0.04, 0.16, 0.28]) k.add(rbox(0.032, 0.042, 0.045, 0.004, 1), 'dark', { p: [q, yStep + 0.021, wz - 0.056] });
+  const rL = [slant, -4, 0], bL = V(0.11, yStep + 0.006, 0.107), AH = ankleFromBall(bL, rL);
+  return { stretch: 1, side: 0, free: true,
+    pose: (p) => {
+      const h = hipFrom(lerp(3, 38, p), lerp(4, 62, p), { out: 8, y: AH.y - ANK, z: AH.z });
+      h.x = 0.045;
+      const t = new Torso(h, lerp(3, 11, p)), s = t.at(0.17, PEL + SHO, 0);
+      const rR = [-22, -4, 0], yHeel = Math.max(0.004, h.y - 0.825);
+      const dz = Math.sqrt(Math.max(0.02, 0.850 ** 2 - (h.y - (yHeel + 0.085)) ** 2));
+      const heelR = V(-0.14, yHeel, h.z + dz);
+      return {
+        root: t.root, spine: { f: -2 }, neck: { look: 4 },
+        arms: { L: hang(s, 0.34, s.z) },
+        legs: {
+          L: { p: bL, r: rL, pole: V(0.08, 0.2, 1) },
+          R: { p: ballFromHeel(heelR, rR), r: rR, pole: V(-0.08, 0.4, 1) },
+        },
+      };
+    },
+    sync: (rig) => holdBells(bells, rig),
+    load: (rig) => ({ at: midGrip(rig, V()), dir: DOWN, com: true }) };
+}
+
+/** ATG full-range knee-over-toe split squat with dumbbells and straight trailing leg. */
+export function atgSplit(k) {
+  const bells = [k.dumbbell(0.068, 0.084), k.dumbbell(0.068, 0.084)];
+  return { stretch: 1, side: 0, free: true,
+    pose: (p) => {
+      const h = V(0, lerp(0.83, 0.415, p), lerp(-0.02, 0.25, p));
+      const t = new Torso(h, lerp(4, 12, p)), s = t.at(0.17, PEL + SHO, 0);
+      return {
+        root: t.root, spine: { f: -2 }, neck: { look: 4 },
+        arms: { L: hang(s, 0.35, s.z) },
+        legs: {
+          L: { p: V(0.12, 0, 0.35), r: [0, -6, 0], pole: V(0.08, 0.2, 1) },
+          R: { p: V(-0.12, 0, -0.50), r: [lerp(56, 66, p), 0, 0], pole: V(-0.04, -0.35, 1) },
+        },
+      };
+    },
+    sync: (rig) => holdBells(bells, rig),
+    load: (rig) => ({ at: midGrip(rig, V()), dir: DOWN, com: true }) };
+}
+
+/** Banded Spanish squat: heavy strap anchored in front behind both knees, vertical shins and upright torso. */
+export function spanishSquat(k) {
+  const zP = 0.96;
+  upright(k, 0, zP, 1.75, { s: 0.07 });
+  k.tube([[-0.34, 0.035, zP], [0.34, 0.035, zP]], RAIL);
+  k.tube([[0, 0.035, zP - 0.24], [0, 0.035, zP + 0.18]], RAIL);
+  for (const x of [-0.30, 0.30]) k.foot(x, zP);
+  k.foot(0, zP - 0.20); k.foot(0, zP + 0.14);
+  const bands = [0, 1, 2].map(() => new Flex(k, 0.011, 'rope', 44, 8));
+  return { stretch: 1,
+    pose: (p) => {
+      const h = hipFrom(lerp(1, 0, p), lerp(4, 88, p), { out: lerp(6, 16, p) });
+      const t = new Torso(h, lerp(2, 9, p)), q = smooth(0, 0.7, p);
+      const d = V(lerp(0.28, -0.04, q), lerp(-1, 0.04, q), lerp(0.08, 1, q));
+      return {
+        root: t.root, spine: { f: -3 }, neck: { look: 2 },
+        arms: { L: { u: d, f: d.clone().setX(lerp(0.06, -0.08, q)), pole: V(0.6, -0.7, -0.4), pron: 90, curl: 0.1, thumb: 0.12 } },
+        legs: { L: { p: V(0.18, 0, 0.107), r: [0, 4, 0], pole: V(0.12, 0.1, 1) } },
+      };
+    },
+    sync: (rig) => {
+      const nL = rig.joint('knee', 0), nR = rig.joint('knee', 1);
+      bands.forEach((b, i) => {
+        const dy = (i - 1) * 0.022, yA = nL.y + dy;
+        b.set([
+          V(0.036, yA, zP - 0.035), V(nL.x + 0.062, nL.y + dy, nL.z + 0.03),
+          V(nL.x + 0.055, nL.y + dy, nL.z - 0.048), V(nL.x, nL.y + dy, nL.z - 0.064),
+          V(0, nL.y + dy, nL.z - 0.060),
+          V(nR.x, nR.y + dy, nR.z - 0.064), V(nR.x - 0.055, nR.y + dy, nR.z - 0.048),
+          V(nR.x - 0.062, nR.y + dy, nR.z + 0.03), V(-0.036, yA, zP - 0.035),
+        ]);
+      });
+    },
+    load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, ground: true }) };
+}
+
+/** Dynamic Copenhagen adduction raise: left side down, top right leg on bench, full hip + bottom-leg lift. */
+export function copeRaise(k) {
+  const elbow = 0.047, top = 0.42, x0 = 0.52, bx = -0.94, y0 = top - SINK;
+  k.add(rbox(1.95, 0.014, 0.68, 0.005, 1), 'mat', { p: [-0.05, 0, 0.02] });
+  k.pad(0.30, 0.86, { p: [bx, y0, 0.02], h: 0.07 });
+  for (const s of [-1, 1]) {
+    k.tube([[bx, 0.05, s * 0.33 + 0.02], [bx, y0 - 0.08, s * 0.33 + 0.02]], BOX);
+    k.tube([[bx - 0.22, 0.035, s * 0.36 + 0.02], [bx + 0.22, 0.035, s * 0.36 + 0.02]], RAIL);
+    for (const q of [-1, 1]) k.foot(bx + q * 0.18, s * 0.36 + 0.02);
+  }
+  k.tube([[bx, y0 - 0.095, -0.33], [bx, y0 - 0.095, 0.37]], { w: 0.05, h: 0.05, bend: 0 });
+  const phi = 5.2, arm = { u: V(0.012, -1, 0.015), f: V(0.05, -0.085, 1), pole: V(0, -1, -0.3), a: V(0.05, 1, 0.085), empty: true, gird: { el: -3 } };
+  const trunkAt = (p, hs) => {
+    const d = lerp(0.22, -0.01, p);
+    const pose = { root: { p: V(), r: [0, 0, 90 - phi + d * 44] }, spine: { l: -d * 185 }, neck: { l: -4 + d * 95 } };
+    const s = trunk(k, pose).at('thorax', 0.17, PEL + SHO, 0);
+    pose.root.p.set(x0, hs, 0).sub(s);
+    return pose;
+  };
+  const hs = fit(k, (v) => ({ ...trunkAt(1, v), arms: { L: arm, R: 'hip' } }), (r) => r.joint('elbow', 0).y, elbow, 0.22, 0.50);
+  return { stretch: 0, side: 1, joint: 'hip',
+    pose: (p) => {
+      const pose = trunkAt(p, hs), P = pose.root.p;
+      return {
+        ...pose, arms: { L: arm, R: 'hip' },
+        legs: {
+          R: legTo(k, pose, 1, V(-0.885, top + 0.016, 0.02), Z, { ank: 14, yaw: -10 }),
+          L: legTo(k, pose, 0, V(P.x - 0.84, lerp(0.11, 0.285, p), 0.04), Z, { ank: 8, yaw: -8 }),
+        },
+      };
+    },
+    load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN }) };
+}
+
+/** Standing bilateral dumbbell calf raise on a raised calf block. */
+export function dbStandCalf(k) {
+  const yb = 0.115, zb = 0.10, bells = [k.dumbbell(0.075, 0.095), k.dumbbell(0.075, 0.095)];
+  k.add(rbox(0.62, yb, 0.26, 0.014, 3), 'dark', { p: [0, yb / 2, zb + 0.10] });
+  k.add(rbox(0.60, 0.008, 0.22, 0.003, 1), 'rubber', { p: [0, yb + 0.001, zb + 0.10] });
+  const body = (p) => {
+    const r = lerp(-20, 36, p), b = V(0.12, yb + 0.006, zb), a = rolledAnkle(b, r), z = a.z + lerp(0.02, 0.012, p);
+    return { r, b, t: new Torso(V(0, a.y + Math.sqrt((LEG * 0.9985) ** 2 - (z - a.z) ** 2), z), 1) };
+  };
+  return { stretch: 0, joint: 'ankle', free: true,
+    pose: (p) => {
+      const q = body(p), s = q.t.at(0.17, PEL + SHO, 0);
+      return { root: q.t.root, spine: { f: -2 }, neck: { look: 0 }, arms: { L: hang(s, 0.33, s.z + 0.01) }, legs: { L: rollFoot(q.b, q.r, 0) } };
+    },
+    sync: (rig) => holdBells(bells, rig),
+    load: (rig) => ({ at: grips(rig, 0.0155)[0].g.clone(), dir: DOWN, both: true }) };
+}
+
+/** Seated banded tibialis dorsiflexion on the left forefoot against a front anchor post. */
+export function bandTib(k) {
+  const H = 0.50, t = new Torso(V(0, H + SEAT, -0.42), -10), zPost = 1.36;
+  seatBench(k, -0.78, 0.10, H, { w: 0.36 });
+  k.pad(0.36, 0.13, { p: [0, H + 0.012, -0.42 + LEG - 0.12], h: 0.06 });
+  k.tube([[0, H - 0.05, -0.42 + LEG - 0.12], [0, 0.05, -0.42 + LEG - 0.12]], { w: 0.06, h: 0.06, bend: 0 });
+  k.tube([[-0.18, 0.035, -0.42 + LEG - 0.12], [0.18, 0.035, -0.42 + LEG - 0.12]], RAIL);
+  upright(k, 0.095, zPost, 0.68, { s: 0.06, holes: false });
+  k.tube([[-0.12, 0.035, zPost], [0.31, 0.035, zPost]], RAIL);
+  for (const x of [-0.08, 0.27]) k.foot(x, zPost);
+  const ankL = V(0.095, H + SEAT + 0.012, -0.42 + LEG * 0.985), ankR = V(-0.095, H + SEAT + 0.012, -0.42 + LEG * 0.985);
+  const rR = [14 - 82, 10, 0], fR = { p: ballFromAnkle(ankR, rR), r: rR, pole: V(-0.1, 1, 0) };
+  const anchor = V(0.095, 0.44, zPost - 0.032), bands = [0, 1].map(() => new Flex(k, 0.0065, 'rope', 32, 8));
+  const footL = (p) => { const r = [lerp(28, -28, p) - 82, -10, 0]; return { r, p: ballFromAnkle(ankL, r) }; };
+  return { stretch: 0, side: 0, joint: 'ankle',
+    pose: (p) => {
+      const f = footL(p);
+      return { root: t.root, spine: { f: 2 }, neck: { look: 6 }, arms: { L: 'thigh' }, legs: { L: { p: f.p, r: f.r, pole: V(0.1, 1, 0) }, R: fR } };
+    },
+    sync: (rig) => {
+      const top = rig.at('foot_L', V(0.111, 0.048, 0.090)), out = rig.at('foot_L', V(0.155, 0.024, 0.090)), inn = rig.at('foot_L', V(0.068, 0.024, 0.090));
+      bands.forEach((b, i) => {
+        const dz = (i - 0.5) * 0.014, a = anchor.clone().add(V(0, dz, 0));
+        b.set([a, out.clone().add(V(0, 0, dz)), top.clone().add(V(0, 0, dz)), inn.clone().add(V(0, 0, dz)), a.clone()]);
+      });
+    },
+    load: (rig) => { const c = rig.at('foot_L', V(0.111, 0.048, 0.090)); return { at: c, dir: anchor.clone().sub(c).normalize() }; } };
+}
+
+/** Single-leg 45° Roman chair back extension: left leg locked under roller, right leg free behind. */
+export function slBackExt(k) {
+  const A = 47, line = new Torso(V(0, 0.98, 0.06), A), yp = PEL - 0.205, pc = line.at(0, yp, 0.076), under = line.at(0, yp, 0.170);
+  for (const s of [-1, 1]) k.pad(0.17, 0.22, { p: V(s * 0.115, pc.y, pc.z).toArray(), r: [-(90 - A), 0, 0], h: 0.07 });
+  k.tube([[-0.2, under.y, under.z], [0.2, under.y, under.z]], { w: 0.06, h: 0.06, bend: 0 });
+  const rail = [under.toArray(), line.at(0, 0.05, 0.19).toArray()];
+  k.tube(rail, BOX); k.tube([[0, under.y - 0.02, under.z], [0, 0.05, under.z + 0.12]], BOX); k.tube([rail[1], [0, 0.05, rail[1][2] - 0.02]], BOX);
+  base(k, rail[1][2] - 0.1, under.z + 0.16, { w: 0.62 });
+  k.add(rbox(0.46, 0.02, 0.24, 0.006, 2), 'rubber', { p: line.at(0, -0.012, 0.045).toArray(), r: [A, 0, 0] });
+  const rl = (x, y, z) => line.at(x, y, z).toArray();
+  for (const s of [-1, 1]) k.roller(0.17, 0.045, { p: rl(s * 0.12, 0.135, -0.090) });
+  k.tube([rl(-0.24, 0.135, -0.090), rl(0.24, 0.135, -0.090)], { r: 0.012, bend: 0, mat: 'chrome' });
+  k.tube([rl(0.24, 0.135, -0.090), rl(0.24, 0.02, 0.17), rl(0, 0.02, 0.17)], { r: 0.014, bend: 0.03, mat: 'chrome' });
+  for (const s of [-1, 1]) k.tube([[s * 0.2, under.y, under.z], [s * 0.33, under.y - 0.02, under.z + 0.06], [s * 0.33, under.y + 0.1, under.z + 0.24]], { r: 0.015, bend: 0.04, mat: 'dark' });
+  return { stretch: 0, side: 0, free: true, joint: 'hip',
+    pose: (p) => {
+      const a = lerp(115, A - 1, p), t = new Torso(line.p, a);
+      return {
+        root: t.root, spine: { f: lerp(18, -4, p) }, neck: { f: lerp(6, -4, p) },
+        arms: { L: 'chest', R: 'chest2' },
+        legs: {
+          L: { u: line.dir(0.02, -1, 0), f: line.dir(0, -1, -0.03), pole: line.dir(0, 0, 1), ank: 2 },
+          R: { u: line.dir(-0.04, -0.98, -0.20), f: line.dir(-0.02, -0.50, -0.86), pole: line.dir(0, 0, 1), ank: 20 },
+        },
+      };
+    },
+    load: (rig) => ({ at: rig.joint('thoracic').lerp(rig.joint('neck'), 0.35), dir: DOWN }) };
+}
+
+/** Seated barbell good morning: straddling a flat bench, deep flat-back forward hip hinge. */
+export function seatedGM(k) {
+  const H = 0.46, bar = k.barbell({ plates: [0.17] });
+  seatBench(k, -0.48, 0.24, H, { w: 0.30 });
+  return { stretch: 1, joint: 'hip', free: true,
+    pose: (p) => {
+      const t = new Torso(V(0, H + SEAT, lerp(-0.04, 0.02, p)), lerp(3, 56, p));
+      const pose = { root: t.root, spine: { f: -5 }, neck: { f: lerp(0, -14, p) } };
+      const B = trunk(k, pose).at('thorax', 0, 1.496, -0.106);
+      return {
+        ...pose,
+        arms: { L: { g: V(0.37, B.y, B.z), a: V(-1, 0, 0), pole: t.dir(0.1, -1, -0.32), ext: 18, gird: { pro: -12 } } },
+        legs: { L: { p: V(0.38, 0, 0.36), r: [0, 22, 0], pole: V(0.85, 0.5, 1) } },
+      };
+    },
+    sync: (rig) => holdBar(bar, rig), load: handLoad };
+}
+
+/** Garhammer raise: supine on mat, thighs start vertical (90°) and pelvis curls knees toward chest. */
+export function garhammer(k) {
+  mat(k, 0.08);
+  const tc = new Torso(V(0, BACK + 0.008, 0.14), -90);
+  const hand = { g: V(0.28, 0.016, 0.12), flat: [V(-0.10, 0, 1).normalize(), DOWN], rad: 0, pole: V(1, 0.25, -0.1), curl: 0, thumb: 0.1, spread: 4 };
+  return { stretch: 0, joint: 'spine',
+    pose: (p) => {
+      const f = lerp(4, 54, p), t = curlUp(tc, f), a = lerp(90, 128, p) * D, b = lerp(94, 102, p) * D;
+      return {
+        root: t.root, spine: { f }, neck: { f: 5 },
+        arms: { L: hand },
+        legs: { L: { u: t.dir(0.14, -Math.cos(a), Math.sin(a)), f: t.dir(-0.04, -Math.cos(a - b), Math.sin(a - b)), pole: t.dir(0.2, 0, 1), ank: 16 } },
+      };
+    },
+    load: (rig) => ({ at: rig.joint('knee', 0).add(rig.joint('knee', 1)).multiplyScalar(0.5), dir: DOWN }) };
+}
+
+/** Half-kneeling high-to-low cable chop: right knee down, left foot forward, cable high on the right. */
+export function kneelChop(k) {
+  const P = V(-1.12, 1.94, 0.36), tw = k.tower({ p: [P.x - 0.115, 0, P.z], rot: 90, h: P.y }), h = k.dhandle(), e = V(), axis = V(0, 1, 0); let rest = null;
+  const yk = 0.04 + 0.057, P0 = V(0, yk + T1 * 0.998, 0);
+  k.add(rbox(0.46, 0.05, 0.50, 0.02, 3), 'mat', { p: [-0.09, 0.0155, -0.12] });
+  return { stretch: 0, side: 0, joint: 'spine', both: true,
+    pose: (p) => {
+      const w = lerp(-40, 38, p), a = lerp(-50, 52, p) * D, y = lerp(1.36, 0.76, p), r = 0.46;
+      const t = new Torso(P0, lerp(3, 9, p), 0, w * 0.18);
+      const g = V(r * Math.sin(a), y, 0.06 + r * Math.cos(a));
+      const dv = g.clone().sub(V(0, 1.06, 0.04)).normalize(), ax = V(0, 1, 0).addScaledVector(dv, -dv.y).normalize();
+      axis.copy(ax);
+      const q = p - 0.5, up = lerp(0.5, 0.1, p);
+      return {
+        root: t.root, spine: { f: lerp(-3, 10, p), r: w * 0.78 }, neck: { r: -w * 0.30, look: lerp(6, -6, p) },
+        arms: {
+          L: { g: g.clone().addScaledVector(ax, 0.036), a: ax, pole: V(0.72 + 0.25 * q, -0.7 + up * 0.35, -0.5), rad: 0.0155 },
+          R: { g: g.clone().addScaledVector(ax, -0.046), a: ax, pole: V(-0.72 + 0.25 * q, -0.7 + up * 0.35, -0.5), rad: 0.0155 },
+        },
+        legs: {
+          L: { p: V(0.14, 0, 0.52), r: [0, 0, 0], pole: V(0.05, 0.5, 1) },
+          R: { u: V(0.02, -1, 0), f: V(0, 0.02, -1), pole: Z, ank: 66 },
+        },
+      };
+    },
+    sync: (rig) => { const c = midGrip(rig, V()); holdHandle(h, c, axis, tw.P, e); tw.set(e, rest ?? (rest = tw.P.distanceTo(e))); },
+    load: (rig) => toward(tw, midGrip(rig, V())) };
+}
+
+/** Standing ab wheel rollout: standing pike rolling all the way out to long-lever plank on toes. */
+export function standAbWheel(k) {
+  mat(k, 0.12, 2.45);
+  const w = k.part();
+  k.add(cyl(0.085, 0.028, 40), 'rubber', { p: [-0.018, 0, 0], r: [0, 0, 90], to: w });
+  k.add(cyl(0.085, 0.028, 40), 'rubber', { p: [0.018, 0, 0], r: [0, 0, 90], to: w });
+  k.add(cyl(0.062, 0.07, 32), 'dark', { r: [0, 0, 90], to: w });
+  k.tube([[-0.2, 0, 0], [0.2, 0, 0]], { r: 0.011, bend: 0, mat: 'chrome', to: w });
+  for (const s of [-1, 1]) k.grip(0.12, { p: [s * 0.125, 0, 0], rad: 0.0165, to: w });
+  const zFoot = -0.84;
+  const make = (dz, p) => {
+    const fp = lerp(6, 76, smooth(0, 0.75, p)), b = V(0.11, 0.006, zFoot), ank = rolledAnkle(b, fp);
+    const legA = lerp(10, 74, p) * D, rl = LEG * lerp(0.980, 0.994, p);
+    const h = V(0, ank.y + rl * Math.cos(legA), ank.z + rl * Math.sin(legA));
+    const t = new Torso(h, lerp(110, 83, p)), f = lerp(16, 4, p), sh = chest(t, f).at(0.17, PEL + SHO, 0);
+    return {
+      root: t.root, spine: { f }, neck: { f: lerp(-4, -10, p) },
+      arms: { L: { g: V(0.125, 0.085, sh.z + dz), a: V(-1, 0, 0), pole: V(0.75, 0.45, -0.45), rad: 0.0165, gird: { pro: 6, up: lerp(0, 12, p) } } },
+      legs: { L: rollFoot(b, fp, 0, { pole: V(0.05, -0.3, 1) }) },
+    };
+  };
+  const dzw = track(k, make, (r) => r.gap[0], -0.008, 0.06, 0.72, 8);
+  k.rig.solve(make(dzw(0), 0));
+  const z0 = midGrip(k.rig, V()).z;
+  return { stretch: 1, joint: 'spine',
+    pose: (p) => make(dzw(p), p),
+    sync: (rig) => { const c = midGrip(rig, V()); w.position.copy(c); w.rotation.x = (c.z - z0) / 0.085; },
+    load: (rig) => ({ at: rig.joint('lumbar'), dir: DOWN, brace: true }) };
+}
+
+/** Standing kettlebell foot-hook psoas march: light KB hooked over left forefoot, driving knee past hip. */
+export function kbPsoasMarch(k) {
+  const yStep = 0.20, kb = k.kettlebell();
+  k.add(rbox(0.30, yStep, 0.40, 0.01, 3), 'dark', { p: [-0.14, yStep / 2, 0.04] });
+  k.add(rbox(0.28, 0.008, 0.38, 0.003, 1), 'rubber', { p: [-0.14, yStep + 0.001, 0.04] });
+  k.tube([[-0.44, 0.02, 0.16], [-0.44, 1.62, 0.16]], { r: 0.02, bend: 0 });
+  k.add(cyl(0.16, 0.022, 36), 'dark', { p: [-0.44, 0.011, 0.16] });
+  const t = new Torso(V(-0.04, PEL - 0.012 + yStep, 0), 1);
+  const hang0 = (rig) => rig.at('foot_L', V(0.111, 0.041, 0.090)).add(V(0, 0.0165, 0));
+  return { stretch: 0, side: 0, joint: 'hip', free: true,
+    pose: (p) => {
+      const a = lerp(6, 108, p) * D, b = lerp(14, 98, smooth(0, 0.85, p)) * D;
+      return {
+        root: t.root, spine: { f: -2 }, neck: { look: 0 },
+        arms: { L: 'hip', R: { g: V(-0.44, 1.24 + yStep, 0.16), a: Y, pole: V(-0.6, -0.6, -1), rad: 0.02 } },
+        legs: {
+          L: { u: V(0.03, -Math.cos(a), Math.sin(a)), f: V(0.01, -Math.cos(a - b), Math.sin(a - b)), pole: Z, ank: lerp(-16, -18, p) },
+          R: { p: V(-0.14, yStep + 0.005, 0.107), r: [0, 4, 0] },
+        },
+      };
+    },
+    sync: (rig) => place(kb, hang0(rig), X, Y),
+    load: (rig) => ({ at: hang0(rig).add(V(0, -0.10, 0)), dir: DOWN }) };
+}
+
+/** Forearm plank body saw on floor sliders: elbows stay planted while body glides backward and forward. */
+export function bodySaw(k) {
+  k.add(rbox(0.68, 0.014, 0.78, 0.005, 1), 'mat', { p: [0, 0, 0.36] });
+  const sl = {}; for (const s of [-1, 1]) k.add(cyl(0.085, 0.012, 32), 'dark', { to: (sl[s] = k.part()) });
+  const elbow = 0.047, L = PEL - ANK;
+  const at = (sg, p, dz = 0) => {
+    const zToe = lerp(-0.88, -1.14, p) + dz, toe = onToes(0.10, 0.012, zToe);
+    const t = new Torso(V(0, toe.ankle.y + L * Math.sin(sg * D), toe.ankle.z + L * Math.cos(sg * D)), 90 - sg);
+    const u = V(0.03, -1, lerp(-0.04, 0.78, p)).normalize();
+    return {
+      root: t.root, spine: { f: lerp(2, 4, p) }, neck: { f: -12 },
+      arms: { L: { u, f: V(-0.16, -0.095, 1), pole: V(0, -1, -0.4), a: V(-0.05, 1, 0.095), empty: true, gird: { pro: lerp(6, 12, p) } } },
+      legs: { L: toe.leg },
+    };
+  };
+  const rise = track(k, (v, p) => at(v, p, 0), (r) => r.joint('elbow', 0).y, elbow, 2, 26, 8);
+  k.rig.solve(at(rise(0), 0, 0));
+  const ez0 = k.rig.joint('elbow', 0).z;
+  const shift = track(k, (v, p) => at(rise(p), p, v), (r) => r.joint('elbow', 0).z, ez0, -0.20, 0.20, 8);
+  return { stretch: 1, joint: 'spine',
+    pose: (p) => at(rise(p), p, shift(p)),
+    sync: (rig) => { for (const s of [-1, 1]) { const t = rig.joint('toes', s > 0 ? 0 : 1); sl[s].position.set(t.x, 0.006, t.z); } },
+    load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, brace: true }) };
+}
+
+/** Seated banded neck extension: band anchored to a front post looping behind the head. */
+export function bandNeck(k) {
+  const H = 0.46, s = sit({ H, z: -0.02, pitch: 0, w: 0.17, foot: 0.44 }), zPost = 1.06;
+  seatBench(k, -0.34, 0.24, H, { w: 0.34 });
+  upright(k, 0, zPost, 1.85, { s: 0.065 });
+  k.tube([[-0.28, 0.035, zPost], [0.28, 0.035, zPost]], RAIL);
+  k.tube([[0, 0.035, zPost - 0.20], [0, 0.035, zPost + 0.18]], RAIL);
+  for (const x of [-0.24, 0.24]) k.foot(x, zPost);
+  k.foot(0, zPost - 0.16); k.foot(0, zPost + 0.14);
+  const anchor = V(0, 1.33, zPost - 0.035), bands = [0, 1].map(() => new Flex(k, 0.0065, 'rope', 44, 8));
+  return { stretch: 0, joint: 'neck',
+    pose: (p) => ({ root: s.t.root, spine: { f: -2 }, neck: { f: lerp(28, -24, p) }, arms: { L: 'thigh' }, legs: s.legs }),
+    sync: (rig) => {
+      bands.forEach((b, i) => {
+        const dy = (i - 0.5) * 0.016, a = anchor.clone().add(V(0, dy, 0));
+        const pt = (x, z) => rig.at('head', V(x, 1.712 + dy, z));
+        b.set([a, pt(0.104, 0.02), pt(0.088, -0.072), pt(0, -0.116), pt(-0.088, -0.072), pt(-0.104, 0.02), a.clone()]);
+      });
+    },
+    load: (rig) => { const c = rig.at('head', V(0, 1.712, -0.114)); return { at: c, dir: anchor.clone().sub(c).normalize() }; } };
 }

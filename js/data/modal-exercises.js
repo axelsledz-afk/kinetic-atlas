@@ -1,6 +1,6 @@
 /**
- * Plyometrics (36), Stabilization (40), and Isometrics (40) library — 116 exercises
- * calibrated on the same 0–96 sports-science scale as Strength, with full coverage
+ * Plyometrics (48), Stabilization (52), and Isometrics (52) library — 152 exercises
+ * calibrated on the same 0–96 sports-science scale as Strength, with deep coverage
  * across all 35 muscles and modality-tailored minimal metadata.
  *
  * Signature:
@@ -9,7 +9,7 @@
 
 export default (M) => {
   // =========================================================================
-  // PLYOMETRICS (36 exercises — explosive RFD, fast/slow SSC, landing control)
+  // PLYOMETRICS (48 exercises — explosive RFD, fast/slow SSC, landing control)
   // =========================================================================
 
   // --- Lower-body vertical, reactive & horizontal jumps ---
@@ -303,8 +303,105 @@ export default (M) => {
     ['shoulders|Push the floor away firmly to keep serratus active.', 'hips|Keep hips level—avoid bouncing up and down.', 'knees|Switch knees explosively in mid-air like block starts.'],
     ['Piking hips high into a tent.', 'Slamming toes lazily instead of driving knees forward.']);
 
+  // --- Expanded lower-body, lateral & upper-body athletic plyometrics ---
+  M('plyo', 'Legs', 'plyo-hurdle-hop', 'Continuous Hurdle Hops', 'Bodyweight', 'plyoJump', { kind: 'hurdle' },
+    'calves-gastroc:94 quads-outer:92 hip-flexors:89 calves-soleus:86 quads-center:84 glute-max:82 quads-inner:78 tibialis:72 lower-abs:60',
+    '4 × 5–6', '2–3 min', 'phase',
+    { ssc: 'Fast SSC · < 180 ms', focus: 'Elastic vertical clear · Quick toes', dose: '4 × 5–6 · 2–3 min CNS rest', tendon: 'Achilles & patellar continuous spring' },
+    'Clearing consecutive mini-hurdles links stiff forefoot rebound with fast hip-flexor knee tuck for sprint and court elasticity.',
+    ['ankles|Pull toes up in flight and rebound off the forefoot without heel collapse.', 'knees|Snap knees up cleanly over the hurdle height while keeping torso tall.', 'hips|Stay springy through hips—avoid pausing into a deep squat between hops.'],
+    ['Dropping heels flat and adding a double-bounce between hurdles.', 'Hinging the chest down toward the knees to clear height.']);
+
+  M('plyo', 'Legs', 'plyo-lateral-box-pushoff', 'Explosive Lateral Box Push-Off', 'Plyo box', 'plyoJump', { kind: 'latBox' },
+    'glute-med:93 adductors:90 quads-outer:88 glute-max:86 quads-inner:82 calves-gastroc:76 calves-soleus:68 obliques:56',
+    '4 × 6 / side', '2 min', 'phase',
+    { ssc: 'Slow-Mod SSC · 220–300 ms', focus: 'Lateral-vertical drive · Quiet stick', dose: '4 × 6 / side · 2 min CNS rest', tendon: 'Hip-abductor & adductor lateral drive' },
+    'Driving explosively up and across from a foot elevated on a box builds single-leg lateral push-off power for cutting sports.',
+    ['hips|Load the elevated hip cleanly before blasting vertically and laterally off the box.', 'knees|Drive through triple extension with knee tracking directly over the foot.', 'feet|Touch down softly on the opposite side and reverse with crisp control.'],
+    ['Pushing mostly off the floor foot instead of the box leg.', 'Letting the elevated knee collapse inward during push-off.']);
+
+  M('plyo', 'Legs', 'plyo-single-leg-broad-jump', 'Single-Leg Broad Jump', 'Bodyweight', 'plyoJump', { kind: 'slBroad' },
+    'glute-max:94 hamstrings-outer:91 hamstrings-inner:87 glute-med:86 quads-outer:82 calves-gastroc:80 adductors:76 quads-inner:72 calves-soleus:68',
+    '4 × 4 / side', '2–3 min', 'phase',
+    { ssc: 'Slow SSC · Horizontal unilateral', focus: '45° single-leg drive · Firm stick', dose: '4 × 4 / side · 2–3 min CNS rest', tendon: 'Unilateral hamstring & Achilles launch' },
+    'Projecting horizontally off one leg maximizes unilateral hip-extension impulse and eccentric deceleration strength.',
+    ['hips|Hinge cleanly into the stance hip with arms cocked behind you.', 'knees|Punch arms forward and extend fully through hip, knee, and ankle.', 'feet|Stick the landing quietly on one leg for 2 seconds with knee stacked over mid-foot.'],
+    ['Swinging the free knee wildly across midline on landing.', 'Landing with a stiff straight knee instead of absorbing through the hip.']);
+
+  M('plyo', 'Legs', 'plyo-lateral-zigzag-hop', 'Lateral Zig-Zag Cut Hops', 'Bodyweight', 'plyoJump', { kind: 'zigzag' },
+    'adductors:91 glute-med:90 calves-soleus:84 calves-gastroc:82 tibialis:78 quads-outer:72 quads-inner:70 obliques:60',
+    '4 × 8', '90 s', 'phase',
+    { ssc: 'Fast SSC · < 190 ms', focus: 'Diagonal side-to-side pop · Stiff ankles', dose: '4 × 8 · 90 s rest', tendon: 'Peroneal, Achilles & adductor cut recoil' },
+    'Rapid diagonal side-to-side hops build reactive ankle and groin stiffness for sharp change-of-direction cuts.',
+    ['ankles|Stay on the balls of your feet and reverse direction instantaneously.', 'hips|Keep hips low and quiet—move laterally without excessive vertical bounce.', 'knees|Keep knees aligned over mid-foot on every lateral rebound.'],
+    ['Letting ankles roll onto the outer edges during reversal.', 'Pausing heavily between hops and losing elastic speed.']);
+
+  M('plyo', 'Legs', 'plyo-kneeling-jump-up', 'Explosive Kneeling Jump-Up', 'Bodyweight', 'plyoJump', { kind: 'kneelJump' },
+    'glute-max:92 hip-flexors:90 quads-center:86 hamstrings-outer:82 quads-outer:78 hamstrings-inner:76 lower-abs:68 lower-back:60',
+    '4 × 4–5', '2–3 min', 'phase',
+    { ssc: 'Ballistic · Pure hip snap', focus: 'Violent hip ext · Fast foot tuck', dose: '4 × 4–5 · 2–3 min CNS rest', tendon: 'Hip-extensor & hip-flexor ballistic snap' },
+    'Launching from kneeling removes ankle push-off, forcing explosive hip extension paired with rapid hip-flexor tuck to land on your feet.',
+    ['hips|Sit hips subtly back toward heels, then snap glutes and arms forward violently.', 'knees|Tuck knees fast beneath your chest to clear the mat cleanly.', 'feet|Land quietly in an athletic quarter squat with chest tall.'],
+    ['Rounding the back heavily on the wind-up.', 'Slamming feet loudly with knees caving inward.']);
+
+  M('plyo', 'Pull', 'plyo-kb-snatch-power', 'Ballistic Single-Arm Kettlebell Snatch', 'Kettlebell', 'plyoUpper', { kind: 'kbSnatch' },
+    'glute-max:92 upper-traps:90 hamstrings-outer:88 lower-back:86 forearms:86 forearm-extensors:84 hamstrings-inner:80 rear-delts:74 front-delts:70 obliques:66',
+    '4 × 5 / side', '2 min', 'phase',
+    { ssc: 'Ballistic · Hip-to-overhead snap', focus: 'Explosive hinge · Soft punch-through', dose: '4 × 5 / side · 2 min CNS rest', tendon: 'Posterior chain & grip-snap impulse' },
+    'Violent single-arm hip snap sends the bell overhead in one seamless arc, training posterior power, trap speed, and forearm braking.',
+    ['hips|Hike the bell tight behind hips, then snap hips vertically—do not squat.', 'elbows|Pull elbow slightly back, then punch hand smoothly through the handle at eye level.', 'wrists|Catch softly overhead with wrist straight and ribs stacked.'],
+    ['Swinging the bell far away in a wide arc that bangs the forearm.', 'Hyperextending the lower back at overhead lockout.']);
+
+  M('plyo', 'Pull', 'plyo-medball-scoop-toss', 'Explosive Med-Ball Underhand Scoop Toss', 'Medicine ball', 'plyoUpper', { kind: 'medScoop' },
+    'glute-max:91 lower-back:86 hamstrings-outer:84 front-delts:84 upper-traps:84 biceps-long:80 biceps-short:80 quads-outer:72 forearms:66',
+    '4 × 5', '2 min', 'phase',
+    { ssc: 'Ballistic · Vertical triple-ext', focus: 'Hip-to-sky launch · Long arms', dose: '4 × 5 · 2 min CNS rest', tendon: 'Full posterior-to-anterior chain transfer' },
+    'Scooping a medicine ball skyward from between the thighs transfers total-body triple extension straight through delts, traps, and biceps.',
+    ['hips|Hinge back with arms long and ball tucked between thighs.', 'knees|Drive feet through the floor and extend hips, knees, and ankles together.', 'hands|Follow through tall overhead without leaning wildly backward.'],
+    ['Bending elbows early and lifting only with the arms.', 'Rounding the lower back at the bottom scoop.']);
+
+  M('plyo', 'Core', 'plyo-medball-side-slam', 'Rotational Med-Ball Rainbow Slam', 'Medicine ball', 'plyoUpper', { kind: 'medSideSlam' },
+    'obliques:94 lats:90 upper-abs:88 lower-abs:78 triceps-long:72 glute-max:66 lower-back:64 forearms:62',
+    '4 × 6 / side', '90 s', 'phase',
+    { ssc: 'Ballistic · Rotational slam', focus: 'Overhead arc · Diagonal floor slam', dose: '4 × 6 / side · 90 s rest', tendon: 'Oblique & lat rotational coil' },
+    'Arcing the ball high overhead before slamming diagonally beside the outside hip pairs maximal rotational oblique power with lat acceleration.',
+    ['hips|Pivot back foot as you sweep tall overhead, then drop hips into the slam.', 'core|Whip ribs down diagonally and slam the ball right outside your lead foot.', 'hands|Accelerate all the way into floor impact and catch on the bounce.'],
+    ['Slamming only with the arms without pivoting hips and feet.', 'Rounding the lower back lazily on the catch.']);
+
+  M('plyo', 'Pull', 'plyo-inverted-row-pop', 'Explosive Inverted Row Bar Pop', 'Bar in rack', 'plyoUpper', { kind: 'invRowPop' },
+    'mid-traps:92 lats:89 biceps-short:86 biceps-long:84 rear-delts:82 brachialis:80 forearms:76 lower-traps:72 upper-abs:54',
+    '4 × 5–6', '2 min', 'phase',
+    { ssc: 'Ballistic · Horizontal pull pop', focus: 'Chest-to-bar drive · Soft re-catch', dose: '4 × 5–6 · 2 min CNS rest', tendon: 'Upper-back & biceps pulling impulse' },
+    'Driving your chest violently toward a fixed rack bar until hands briefly pop clear develops fast-twitch horizontal pulling power.',
+    ['core|Lock glutes and abs into a rigid plank from shoulders to heels.', 'elbows|Snap elbows back forcefully so chest clears toward the bar.', 'hands|Catch smoothly with soft elbows and lower under control.'],
+    ['Whipping hips upward to cheat chest height.', 'Dropping uncontrolled into fully locked shoulders.']);
+
+  M('plyo', 'Pull', 'plyo-cuff-wall-dribble', '90/90 Overhead Med-Ball Wall Dribbles', 'Medicine ball', 'plyoUpper', { kind: 'cuffWallDrib' },
+    'rotator-cuff:93 rear-delts:86 side-delts:82 lower-traps:80 serratus:78 front-delts:68 forearm-extensors:64',
+    '3 × 15–20 s / side', '90 s', 'phase',
+    { ssc: 'Fast SSC · < 150 ms', focus: 'Rapid wall taps · Quiet scapula', dose: '3 × 15–20 s / side · 90 s rest', tendon: 'Overhead rotator-cuff reflex stiffness' },
+    'Rapid light medicine-ball wall taps at 90/90 abduction train reactive rotator-cuff and scapular micro-stiffness for overhead athletes.',
+    ['shoulders|Pack the shoulder blade gently back and down against the ribcage.', 'elbows|Hold arm elevated at shoulder height with soft elbow control.', 'hands|Tap the light ball briskly against the wall with crisp wrist-cuff reflexes.'],
+    ['Letting the shoulder hike toward the ear as fatigue builds.', 'Standing too close and turning taps into slow pushes.']);
+
+  M('plyo', 'Push', 'plyo-landmine-punch-throw', 'Explosive Rotational Landmine Punch', 'Landmine', 'plyoUpper', { kind: 'landminePunch' },
+    'obliques:92 upper-chest:88 front-delts:88 serratus:86 triceps-lateral:82 glute-max:76 mid-lower-chest:72 glute-med:66',
+    '4 × 5 / side', '2 min', 'phase',
+    { ssc: 'Ballistic · Striking impulse', focus: 'Hip-pivot punch · Full reach', dose: '4 × 5 / side · 2 min CNS rest', tendon: 'Diagonal oblique-to-serratus power chain' },
+    'Driving a light landmine sleeve explosively from hip rotation into a full upward punch links lower-body torque straight to pressing speed.',
+    ['hips|Pivot back foot and snap rear hip forward to initiate the punch.', 'shoulders|Punch all the way through with active serratus reach at lockout.', 'core|Brace trunk cleanly at finish—avoid collapsing forward.'],
+    ['Pushing solely with the arm before the rear hip rotates.', 'Overloading the bar so punch speed slows to a grind.']);
+
+  M('plyo', 'Pull', 'plyo-plate-pinch-flip', 'Reactive Plate Pinch Catch', 'Weight plate', 'plyoUpper', { kind: 'plateFlip' },
+    'forearm-extensors:94 forearms:93 brachialis:72 biceps-short:54',
+    '4 × 8 / side', '60 s', 'phase',
+    { ssc: 'Fast SSC · < 150 ms', focus: 'Quick pop & pinch · Neutral wrist', dose: '4 × 8 / side · 60 s rest', tendon: 'Finger-pinch & extensor braking reflex' },
+    'Tossing and re-pinching a smooth light plate mid-air builds rapid thumb-finger pinch RFD and wrist-extensor braking.',
+    ['hands|Pop the light plate slightly upward, release briefly, and snap thumb and fingers shut.', 'wrists|Keep wrist stiff and neutral on every catch—never let it collapse down.', 'elbows|Hold elbow tucked softly at 90° beside your ribs.'],
+    ['Using a heavy plate that forces wrist collapse on impact.', 'Swinging the shoulder upward instead of popping cleanly from forearm.']);
+
   // =========================================================================
-  // STABILIZATION (40 exercises — joint alignment, co-contraction, anti-rotation)
+  // STABILIZATION (52 exercises — joint alignment, co-contraction, anti-rotation)
   // =========================================================================
 
   // --- Upper push & shoulder stabilization ---
@@ -631,8 +728,105 @@ export default (M) => {
     ['ankles|Lower smoothly into full stretch and pause 2 seconds before rising.', 'feet|Keep pressure centered over the big-toe mound.', 'knees|Hold knees stacked vertically above ankles.'],
     ['Bouncing through the Achilles stretch.', 'Letting knees flare outward as heels lift.']);
 
+  // --- Expanded full-chain, suspension, kettlebell & unilateral stabilization ---
+  M('stab', 'Core', 'stab-half-turkish-getup', 'Kettlebell Half Turkish Get-Up', 'Kettlebell', 'stabMove', { kind: 'halfTgu' },
+    'rotator-cuff:94 serratus:91 obliques:90 glute-max:84 upper-abs:82 front-delts:78 triceps-lateral:78 lower-abs:72 glute-med:68 forearms:66',
+    '3 × 4–5 / side', '90 s', 'control',
+    { plane: 'Multi-planar overhead · Shoulder-to-hip', demand: 'High · Floor-to-bridge vertical bell', tempo: 'Slow segmented · Eyes on bell' },
+    'Rolling from supine onto the forearm, hand, and high hip bridge while keeping a bell strictly vertical integrates cuff, serratus, obliques, and glutes.',
+    ['shoulders|Pack the loaded shoulder down into the socket and keep wrist straight.', 'hips|Drive evenly through the bent-leg heel to bridge hips cleanly.', 'head|Keep eyes locked on the kettlebell through every transition.'],
+    ['Letting the loaded arm drift out of vertical alignment.', 'Collapsing into the supporting floor shoulder during the press-up.']);
+
+  M('stab', 'Core', 'stab-windmill-kb', 'Kettlebell Overhead Windmill', 'Kettlebell', 'stabMove', { kind: 'kbWindmill' },
+    'obliques:94 glute-med:90 rotator-cuff:89 hamstrings-outer:86 lower-back:84 serratus:82 glute-max:78 side-delts:70 hamstrings-inner:68',
+    '3 × 5–6 / side', '90 s', 'control',
+    { plane: 'Frontal + transverse hinge · Overhead', demand: 'High · Loaded hip-hinge rotation', tempo: '3-1-2 · Inhale hinge, exhale tall' },
+    'Hinging laterally and posteriorly under a locked overhead bell challenges simultaneous rotator-cuff centration, oblique control, and hamstring-hip stability.',
+    ['hips|Push the loaded-side hip far back diagonally—never bend purely sideways.', 'shoulders|Keep the overhead arm stacked vertically directly above your bottom shoulder.', 'head|Track the kettlebell with your gaze throughout the descent.'],
+    ['Collapsing the lower back sideways instead of hinging at the hip.', 'Letting the overhead elbow bend as you descend.']);
+
+  M('stab', 'Core', 'stab-pallof-overhead-raise', 'Overhead Anti-Extension Pallof Press', 'Cables', 'stabMove', { kind: 'pallofOver' },
+    'upper-abs:92 lower-abs:90 obliques:90 serratus:86 lower-traps:78 rotator-cuff:70 glute-med:64',
+    '3 × 8 / side', '75 s', 'control',
+    { plane: 'Anti-rotation + Anti-extension · Overhead', demand: 'High · Rising vertical lever', tempo: '2-2-2 · Ribs knitted on raise' },
+    'Raising an extended Pallof press overhead adds an intense anti-extension challenge to anti-rotation without letting ribs flare.',
+    ['hands|Press straight out from sternum first, then sweep smoothly overhead.', 'core|Exhale and pull front ribs down hard as arms pass eye level.', 'hips|Squeeze glutes lightly so your pelvis stays neutral throughout.'],
+    ['Hyperextending the lower back as arms lift overhead.', 'Allowing the cable to drift your hands sideways.']);
+
+  M('stab', 'Core', 'stab-stir-the-pot', 'Stability Ball Stir-the-Pot', 'Stability ball', 'stabMove', { kind: 'stirPot' },
+    'upper-abs:94 lower-abs:92 obliques:92 serratus:88 triceps-lateral:78 lats:72 front-delts:68 glute-max:60',
+    '3 × 6–8 / dir', '75 s', 'control',
+    { plane: 'Multi-directional plank · Labile surface', demand: 'High · Micro-circle forearm trace', tempo: 'Slow circles · Braced nasal breath' },
+    'Tracing small forearm circles on a stability ball creates continuous 360° trunk perturbation while keeping spine compression low.',
+    ['hips|Lock glutes and pelvis motionless like a statue while forearms circle.', 'shoulders|Push elbows gently into the ball so shoulder blades stay flush on ribs.', 'core|Keep circles compact and controlled—never let your lower back sag.'],
+    ['Swinging the hips side-to-side to chase larger circles.', 'Dropping the chest down between the shoulder blades.']);
+
+  M('stab', 'Legs', 'stab-offset-rack-split-squat', 'Contralateral KB Rack Split Squat', 'Kettlebell', 'stabMove', { kind: 'offsetSplit' },
+    'quads-outer:91 quads-inner:90 glute-med:90 quads-center:82 glute-max:86 obliques:84 adductors:72 calves-soleus:56',
+    '3 × 8 / side', '90 s', 'control',
+    { plane: 'Single-leg knee + Anti-lateral trunk', demand: 'High · Offset front-rack load', tempo: '3-1-2 · Tall torso, quiet knee' },
+    'Holding a single kettlebell in the opposite front rack forces glute medius and obliques to fight lateral tilt through a deep quad-dominant split squat.',
+    ['core|Stay strictly vertical—resist leaning toward the loaded kettlebell.', 'knees|Track front knee smoothly over mid-foot with heel planted flat.', 'shoulders|Keep forearm vertical and wrist neutral in the rack position.'],
+    ['Tipping sideways toward the racked weight.', 'Letting the front knee drift inward on ascent.']);
+
+  M('stab', 'Push', 'stab-suspension-pushup', 'Suspension Push-Up Stability', 'Suspension', 'stabMove', { kind: 'suspPushup' },
+    'mid-lower-chest:92 upper-chest:84 triceps-lateral:86 serratus:90 front-delts:80 rotator-cuff:80 upper-abs:78 lower-abs:72',
+    '3 × 8–12', '90 s', 'control',
+    { plane: 'Closed-chain shoulder · Unstable handles', demand: 'High · Free-swinging straps', tempo: '3-1-2 · Squeeze handles steady' },
+    'Pressing from freely suspended straps skyrockets rotator-cuff, pectoralis, triceps, and core co-contraction to stop handles from drifting apart.',
+    ['shoulders|Keep straps clear of forearms and press smoothly without flaring elbows.', 'core|Hold a rigid hollow plank from shoulders to ankles throughout.', 'hands|Stabilize handles tightly at the bottom—zero wobble on reversal.'],
+    ['Letting the handles drift wildly apart at the bottom.', 'Sagging hips toward the floor as arms tire.']);
+
+  M('stab', 'Push', 'stab-suspension-dip-support', 'Suspension Support Turnout Hold', 'Suspension', 'stabMove', { kind: 'suspDip' },
+    'triceps-lateral:92 triceps-long:84 serratus:90 mid-lower-chest:82 rotator-cuff:84 upper-abs:72 forearms:74',
+    '3 × 20–35 s', '90 s', 'static',
+    { plane: 'Straight-arm lockout · External turnout', demand: 'High · Unstable vertical support', tempo: '20–35 s hold · Calm nasal breath' },
+    'Holding straight-arm support on suspended handles with palms turned gently outward locks elbow extensors, scapular depressors, and rotator cuff.',
+    ['elbows|Lock elbows completely straight and turn palms slightly forward.', 'shoulders|Push handles firmly down so shoulders stay far from ears.', 'core|Hold legs tight together in a subtle hollow line.'],
+    ['Allowing elbows to bend slightly under fatigue.', 'Shrugging up into the shoulders as straps wobble.']);
+
+  M('stab', 'Pull', 'stab-farmers-balance-march', 'Heavy Single-Leg Farmer’s March', 'Dumbbells', 'stabMove', { kind: 'farmersMarch' },
+    'upper-traps:92 forearms:90 glute-med:90 hip-flexors:86 calves-soleus:84 calves-gastroc:80 obliques:80 forearm-extensors:78 lower-back:74',
+    '3 × 8 / side', '90 s', 'control',
+    { plane: 'Single-leg frontal · Loaded high-knee', demand: 'High · Bilateral heavy balance pause', tempo: '2 s top balance · Tall spine' },
+    'Marching slowly with heavy dumbbells and pausing 2 seconds on one foot loads traps, grip, glute medius, calves, and hip flexors simultaneously.',
+    ['hips|Squeeze the stance glute hard so the pelvis never drops sideways.', 'knees|Lift the free knee to hip height and hold 2 quiet seconds before switching.', 'shoulders|Keep shoulders stacked tall and pulled lightly back.'],
+    ['Tipping sideways over the standing leg to hold balance.', 'Rushing steps instead of owning each 2-second single-leg pause.']);
+
+  M('stab', 'Legs', 'stab-hamstring-walkout', 'Controlled Glute-Bridge Hamstring Walkout', 'Bodyweight', 'stabMove', { kind: 'hamWalkout' },
+    'hamstrings-outer:93 hamstrings-inner:92 glute-max:86 lower-back:76 calves-gastroc:66 glute-med:74 upper-abs:64 lower-abs:64',
+    '3 × 6–8', '90 s', 'control',
+    { plane: 'Posterior knee · Incremental lever', demand: 'Moderate · Alternating heel steps', tempo: 'Slow tiny steps · Level pelvis' },
+    'Walking heels out in small controlled steps from a high bridge progressively lengthens the hamstring lever while challenging pelvic anti-drop.',
+    ['hips|Keep hips lifted and level as each heel steps slowly away.', 'feet|Dig heels firmly into the mat with toes pulled back toward shins.', 'core|Keep ribs tucked so hamstrings—not lower back—hold the bridge.'],
+    ['Letting the hips drop closer to the floor on every outward step.', 'Taking huge rushed steps that break pelvic control.']);
+
+  M('stab', 'Legs', 'stab-tiptoe-balance-reach', 'Single-Leg Tip-Toe Balance Reach', 'Bodyweight', 'stabMove', { kind: 'tiptoeReach' },
+    'calves-gastroc:92 calves-soleus:91 tibialis:84 glute-med:84 quads-inner:62 hamstrings-outer:56',
+    '3 × 6–8 / side', '60 s', 'control',
+    { plane: 'Plantarflexed ankle · Multi-planar balance', demand: 'High · Heel-raised single-leg reach', tempo: '3-1-2 · Centered big-toe mound' },
+    'Holding a steady single-leg heel raise while reaching the free leg forward and back builds dynamic ankle and foot-intrinsic stability.',
+    ['ankles|Rise cleanly onto the ball of your foot and hold heel height unwavering.', 'feet|Keep pressure centered across big-toe and second-toe mounds.', 'hips|Keep pelvis level as the free leg glides smoothly forward and back.'],
+    ['Letting the stance heel dip downward with each reach.', 'Rolling onto the outer edge of the foot.']);
+
+  M('stab', 'Pull', 'stab-half-kneel-cable-curl', 'Half-Kneeling Single-Arm Cable Curl', 'Cables', 'stabMove', { kind: 'kneelCurl' },
+    'biceps-short:92 biceps-long:90 brachialis:84 forearms:76 obliques:76 glute-med:72 upper-abs:64',
+    '3 × 10 / side', '75 s', 'control',
+    { plane: 'Anti-rotation + Anti-sway · Narrow base', demand: 'Moderate · Half-kneeling unilateral', tempo: '3-1-2 · Silent upper arm' },
+    'Curling a single cable from a narrow half-kneeling stance eliminates lower-body swing while obliques and glute medius resist asymmetric pull.',
+    ['hips|Squeeze down-knee glute and align knee, hip, and shoulder vertically.', 'elbows|Keep working elbow fixed beside your ribs without drifting forward.', 'core|Hold sternum squared straight ahead against the single-sided pull.'],
+    ['Twisting the chest toward the cable stack under fatigue.', 'Leaning back to hoist the last reps.']);
+
+  M('stab', 'Legs', 'stab-adductor-bridge-march', 'Adductor-Squeeze Glute Bridge March', 'Medicine ball', 'stabMove', { kind: 'adductorBridge' },
+    'adductors:93 glute-max:89 glute-med:86 lower-abs:78 hamstrings-inner:78 hamstrings-outer:72 obliques:72',
+    '3 × 8 / side', '60 s', 'control',
+    { plane: 'Pelvic stabilization · Adductor co-drive', demand: 'Low-Mod · Ball squeeze + foot hover', tempo: '2-2-2 · Constant inward squeeze' },
+    'Crushing a ball between the knees during an elevated bridge march co-activates adductors, pelvic floor, lower abs, and glutes together.',
+    ['knees|Maintain steady inward pressure on the ball throughout the entire set.', 'hips|Lift one foot slightly off the mat without letting either hip drop.', 'core|Keep ribs down and drive through the grounded heel.'],
+    ['Releasing ball pressure when lifting a foot.', 'Hyperextending the lower back instead of locking hips with glutes.']);
+
   // =========================================================================
-  // ISOMETRICS (40 exercises — static joint-angle tension & tendon loading)
+  // ISOMETRICS (52 exercises — static joint-angle tension & tendon loading)
   // =========================================================================
 
   // --- Chest, shoulders, traps & cuff isometrics ---
@@ -958,4 +1152,101 @@ export default (M) => {
     'Holding peak ankle dorsiflexion against load recruits tibialis anterior fibers to shield shins and knees from impact.',
     ['feet|Pull toes high toward knees and lock peak dorsiflexion.', 'knees|Keep knees straight and calves supported on the bench.', 'ankles|Hold symmetrically without rolling feet inward.'],
     ['Letting toes gradually drop halfway down.', 'Curling toes tightly instead of flexing the ankle.']);
+
+  // --- Expanded overcoming, pin-press & tendon-rehab isometrics ---
+  M('iso', 'Legs', 'iso-achilles-wall-push', 'Overcoming Achilles Wall Push Iso', 'Bodyweight', 'isoModal', { kind: 'wallCalf' },
+    'calves-gastroc:95 calves-soleus:90 glute-max:64 quads-outer:60 tibialis:52',
+    '4 × 8–10 s / side (max)', '2 min', 'static',
+    { angle: 'Straight rear knee · Mid-range PF', hold: '4 × 8–10 s · Max overcoming', tissue: 'Achilles tendon stiffness & gastroc' },
+    'Driving maximally forward into an immovable wall through the rear forefoot recruits maximal Achilles and gastrocnemius force safely.',
+    ['knees|Lock the back knee straight with heel hovering ~2 cm above the floor.', 'ankles|Ramp force smoothly through the forefoot into the floor over 2 seconds.', 'core|Keep body in one rigid diagonal sprint-angle line into the wall.'],
+    ['Bending the rear knee and offloading the gastrocnemius.', 'Slamming force abruptly instead of ramping smoothly.']);
+
+  M('iso', 'Legs', 'iso-single-bent-calf-hold', 'Single-Leg Bent-Knee Soleus Hold', 'Step', 'isoModal', { kind: 'slBentCalf' },
+    'calves-soleus:95 tibialis:64 calves-gastroc:60 quads-outer:56 quads-inner:54 glute-med:52',
+    '5 × 45 s / side', '2 min', 'static',
+    { angle: '35° knee flex · Mid-range PF', hold: '5 × 45 s / side · 75% yielding', tissue: 'Deep soleus & lower Achilles tendon' },
+    'Holding a single-leg bent-knee heel raise shifts bodyweight load squarely into the soleus and lower Achilles without needing a seated calf machine.',
+    ['knees|Keep the standing knee smoothly bent ~35° over the toes.', 'ankles|Hold heel just above horizontal with unwavering stillness.', 'feet|Center weight firmly over big-toe and second-toe mounds.'],
+    ['Straightening the knee as the soleus fatigues.', 'Bouncing slightly to relieve tendon tension.']);
+
+  M('iso', 'Legs', 'iso-cable-tibialis-hold', 'Cable Mid-Range Dorsiflexion Iso Hold', 'Cables', 'isoHold', { base: 'tibRaise', baseArgs: { kind: 'cable' }, at: 0.62 },
+    'tibialis:94 calves-soleus:40 quads-inner:36',
+    '4 × 30–45 s / side', '60 s', 'static',
+    { angle: 'Mid-range DF · Seated straight knee', hold: '4 × 35 s / side · 75% yielding', tissue: 'Tibialis anterior tendon' },
+    'Constant horizontal cable resistance at mid-range dorsiflexion delivers smooth, joint-friendly tibialis tendon loading.',
+    ['feet|Hold forefoot pulled steadily back against the strap.', 'knees|Keep knee straight and calf resting quietly on the bench.', 'ankles|Resist foot inversion—hold ankle strictly aligned.'],
+    ['Letting the strap gradually pull toes into plantarflexion.', 'Bending the knee to assist the pull.']);
+
+  M('iso', 'Push', 'iso-pin-bench-press', 'Overcoming Mid-Range Pin Bench Press', 'Barbell', 'isoModal', { kind: 'pinBench' },
+    'mid-lower-chest:95 upper-chest:86 front-delts:84 triceps-lateral:86 triceps-long:70 serratus:54',
+    '4 × 6–8 s (max)', '3 min', 'static',
+    { angle: '90° elbow · Sticking-point pins', hold: '4 × 6–8 s · Max overcoming', tissue: 'Pectoralis & triceps max force' },
+    'Pressing maximally upward into immovable safety pins right at the bench sticking point recruits peak high-threshold motor units safely.',
+    ['shoulders|Pin shoulder blades firmly back and down into the bench before ramping.', 'wrists|Stack wrists straight over elbows and drive evenly into the pins.', 'feet|Root feet solidly into the floor and brace trunk for 6–8 seconds.'],
+    ['Jerking the bar into the pins instead of ramping tension smoothly.', 'Lifting hips off the bench during peak drive.']);
+
+  M('iso', 'Push', 'iso-overhead-pin-press', 'Overcoming Overhead Pin Press', 'Barbell', 'isoModal', { kind: 'pinOhp' },
+    'front-delts:95 side-delts:88 upper-traps:84 triceps-long:82 triceps-lateral:82 serratus:78 upper-chest:68 upper-abs:60',
+    '4 × 6–8 s (max)', '3 min', 'static',
+    { angle: 'Eye-level · 100° shoulder flex', hold: '4 × 6–8 s · Max overcoming', tissue: 'Deltoid, cuff & overhead lockout force' },
+    'Driving upward against fixed overhead rack pins builds maximal sticking-point pressing strength without eccentric spinal fatigue.',
+    ['core|Squeeze glutes and brace abs hard—zero lower-back arch.', 'elbows|Position elbows slightly ahead of the bar directly under wrists.', 'shoulders|Ramp pressing force smoothly to peak over 2 seconds and hold.'],
+    ['Leaning far backward into lumbar hyperextension.', 'Slamming the bar up into the pins abruptly.']);
+
+  M('iso', 'Push', 'iso-wall-lateral-push', 'Overcoming Wall Lateral-Delt Push', 'Bodyweight', 'isoModal', { kind: 'wallLatPush' },
+    'side-delts:94 rotator-cuff:88 upper-traps:68 front-delts:56 rear-delts:56',
+    '5 × 30–45 s / side', '90 s', 'static',
+    { angle: '30° abduction · Neutral shoulder', hold: '5 × 35–45 s · 70% overcoming', tissue: 'Supraspinatus & lateral deltoid tendon' },
+    'Pressing the outer wrist steadily into a wall at 30° abduction is a clinical rehab isometric for supraspinatus tendinopathy and lateral delt activation.',
+    ['shoulders|Keep shoulder blade depressed—never hike the trap toward your ear.', 'elbows|Hold elbow gently bent and press the back of wrist smoothly into the wall.', 'core|Stand strictly upright without leaning sideways into the wall.'],
+    ['Shrugging the shoulder up to push harder.', 'Leaning body weight passively onto the wall.']);
+
+  M('iso', 'Legs', 'iso-adductor-ball-squeeze', 'Hook-Lying 45° Adductor Ball Squeeze', 'Medicine ball', 'isoModal', { kind: 'ballSqueeze' },
+    'adductors:95 lower-abs:66 glute-med:56 obliques:54 quads-inner:50',
+    '5 × 30–45 s', '90 s', 'static',
+    { angle: '45° hip/knee flex · Hook-lying', hold: '5 × 35–45 s · 75% overcoming', tissue: 'Adductor longus & pubic-symphysis rehab' },
+    'Clinically validated squeeze isometric at 45° flexion providing safe, scalable adductor tendon loading and groin-pain analgesia.',
+    ['knees|Squeeze the ball evenly inward with both inner knees—ramp gently to 75%.', 'lowerback|Keep pelvis neutral and lower back resting naturally on the mat.', 'core|Breathe smoothly through your nose without holding breath.'],
+    ['Lifting hips off the floor during the squeeze.', 'Jerking straight to 100% effort on an irritated tendon.']);
+
+  M('iso', 'Core', 'iso-banded-hip-flexor-hold', 'Standing 100° Hip-Flexor Iso Hold', 'Band', 'isoHold', { base: 'hipCable', baseArgs: { kind: 'drive' }, at: 0.85 },
+    'hip-flexors:95 glute-med:82 quads-center:80 lower-abs:78 obliques:64 upper-abs:60',
+    '4 × 25–35 s / side', '75 s', 'static',
+    { angle: '100° hip flexion · Standing', hold: '4 × 30 s / side · 75% yielding', tissue: 'Iliopsoas & anterior hip capsule' },
+    'Holding one knee above hip height against elastic tension loads the shortened psoas statically while stance glute medius locks the pelvis level.',
+    ['knees|Hold working knee distinctly above hip height throughout the entire hold.', 'hips|Squeeze the standing glute hard so the pelvis never tilts backward.', 'core|Stay tall with ribs stacked—zero backward torso lean.'],
+    ['Leaning backward to fake knee height.', 'Letting the working knee slowly sag below 90°.']);
+
+  M('iso', 'Legs', 'iso-seated-leg-curl-hold', 'Seated Long-Length Leg Curl Iso Hold', 'Machine', 'isoHold', { base: 'kneeMachine', baseArgs: { kind: 'curl' }, at: 0.28 },
+    'hamstrings-inner:95 hamstrings-outer:94 calves-gastroc:56',
+    '5 × 30–45 s', '2 min', 'static',
+    { angle: '30° knee flex · Hip flexed 90°', hold: '5 × 35–45 s · 75% yielding', tissue: 'Stretched hamstring & distal tendon' },
+    'Sitting flexed at 90° hip flexion while holding ~30° knee bend loads both hamstring heads at maximal stretched sarcomere length.',
+    ['hips|Lock lap pad snugly over thighs so hips stay anchored against the seat.', 'knees|Hold heels pulled slightly back (~30° bend) with unwavering tension.', 'feet|Keep ankles neutral—avoid pointing toes hard to stop calf cramping.'],
+    ['Pulling all the way into full knee flexion where stretch tension drops.', 'Lifting hips off the seat pad.']);
+
+  M('iso', 'Pull', 'iso-knee-height-deadlift-hold', 'Knee-Height Barbell Deadlift Pause Hold', 'Barbell', 'isoHold', { base: 'deadlift', baseArgs: { kind: 'floor' }, at: 0.44 },
+    'lower-back:94 hamstrings-outer:88 glute-max:88 upper-traps:84 forearms:88 hamstrings-inner:82 mid-traps:74 lats:68 quads-outer:64',
+    '4 × 15–25 s', '2–3 min', 'static',
+    { angle: 'Bar at kneecap · Hinged sticking point', hold: '4 × 20 s · 80% yielding', tissue: 'Erector spinae, hamstrings & grip' },
+    'Pausing a loaded barbell right at kneecap height builds brutal spinal bracing, posterior-chain stiffness, and grip endurance at the lift’s hardest leverage.',
+    ['lowerback|Lock a flat neutral spine and pull lats tight before lifting to knees.', 'hips|Hold shins nearly vertical with weight balanced over mid-foot.', 'hands|Keep bar grazing thighs—never let it drift forward.'],
+    ['Letting the upper back slowly round forward during the hold.', 'Shifting weight onto the toes as hamstrings tire.']);
+
+  M('iso', 'Push', 'iso-skull-crusher-mid-hold', '90° Incline Skull-Crusher Iso Hold', 'EZ-bar', 'isoHold', { base: 'triceps', baseArgs: { load: 'ez', body: 'supine', th: 30, u: [[0.02, 0.94, -0.34], [0.02, 0.94, -0.34]], flex: [116, 4] }, at: 0.45 },
+    'triceps-long:94 triceps-lateral:91 forearms:56',
+    '4 × 25–35 s', '90 s', 'static',
+    { angle: '90° elbow · Incline overhead stretch', hold: '4 × 30 s · 75–80% yielding', tissue: 'Triceps long-head & olecranon tendon' },
+    'Holding an EZ-bar stationary behind the head on a 30° incline bench maximizes stretched long-head and distal triceps tendon tension.',
+    ['elbows|Keep elbows tilted slightly back behind your head—never flare wide.', 'wrists|Lock wrists neutral under the bar throughout the hold.', 'shoulders|Pin upper back softly against the bench pad.'],
+    ['Drifting elbows vertically over the chest to reduce stretch.', 'Letting wrists bend backward under load.']);
+
+  M('iso', 'Pull', 'iso-scapular-depression-hold', 'Active Scapular Pull-Up Peak Hold', 'Pull-up bar', 'isoHold', { base: 'scapPull', baseArgs: {}, at: 0.92 },
+    'lower-traps:95 forearms:91 lats:84 mid-traps:78 serratus:74 rotator-cuff:76 forearm-extensors:72',
+    '4 × 25–40 s', '90 s', 'static',
+    { angle: '180° straight-arm · Peak depression', hold: '4 × 30 s · Bodyweight yielding', tissue: 'Lower trapezius & overhead scapular lock' },
+    'Holding maximal shoulder-blade depression from a straight-arm hang builds elite lower-trap endurance and overhead shoulder joint security.',
+    ['elbows|Keep elbows completely straight—do not bend arms to hold height.', 'shoulders|Drive shoulder blades firmly down into your back pockets.', 'core|Keep ribs tucked and legs still beneath the bar.'],
+    ['Sinking passively back into shrugged shoulders.', 'Bending the elbows slightly to share the load with biceps.']);
 };

@@ -1,5 +1,5 @@
 /**
- * Active Mobility & End-Range Control library — 38 sports-science grounded exercises
+ * Active Mobility & End-Range Control library — 60 sports-science grounded exercises
  * covering all 35 muscles (CARs, PAILs/RAILs, loaded end-range flexibility, and active ROM).
  *
  * Signature:
@@ -540,4 +540,294 @@ export default (M) => {
     'Reaching long overhead across midline opens the entire lateral fascial line—obliques, lats, serratus, and intercostals—with active oblique control.',
     ['hips|Keep hips squared forward and root the outside heel firmly down.', 'hands|Reach tall first before curving smoothly sideways into a long C-arc.', 'core|Breathe wide into the stretched ribcage, then pull tall with your obliques.'],
     ['Twisting or folding forward out of the side plane.', 'Collapsing passively into the compressed lower side.']);
+
+  // =========================================================================
+  // EXPANDED CARs, LOADED FLEXIBILITY & FULL-BODY END-RANGE CONTROL (+22)
+  // =========================================================================
+
+  M('mobility', 'Legs', 'mob-hip-cars-standing', 'Standing Hip CARs (360°)', 'Bodyweight', 'mobHip9090', { kind: 'hipCars' },
+    'glute-med:94 hip-flexors:90 adductors:86 glute-max:84 obliques:68 lower-abs:62 hamstrings-outer:56',
+    '2–3 × 4–5 / dir', '45 s', 'control',
+    {
+      joint: 'Hip ball-and-socket · 360° CARs',
+      focus: 'Maximal pain-free capsular arc',
+      breath: 'Steady nasal · Quiet pelvis',
+      active: ['hip-flexors', 'obliques', 'lower-abs', 'glute-max'],
+    },
+    'Tracing the fullest controlled circle of the femur without letting the pelvis tilt lubricates the hip capsule and builds end-range rotational control.',
+    ['hips|Keep both hip bones pointing strictly forward—zero lower-back arch.', 'knees|Lift knee high, open wide, rotate heel skyward, and sweep back slowly.', 'core|Brace trunk and press fingertips gently on a support if needed for purity.'],
+    ['Tilting the pelvis sideways to fake a bigger hip circle.', 'Rushing through the tight internal-rotation transition.']);
+
+  M('mobility', 'Legs', 'mob-shin-box-hip-extension', '90/90 Shin-Box to Hip Extension', 'Bodyweight', 'mobHip9090', { kind: 'shinBox' },
+    'glute-max:92 glute-med:90 hip-flexors:84 adductors:82 quads-center:74 obliques:64 lower-abs:58',
+    '3 × 6 / side', '60 s', 'control',
+    {
+      joint: 'Hip IR/ER + Full hip extension',
+      focus: 'No-hands rise from 90/90',
+      breath: 'Exhale rising · Inhale lower',
+      active: ['glute-max', 'glute-med', 'obliques', 'lower-abs'],
+    },
+    'Driving smoothly from a seated 90/90 switch straight into tall kneeling hip extension links deep hip rotation directly to glute-driven extension.',
+    ['hips|Press both shins firmly into the floor and squeeze glutes to rise tall.', 'chest|Keep torso stacked upright—avoid lunging forward with momentum.', 'knees|Lower slowly back onto your sit bones over 3 full seconds.'],
+    ['Flopping back down onto the floor with gravity.', 'Over-arching the lower back at top extension instead of locking glutes.']);
+
+  M('mobility', 'Legs', 'mob-hip-airplane', 'Supported Hip Airplane', 'Bodyweight', 'mobHip9090', { kind: 'airplane' },
+    'glute-med:95 hamstrings-outer:88 hamstrings-inner:84 adductors:84 glute-max:82 calves-soleus:64 obliques:60',
+    '3 × 5–6 / side', '60 s', 'control',
+    {
+      joint: 'Single-leg hip IR / ER · Hinged',
+      focus: 'Pelvis rotating over fixed femur',
+      breath: 'Slow exhale opening & closing',
+      active: ['glute-med', 'glute-max', 'calves-soleus', 'obliques'],
+    },
+    'Rotating the pelvis open and closed over a grounded single-leg hinge strengthens deep hip rotators while mobilizing tight posterior and medial hip tissues.',
+    ['hips|Hinge into a flat single-leg stance, then rotate the free hip smoothly open and shut.', 'knees|Keep a soft 15° bend in the stance knee pointing straight ahead.', 'feet|Grip the floor evenly through big toe, pinky toe, and heel.'],
+    ['Twisting through the standing knee instead of the hip socket.', 'Dropping the chest down as the pelvis rotates open.']);
+
+  M('mobility', 'Legs', 'mob-kneeling-adductor-rock', 'Half-Kneeling Lateral Adductor Rock', 'Bodyweight', 'mobSquatPry', { kind: 'kneelAdductor' },
+    'adductors:95 hamstrings-inner:86 calves-soleus:74 glute-med:70 lower-back:58 upper-abs:54',
+    '3 × 8–10 / side', '45 s', 'control',
+    {
+      joint: 'Unilateral hip abduction · Groin',
+      focus: 'Neutral-spine hip rock back',
+      breath: 'Exhale sinking back · 2 s pause',
+      active: ['glute-med', 'lower-back', 'upper-abs'],
+    },
+    'Extending one straight leg out laterally from quadruped allows controlled, single-side adductor and medial hamstring lengthening with full ankle contact.',
+    ['feet|Keep the extended leg’s entire foot pressed flat against the floor.', 'lowerback|Maintain a neutral flat back—stop rocking before your tailbone tucks.', 'hips|Glide hips slowly back toward your heel, pause 2 s, and press inner foot down softly.'],
+    ['Rounding the lumbar spine to sit further back.', 'Letting the extended knee bend to dodge inner-thigh stretch.']);
+
+  M('mobility', 'Legs', 'mob-elephant-walk', 'Alternating Elephant Walk', 'Bodyweight', 'mobHingeMob', { kind: 'elephantWalk' },
+    'hamstrings-outer:93 hamstrings-inner:92 calves-gastroc:84 lower-back:76 quads-outer:64 quads-center:62',
+    '3 × 10–12 / side', '45 s', 'control',
+    {
+      joint: 'Posterior chain · Knee lock glide',
+      focus: 'Active alternating quad lock',
+      breath: 'Calm rhythmic exhale per rep',
+      active: ['quads-outer', 'quads-center', 'lower-back'],
+    },
+    'Alternating full knee extension in a supported forward fold gently glides the hamstrings, calves, and posterior fascia without overloading the spine.',
+    ['hands|Keep fingertips resting on blocks, shins, or floor so your torso stays supported.', 'knees|Fully straighten one knee via firm quad contraction while the other knee softens.', 'hips|Keep weight centered over mid-foot and switch sides smoothly.'],
+    ['Bouncing aggressively into the fold.', 'Rounding hard into pain instead of raising hand support height.']);
+
+  M('mobility', 'Legs', 'mob-seated-pike-liftoff', 'Seated Pike Compression Lift-Off', 'Bodyweight', 'mobHingeMob', { kind: 'pikeLiftoff' },
+    'hamstrings-outer:90 hamstrings-inner:90 hip-flexors:92 quads-center:88 lower-abs:86 upper-abs:76 quads-outer:72',
+    '3 × 6–8', '60 s', 'control',
+    {
+      joint: 'Hip flexion · End-range compression',
+      focus: 'Active quad/psoas heel hover',
+      breath: 'Exhale lifting · 2 s hold',
+      active: ['hip-flexors', 'quads-center', 'lower-abs', 'upper-abs', 'quads-outer'],
+    },
+    'Actively hovering straight heels off the floor in a seated pike builds active compression strength at end-range hamstring length.',
+    ['hands|Plant fingertips beside mid-thighs or knees—further forward increases difficulty.', 'knees|Lock knees dead straight and point toes forward.', 'hips|Lean slightly forward over your hands and hover heels smoothly without jerking back.'],
+    ['Leaning far backward to fake heel height.', 'Bending the knees to escape rectus femoris cramping.']);
+
+  M('mobility', 'Legs', 'mob-half-kneeling-quad-pull', 'Half-Kneeling Active Quad Heel Pull', 'Bodyweight', 'mobHipFlexor', { kind: 'quadPull' },
+    'quads-center:95 quads-outer:86 quads-inner:86 hip-flexors:90 hamstrings-inner:82 hamstrings-outer:78 glute-max:78 lower-abs:64',
+    '3 × 8 / side', '60 s', 'control',
+    {
+      joint: 'Hip ext + Active knee flexion',
+      focus: 'Hamstring-driven heel curl',
+      breath: 'Exhale pulling heel · 3 s hold',
+      active: ['hamstrings-inner', 'hamstrings-outer', 'glute-max', 'lower-abs'],
+    },
+    'Actively curling your rear heel toward your glute without grabbing the foot lengthens rectus femoris via reciprocal hamstring contraction.',
+    ['hips|Tuck pelvis under and squeeze the rear glute tightly before curling.', 'knees|Pad the back knee and actively pull the heel toward your glute for 3 s.', 'core|Keep ribs stacked directly over pelvis—zero lower-back arch.'],
+    ['Hyperextending the lower back as the heel lifts.', 'Using momentum to kick the heel up instead of squeezing hamstrings.']);
+
+  M('mobility', 'Legs', 'mob-ankle-cars', 'Seated Ankle CARs (360°)', 'Bodyweight', 'mobAnkleMob', { kind: 'ankleCars' },
+    'tibialis:94 calves-soleus:88 calves-gastroc:82',
+    '2–3 × 5 / dir', '45 s', 'control',
+    {
+      joint: 'Talocrural + Subtalar · 360° CARs',
+      focus: 'Isolated ankle circle, quiet shin',
+      breath: 'Calm nasal · Full toe perimeter',
+      active: ['tibialis', 'calves-soleus'],
+    },
+    'Locking the shin still while tracing the widest slow circle at the ankle restores joint capsule glide and lowers sprain risk.',
+    ['knees|Wrap hands gently around the shin so the tibia cannot twist.', 'ankles|Draw the largest slow circle strictly from the ankle joint, not just the toes.', 'feet|Move evenly through dorsiflexion, inversion, plantarflexion, and eversion.'],
+    ['Rotating the whole lower leg to fake ankle circles.', 'Wiggling only the toes rapidly instead of articulating the ankle.']);
+
+  M('mobility', 'Legs', 'mob-slant-gastroc-rock', 'Elevated-Toe Gastroc-Hamstring Hinge', 'Step', 'mobAnkleMob', { kind: 'slantGastroc' },
+    'calves-gastroc:95 calves-soleus:86 hamstrings-outer:84 hamstrings-inner:82 tibialis:72 lower-back:58',
+    '3 × 8–10', '45 s', 'control',
+    {
+      joint: 'Ankle DF + Straight-knee hinge',
+      focus: 'Loaded posterior fascia glide',
+      breath: 'Exhale hinging · 2 s pause',
+      active: ['tibialis', 'lower-back'],
+    },
+    'Elevating the forefeet on a step edge while hinging with a flat back connects full gastrocnemius stretch directly through the entire hamstring chain.',
+    ['feet|Keep both heels heavy on the floor with forefeet resting securely on the step edge.', 'knees|Keep knees softly locked straight as hips push cleanly backward.', 'lowerback|Hinge with a long flat spine until you feel deep calf-to-hamstring tension.'],
+    ['Rounding the upper back to reach lower.', 'Bending the knees and offloading the gastrocnemius.']);
+
+  M('mobility', 'Push', 'mob-dowel-pass-through', 'Dowel Shoulder Pass-Through', 'Dowel', 'mobShoulderCar', { kind: 'dowelPass' },
+    'upper-chest:92 mid-lower-chest:90 front-delts:88 side-delts:84 biceps-short:80 biceps-long:78 lats:78 rotator-cuff:76 lower-traps:72 serratus:66',
+    '3 × 8–10', '45 s', 'control',
+    {
+      joint: 'Full bilateral shoulder arc',
+      focus: 'Straight-arm overhead pass',
+      breath: 'Inhale overhead · Ribs quiet',
+      active: ['rotator-cuff', 'lower-traps', 'serratus', 'side-delts'],
+    },
+    'Passing a wide-grip dowel smoothly from front thighs over the crown to the lower back opens chest, anterior delts, biceps, and lats symmetrically.',
+    ['elbows|Keep both elbows completely straight—widen grip if either arm wants to bend.', 'core|Lock ribs down so you never arch your lower back at the tightest overhead spot.', 'shoulders|Allow shoulder blades to elevate naturally overhead, then glide smoothly behind.'],
+    ['Gripping too narrow so one shoulder pops forward ahead of the other.', 'Flaring the ribcage forward as the dowel crosses overhead.']);
+
+  M('mobility', 'Pull', 'mob-prone-swimmer-hover', 'Prone Swimmer Hover (IR ↔ ER)', 'Bodyweight', 'mobShoulderCar', { kind: 'swimmer' },
+    'rotator-cuff:95 lower-traps:92 mid-traps:88 rear-delts:88 side-delts:84 upper-traps:78 serratus:74 lats:70 lower-back:60',
+    '3 × 5–6', '60 s', 'control',
+    {
+      joint: 'Glenohumeral · Full IR ↔ ER sweep',
+      focus: 'Gravity-resisted hover transition',
+      breath: 'Slow nasal · Max floor clearance',
+      active: ['rotator-cuff', 'lower-traps', 'mid-traps', 'rear-delts', 'side-delts', 'serratus'],
+    },
+    'Sweeping hovering arms from overhead external rotation around to behind-back internal rotation trains active end-range shoulder strength through 180°.',
+    ['shoulders|Lift arms high off the mat with shoulder blades gliding smoothly down.', 'hands|Rotate palms down as arms sweep past your sides, finishing knuckles near lower back.', 'head|Keep forehead hovered neutrally looking straight at the floor.'],
+    ['Letting hands drag along the floor during the tight mid-arc.', 'Lifting the chest and arching the lower back to gain height.']);
+
+  M('mobility', 'Push', 'mob-kb-arm-bar', 'Kettlebell Arm Bar Opener', 'Kettlebell', 'mobShoulderCar', { kind: 'armBar' },
+    'mid-lower-chest:90 upper-chest:86 rotator-cuff:92 obliques:84 front-delts:82 serratus:80 lats:74 hip-flexors:68 rear-delts:66',
+    '3 × 30–40 s / side', '60 s', 'control',
+    {
+      joint: 'Loaded shoulder centration + T-spine',
+      focus: 'Vertical bell · Open hip roll',
+      breath: 'Deep exhales settling hip',
+      active: ['rotator-cuff', 'serratus', 'rear-delts', 'obliques'],
+    },
+    'Rolling onto your side while keeping a light kettlebell stacked vertically packs the humeral head deep into the socket while opening pecs and T-spine.',
+    ['shoulders|Keep the loaded shoulder packed down away from your ear with arm strictly vertical.', 'hips|Step the top leg across and gently let the top hip melt toward the floor.', 'wrists|Lock wrist straight and gaze steadily up at the bell.'],
+    ['Using a bell too heavy that pulls the shoulder out of alignment.', 'Letting the elbow bend as the torso rotates.']);
+
+  M('mobility', 'Pull', 'mob-butchers-block-stretch', 'Butcher’s Block Bench Lat & Triceps Opener', 'Bench', 'mobShoulderCar', { kind: 'butcherBlock' },
+    'lats:95 triceps-long:94 triceps-lateral:84 serratus:76 lower-traps:74 mid-lower-chest:66 upper-abs:62 rotator-cuff:62',
+    '3 × 30–45 s', '60 s', 'control',
+    {
+      joint: 'Overhead flexion + Deep elbow flex',
+      focus: 'Dowel-anchored triceps/lat stretch',
+      breath: 'Long exhale sinking sternum',
+      active: ['serratus', 'lower-traps', 'upper-abs', 'rotator-cuff'],
+    },
+    'Holding a dowel behind the head with elbows anchored on a bench stretches both biarticular lats and triceps long head while mobilizing thoracic extension.',
+    ['elbows|Set elbows close together on the bench edge and hold dowel palms-up behind neck.', 'core|Keep ribs gently tucked so stretch focuses on upper back and lats, not lumbar sag.', 'chest|Exhale slowly as hips glide back and chest sinks smoothly between upper arms.'],
+    ['Flaring elbows wide off the bench.', 'Collapsing into excessive lower-back hyperextension.']);
+
+  M('mobility', 'Pull', 'mob-wall-angel-glide', 'Seated Back-to-Wall Angel', 'Bodyweight', 'mobShoulderCar', { kind: 'wallAngel' },
+    'lower-traps:94 mid-traps:90 rotator-cuff:90 upper-chest:84 side-delts:82 serratus:82 mid-lower-chest:76 rear-delts:76 upper-abs:62',
+    '3 × 8–10', '60 s', 'control',
+    {
+      joint: 'Shoulder ER + Overhead glide',
+      focus: 'Wrists & elbows flush to wall',
+      breath: 'Exhale sliding up · Ribs pinned',
+      active: ['lower-traps', 'mid-traps', 'rotator-cuff', 'serratus', 'rear-delts', 'upper-abs'],
+    },
+    'Gliding from a W to a Y with back, elbows, and wrists kept flush to a wall trains external rotation and lower-trap upward rotation against chest tightness.',
+    ['lowerback|Keep tailbone, mid-back, and back of head resting quietly against the wall.', 'wrists|Keep backs of wrists and elbows touching the wall as you slide smoothly upward.', 'shoulders|Stop lifting the instant your ribs flare or wrists peel away.'],
+    ['Arching the lower back off the wall to force hands overhead.', 'Shrugging upper traps toward the ears.']);
+
+  M('mobility', 'Pull', 'mob-banded-shoulder-distraction', 'Banded Overhead Lat & Capsule Distraction', 'Band', 'mobShoulderCar', { kind: 'bandDistract' },
+    'lats:94 triceps-long:88 rear-delts:82 rotator-cuff:84 serratus:78 lower-traps:72 obliques:64',
+    '3 × 30–45 s / side', '45 s', 'control',
+    {
+      joint: 'Glenohumeral inferior-posterior glide',
+      focus: 'Banded traction + active palm turn',
+      breath: 'Deep lat-rib exhales · Slow supinate',
+      active: ['rotator-cuff', 'serratus', 'lower-traps', 'obliques'],
+    },
+    'Gentle overhead band traction creates capsular space while turning the palm upward targets tight latissimus and teres major insertions.',
+    ['hands|Loop band around wrist and step back into light steady traction.', 'hips|Hinge back with ribs tucked and rotate palm slowly toward the ceiling.', 'shoulders|Breathe deeply into the stretched armpit without jamming the shoulder forward.'],
+    ['Using an overly thick band that yanks the shoulder joint.', 'Dumping the lower back into a deep sway.']);
+
+  M('mobility', 'Pull', 'mob-kneeling-wall-windmill', 'Half-Kneeling Wall Thoracic Windmill', 'Bodyweight', 'mobThoracic', { kind: 'wallWindmill' },
+    'obliques:92 mid-lower-chest:86 upper-chest:84 mid-traps:82 rear-delts:80 front-delts:76 rotator-cuff:72 glute-med:60',
+    '3 × 6–8 / side', '45 s', 'control',
+    {
+      joint: 'Thoracic rotation · Wall-blocked hip',
+      focus: '180° overhead-to-back wall trace',
+      breath: 'Long exhale sweeping behind',
+      active: ['mid-traps', 'rear-delts', 'rotator-cuff', 'glute-med'],
+    },
+    'Kneeling beside a wall locks the inside knee and hip so tracing a large overhead wall circle drives pure thoracic extension and rotation.',
+    ['knees|Press the inside knee gently against the wall to anchor the pelvis.', 'hands|Trace fingertips continuously along the wall up, overhead, and behind you.', 'chest|Turn your sternum to follow your hand—keep eyes tracking fingertips.'],
+    ['Pulling the inside knee away from the wall to fake rotation.', 'Bending the moving elbow to dodge tight chest range.']);
+
+  M('mobility', 'Core', 'mob-thoracic-bench-extension', 'Bench-Supported Thoracic Extension', 'Bench', 'mobThoracic', { kind: 'benchExt' },
+    'upper-abs:90 lower-abs:80 mid-lower-chest:84 lats:84 lower-traps:78 upper-chest:76 triceps-long:72 serratus:66',
+    '3 × 8–10', '45 s', 'control',
+    {
+      joint: 'Mid-thoracic extension · Supported',
+      focus: 'Ribs anchored · Upper-back hinge',
+      breath: 'Exhale extending · Inhale return',
+      active: ['lower-traps', 'serratus', 'lower-abs'],
+    },
+    'Supporting the mid-back across a bench edge with pelvis braced isolates stubborn thoracic extension while opening anterior chest and abdominal fascia.',
+    ['hips|Keep hips low and abs lightly braced so the lower back never hyperextends.', 'head|Cradle hands gently behind head with elbows pointing softly upward.', 'upperback|Exhale as you drape strictly over the mid-back pivot, pause 2 s, then return.'],
+    ['Lifting the hips up and extending purely through the lower back.', 'Pulling forcefully on the neck with your hands.']);
+
+  M('mobility', 'Pull', 'mob-wrist-cars', 'Isolated Wrist CARs (360°)', 'Bodyweight', 'mobArmMob', { kind: 'wristCars' },
+    'forearms:95 forearm-extensors:94 brachialis:68',
+    '2–3 × 5 / dir', '45 s', 'control',
+    {
+      joint: 'Radiocarpal wrist · 360° CARs',
+      focus: 'Locked forearm · Full wrist circle',
+      breath: 'Calm nasal · Zero forearm roll',
+      active: ['forearms', 'forearm-extensors'],
+    },
+    'Holding the forearm strictly stationary while tracing maximum wrist circles builds carpal joint space and flexor/extensor end-range control.',
+    ['elbows|Grip your working forearm firmly with the free hand so radius and ulna cannot twist.', 'hands|Keep fingers long and together—avoid curling fingers into a fist.', 'wrists|Trace the absolute outer edge of flexion, ulnar deviation, extension, and radial tilt.'],
+    ['Rotating the forearm bone to fake a bigger circle.', 'Rushing rapidly through tight extension corners.']);
+
+  M('mobility', 'Pull', 'mob-dowel-forearm-rotation', 'Dowel Forearm Pronation/Supination Glide', 'Dowel', 'mobArmMob', { kind: 'dowelForearm' },
+    'forearm-extensors:93 forearms:92 brachialis:84 biceps-short:74',
+    '3 × 8–10 / side', '45 s', 'control',
+    {
+      joint: 'Radioulnar joint · Pronation / Supination',
+      focus: 'End-range levered rotation',
+      breath: 'Steady nasal · 2 s end pause',
+      active: ['brachialis', 'biceps-short'],
+    },
+    'Using the offset leverage of a dowel with a pinned 90° elbow restores full forearm pronation and supination while strengthening elbow stabilizers.',
+    ['elbows|Keep elbow glued quietly against your ribs at a strict 90° bend.', 'wrists|Rotate slowly until palm faces fully skyward, pause 2 s, then rotate fully down.', 'shoulders|Keep shoulder down and still—zero trunk lean to gain twist.'],
+    ['Flaring the elbow away from the body to cheat supination.', 'Letting the weighted end of the dowel drop fast into end range.']);
+
+  M('mobility', 'Pull', 'mob-wall-biceps-opener', 'Wall Behind-Hip Biceps & Brachialis Opener', 'Bodyweight', 'mobArmMob', { kind: 'wallBiceps' },
+    'biceps-short:95 biceps-long:94 brachialis:88 forearms:82 front-delts:78 upper-chest:70 triceps-lateral:68 rear-delts:64',
+    '3 × 30–40 s / side', '45 s', 'control',
+    {
+      joint: 'Elbow extension + Shoulder ext',
+      focus: 'Palm-down wall anchor & turn',
+      breath: 'Slow exhale · Lock triceps gently',
+      active: ['triceps-lateral', 'rear-delts'],
+    },
+    'Planting the flat palm against a wall behind your hip with fingers pointed downward opens both biceps heads, brachialis, and wrist flexors simultaneously.',
+    ['hands|Press full palm and fingers flat on the wall at hip height, fingers angled back/down.', 'elbows|Gently engage triceps to keep the elbow straight without snapping.', 'shoulders|Draw the shoulder blade back and rotate chest slightly away until a clean stretch appears.'],
+    ['Letting the shoulder slump forward into anterior pinch.', 'Hyperextending the elbow aggressively into joint pain.']);
+
+  M('mobility', 'Pull', 'mob-levator-scap-opener', 'Active Levator Scapulae & Upper-Trap Glide', 'Bodyweight', 'mobNeckCar', { kind: 'levator' },
+    'upper-traps:95 neck:94 lower-traps:78 mid-traps:72 serratus:54',
+    '3 × 30 s / side', '45 s', 'control',
+    {
+      joint: 'Cervical flexion-rotation · Upper trap',
+      focus: 'Anchored shoulder + 45° gaze glide',
+      breath: 'Long exhale melting shoulder down',
+      active: ['lower-traps', 'mid-traps', 'serratus'],
+    },
+    'Anchoring one hand behind the lower back while gently nodding toward the opposite armpit releases stubborn upper-trap and levator scapulae tightness.',
+    ['shoulders|Reach the anchored hand gently behind your back and depress the shoulder blade.', 'head|Turn nose ~45° away, then nod smoothly down toward the opposite pocket.', 'core|Stand tall without rounding the upper back—use breath, never forceful pulling.'],
+    ['Yanking the head downward hard with your free hand.', 'Letting the stretched shoulder creep upward toward your ear.']);
+
+  M('mobility', 'Core', 'mob-supine-iron-cross', 'Supine Iron-Cross Hip & Lumbar Opener', 'Bodyweight', 'mobCoreMob', { kind: 'ironCross' },
+    'obliques:93 glute-max:86 glute-med:86 lower-back:84 hamstrings-outer:82 mid-lower-chest:74 lower-abs:68 upper-abs:64',
+    '3 × 6–8 / side', '45 s', 'control',
+    {
+      joint: 'Lumbo-pelvic rotation + Hamstring',
+      focus: 'Pinned shoulders · Controlled leg sweep',
+      breath: 'Long exhale crossing · Inhale center',
+      active: ['obliques', 'lower-abs', 'upper-abs'],
+    },
+    'Sweeping one straight leg across the body while pinning both shoulder blades flat opens glutes, outer hamstrings, obliques, and lower back actively.',
+    ['shoulders|Glue both shoulder blades and open arms firmly to the mat throughout.', 'knees|Keep the sweeping leg straight and reach the foot toward the opposite hand.', 'core|Control the cross-over smoothly with your obliques rather than dropping the leg.'],
+    ['Letting the opposite shoulder peel high off the floor.', 'Throwing the leg across rapidly with momentum.']);
 };
