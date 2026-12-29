@@ -46,7 +46,7 @@ export const ghostFor = (id, kind = '') => { const c = COVERED[id] || (CURLED.te
 export class Player {
   constructor(stage, body, overlay) {
     this.stage = stage; this.body = body; this.o = overlay; this.ex = null; this.speed = 1; this.playing = false; this.show = { forces: true, cues: false, zoom: false }; this.active = 0; this.p = 0; this.seg = 0; this.u = 0; this.wait = 0; this.live = {}; this.off = []; this.goalOff = null; this.spotKey = '';
-    this.liveMode = 'rep'; this.phases = null;
+    this.liveMode = 'rep'; this.phases = null; this.viewCache = new Map(); this.fadeTarget = 0; this.fadeVal = 0; this.mobSweep = null;
     this.lines = [0, 1].map(() => Array.from({ length: 24 }, () => V())); this.lv = { J: V(), F: V(), len: 0 }; stage.tickers.add((dt) => this.#tick(dt));
   }
   load(ex, { snap = true } = {}) {
@@ -86,6 +86,7 @@ export class Player {
     this.linear = !!mv.linear;
     this.twoStride = !!mv.twoStride;
     this.body.shared.uIsoPulse.value = mod === 'iso' ? 1 : 0;
+    this.body.shared.uMobStretch.value = mod === 'mobility' ? 1 : 0;
 
     // 4-phase timeline metadata for Plyometrics (Load -> Take-off -> Flight -> Land)
     if (this.liveMode === 'phase') {
@@ -129,9 +130,12 @@ export class Player {
     }
 
     this.seg = 0; this.u = 0; this.wait = this.continuous ? 0 : mod === 'plyo' ? 0.12 : mod === 'mobility' ? 0.35 : 0.30; this.p = 0; this.tween = null; this.dirty = true;
-    kit.root.updateMatrixWorld(true); this.kitBox = new Box3().setFromObject(kit.root); this.#side(); this.frame({ snap }); this.#tick(0); return this;
+    kit.root.updateMatrixWorld(true); this.kitBox = new Box3().setFromObject(kit.root); this.#side();
+    this.mobSweep = mod === 'mobility' ? this.#sampleSweep() : null;
+    this.stage.fitShadow?.(this.a.box); this.stage.markShadow?.();
+    this.frame({ snap }); this.#tick(0); return this;
   }
-  unload() { if (!this.ex) return; this.setZoom(false, { quiet: true }); this.body.shared.uIsoPulse.value = 0; this.stage.scene.remove(this.kit.root); this.kit.dispose(); this.ex = this.kit = this.mv = this.a = this.phases = null; this.playing = false; this.stage.active = false; this.o?.begin(); this.o.hits = []; }
+  unload() { if (!this.ex) return; this.setZoom(false, { quiet: true }); this.fadeTarget = 0; this.fadeVal = 0; setFadeAlpha(0); this.body.shared.uIsoPulse.value = 0; this.body.shared.uMobStretch.value = 0; this.mobSweep = null; this.stage.scene.remove(this.kit.root); this.kit.dispose(); this.ex = this.kit = this.mv = this.a = this.phases = null; this.playing = false; this.stage.active = false; this.o?.begin(); this.o.hits = []; }
 
   // ---- time & plyo phase ----
   play() { if (!this.ex) return; this.playing = true; this.tween = null; this.stage.active = true; this.onState?.(); }
@@ -198,6 +202,12 @@ export class Player {
     }
     const s = this.body.shared;
     if (this.show.zoom || this.ex.mod === 'iso') { s.uTime.value += dt * (this.playing ? this.speed : 0.35); this.stage.invalidate(1); }
+    if (Math.abs(this.fadeTarget - this.fadeVal) > 0.002) {
+      this.fadeVal += (this.fadeTarget - this.fadeVal) * (dt > 0 ? Math.min(1, dt * 11) : 1);
+      if (Math.abs(this.fadeTarget - this.fadeVal) < 0.008) this.fadeVal = this.fadeTarget;
+      setFadeAlpha(this.fadeVal);
+      this.stage.invalidate(2);
+    }
     if (this.dirty) { this.dirty = false; this.#pose(); }
   }
   #pose() {
@@ -222,7 +232,7 @@ export class Player {
       const s = sides(v, m, mv, p, ex);
       map[m] = Array.isArray(s) ? s.map(glow) : glow(s);
     }
-    body.setTension(map); body.update(); if (this.show.zoom) this.#follow(); this.stage.invalidate(2); this.onFrame?.(this);
+    body.setTension(map); body.update(); this.stage.markShadow?.(); if (this.show.zoom) this.#follow(); this.stage.invalidate(2); this.onFrame?.(this);
   }
   /** Current length of the followed muscle: 0 = its longest point in this repetition, 1 = its shortest. */
   get stretchNow() { const l = this.a.m[this.muscle]?.len; if (!l) return { rel: 0.5, pct: 100 }; let lo = 9, hi = 0; for (const v of l) { if (v < lo) lo = v; if (v > hi) hi = v; } const v = curve(l, this.p); return { rel: hi - lo < 0.01 ? 0.5 : (hi - v) / (hi - lo), pct: Math.round(v * 100), lo: Math.round(lo * 100), hi: Math.round(hi * 100) }; }
@@ -230,7 +240,7 @@ export class Player {
   // ---- camera ----
   #side() { const y = this.ex.view[0]; this.near = this.mv.side ?? (y >= 0 && y < 180 ? 0 : 1); }
   /** Fit figure and equipment in view from the exercise's own angle (or another one). */
-  frame({ yaw = this.ex.view[0], pitch = this.ex.view[1], snap = false } = {}) {
+  frame({ yaw = this.ex.view[0], pitch = this.ex.view[1], snap = false, keepHome = false } = {}) {
     const y = yaw * D, q = pitch * D, r = V(Math.cos(y), 0, -Math.sin(y)), f = V(Math.sin(y) * Math.cos(q), Math.sin(q), Math.cos(y) * Math.cos(q)), u = V().crossVectors(f, r), st = this.stage;
     const pts = this.a.box.concat(this.a.path), e = st.edges(pts, r, u, f, 0.07), b = this.kitBox; if (!b.isEmpty()) { const c = []; for (let i = 0; i < 8; i++) c.push(V(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z)); const k = st.edges(c, r, u, f, 0), w = st.mobile ? 0.1 : 0.28; for (let i = 0; i < 4; i++) e[i] += Math.max(0, k[i] - e[i]) * w; }
     let near = -9, far = 9; for (const v of this.a.box) { const k = v.dot(f); near = Math.max(near, k); far = Math.min(far, k); } const { depth, t } = st.settle(e, r, u), mid = (near + far) / 2;
@@ -243,11 +253,32 @@ export class Player {
       if (loc) t.lerp(loc.c, 0.40);
       dist = clamp(dist, 1.45, 3.8);
     }
-    this.view = [yaw, pitch]; this.home = { yaw, pitch, dist: Math.min(8.8, dist), t }; if (!this.show.zoom) this.stage.go(this.home, { snap, speed: 4.2 }); this.#side(); if (yaw !== this.ex.view[0] && this.mv.side === undefined) this.near = ((yaw % 360) + 360) % 360 < 180 ? 0 : 1; this.dirty = true;
+    const target = { yaw, pitch, dist: Math.min(8.8, dist), t };
+    this.view = [yaw, pitch];
+    if (!keepHome || !this.home) this.home = target;
+    if (!this.show.zoom) this.stage.go(target, { snap, speed: 4.2 });
+    this.#side(); if (yaw !== this.ex.view[0] && this.mv.side === undefined) this.near = ((yaw % 360) + 360) % 360 < 180 ? 0 : 1; this.dirty = true;
+  }
+  /** Smoothly reset camera to exercise home view or snap to front/side/rear preset. */
+  snapView(mode = 'home', { snap = false } = {}) {
+    if (!this.ex || !this.home) return;
+    if (this.show.zoom) this.setZoom(false, { quiet: true });
+    if (mode === 'front') { this.frame({ yaw: 0, pitch: 8, snap, keepHome: true }); return; }
+    if (mode === 'side') { this.frame({ yaw: 90, pitch: 7, snap, keepHome: true }); return; }
+    if (mode === 'rear') { this.frame({ yaw: 180, pitch: 9, snap, keepHome: true }); return; }
+    this.view = [this.home.yaw, this.home.pitch];
+    this.#side();
+    this.stage.go(this.home, { snap, speed: 4.5 });
+    this.dirty = true;
+    this.stage.invalidate(4);
   }
   /** Close-up of one muscle; the camera travels along with it. */
   setZoom(on, { muscle = this.muscle, quiet = false } = {}) {
-    const s = this.body.shared; this.muscle = on ? muscle : this.main; this.show.zoom = !!on; s.uZoom.value = on ? 1 : 0; s.uMute.value = on ? 0.15 : this.ex ? 0.5 : s.uMute.value; fade(on); if (!this.ex) return; this.body.setGhost(on ? ghostFor(this.muscle, this.ex.move[0]) : null);
+    const s = this.body.shared; this.muscle = on ? muscle : this.main; this.show.zoom = !!on; s.uZoom.value = on ? 1 : 0; s.uMute.value = on ? 0.15 : this.ex ? 0.5 : s.uMute.value;
+    this.fadeTarget = on ? 1 : 0;
+    if (quiet) { this.fadeVal = this.fadeTarget; setFadeAlpha(this.fadeVal); }
+    if (!this.ex) return;
+    this.body.setGhost(on ? ghostFor(this.muscle, this.ex.move[0]) : null);
     if (on) {
       const best = this.#bestView(this.muscle); this.zs = this.near = best.side; this.zc = best.t.clone(); this.zoomView = best;
       this.stage.go({ yaw: best.yaw, pitch: best.pitch, dist: best.dist, t: best.t }, { speed: 4 });
@@ -256,6 +287,11 @@ export class Player {
   }
   /** Try many angles in small test renders and keep the one that shows most of the muscle, at both ends of the movement. */
   #bestView(id) {
+    const key = `${this.ex.id}:${id}`, cached = this.viewCache.get(key);
+    if (cached) {
+      const loc = this.body.locate(id, cached.side);
+      return { ...cached, t: loc ? loc.c.clone() : V() };
+    }
     const { mv, body, stage: st, a } = this, rig = body.rig, keep = this.p, one = mv.side !== undefined && !mv.both, s = one ? mv.side : 0, y0 = this.view[0], pk = a.m[id]?.peak ?? 0.5, ph = [pk, pk > 0.5 ? 0 : 1], list = [], pts = [];
     const pose = (p) => { rig.solve(mv.pose(p)); mv.sync?.(rig, p); body.measure([id]); body.boneTex.needsUpdate = true; body.partTex.needsUpdate = true; }, parts = body.muscles[id].parts, l = { c: V(), n: V() }, sum = [], got = [[], []];
     for (const q of [-4, 16, 40]) for (let y = 0; y < 360; y += 30) list.push({ yaw: y, pitch: q, dist: 1, t: l.c });
@@ -265,9 +301,57 @@ export class Player {
     const n = 12, sm = sum.map((v, i) => { const r = Math.floor(i / n) * n, c = i - r; return v * 0.6 + (sum[r + (c + 1) % n] + sum[r + (c + n - 1) % n]) * 0.2; }), top = Math.max(...sm, 1); let best = null;
     for (let i = 0; i < sm.length; i++) for (const m of one ? [1] : [1, -1]) { const yaw = list[i].yaw * m, d = Math.abs(((yaw - y0) % 360 + 540) % 360 - 180) / 180, sc = sm[i] / top - 0.22 * d - [0.1, 0, 0.05][Math.floor(i / n)]; if (!best || sc > best.sc) best = { sc, yaw, pitch: list[i].pitch, side: m < 0 ? 1 : s }; }
     pose(keep); body.locate(id, best.side, l.c, l.n); const y = best.yaw * D, q = best.pitch * D, r = V(Math.cos(y), 0, -Math.sin(y)), f = V(Math.sin(y) * Math.cos(q), Math.sin(q), Math.cos(y) * Math.cos(q)), u = V().crossVectors(f, r); if (best.side !== s) for (const v of pts) v.x *= -1;
-    const e = st.edges(pts, r, u, f, 0.035), dist = clamp(Math.max(...e), 0.62, 2.5); return { ...best, dist, t: l.c.clone() };
+    const e = st.edges(pts, r, u, f, 0.035), dist = clamp(Math.max(...e), 0.62, 2.5);
+    const res = { ...best, dist, t: l.c.clone() };
+    this.viewCache.set(key, { sc: res.sc, yaw: res.yaw, pitch: res.pitch, side: res.side, dist: res.dist });
+    return res;
   }
   #follow() { const l = this.body.locate(this.muscle, this.zs), d = l.c.clone().sub(this.zc); this.zc.copy(l.c); this.stage.goal.t.add(d); this.stage.view.t.add(d); }
+
+  /** Primary biomechanical joint triplet (pivot J, proximal A, distal B) for ROM/Hold arc overlays. */
+  #jointTriplet(rig, joint, sd) {
+    switch (joint) {
+      case 'knee': return { J: rig.joint('knee', sd).clone(), A: rig.joint('hip', sd).clone(), B: rig.joint('ankle', sd).clone() };
+      case 'hip': return { J: rig.joint('hip', sd).clone(), A: rig.joint('thoracic').clone(), B: rig.joint('knee', sd).clone() };
+      case 'ankle': return { J: rig.joint('ankle', sd).clone(), A: rig.joint('knee', sd).clone(), B: rig.joint('toes', sd).clone() };
+      case 'elbow': return { J: rig.joint('elbow', sd).clone(), A: rig.joint('shoulder', sd).clone(), B: rig.joint('wrist', sd).clone() };
+      case 'wrist': return { J: rig.joint('wrist', sd).clone(), A: rig.joint('elbow', sd).clone(), B: rig.grip(sd).g.clone() };
+      case 'neck': return { J: rig.joint('neck').clone(), A: rig.joint('thoracic').clone(), B: rig.joint('head').clone() };
+      case 'spine': return { J: rig.joint('pelvis').clone(), A: rig.joint('knee', sd).clone(), B: rig.joint('thoracic').clone() };
+      case 'shoulder':
+      case 'scap':
+      default: return { J: rig.joint('shoulder', sd).clone(), A: rig.joint('pelvis').clone(), B: rig.joint('elbow', sd).clone() };
+    }
+  }
+  /** Sample swept distal bone directions over p ∈ [0, 1] for Mobility ROM fan overlay. */
+  #sampleSweep() {
+    const joint = this.a.m[this.main]?.joint || 'hip', sd = this.near, rig = this.body.rig, dirs = [];
+    for (let i = 0; i <= 12; i++) {
+      rig.solve(this.mv.pose(i / 12));
+      const { J, B } = this.#jointTriplet(rig, joint, sd);
+      const d = B.sub(J);
+      if (d.lengthSq() > 1e-6) dirs.push(d.normalize());
+    }
+    rig.solve(this.mv.pose(0));
+    return { joint, sd, dirs };
+  }
+  /** Build live Mobility violet ROM arc or Isometric amber Hold Angle arc. */
+  #jointArc(rig, sd, isMob, isIso) {
+    if (!isMob && !isIso) return null;
+    const joint = this.a.m[this.main]?.joint || 'hip';
+    const { J, A, B } = this.#jointTriplet(rig, joint, sd);
+    const u = A.clone().sub(J), v = B.clone().sub(J);
+    if (u.lengthSq() < 1e-6 || v.lengthSq() < 1e-6) return null;
+    const deg = Math.round(Math.acos(clamp(u.normalize().dot(v.normalize()), -1, 1)) * 180 / Math.PI);
+    if (deg < 10 || deg > 174) return null;
+    if (isMob) {
+      const sweepPts = this.mobSweep && this.mobSweep.sd === sd && this.mobSweep.dirs.length > 2
+        ? this.mobSweep.dirs.map((d) => J.clone().addScaledVector(d, 0.36))
+        : null;
+      return { J, A, B, sweepPts, text: `ROM ${deg}°`, color: this.mod.hex };
+    }
+    return { J, A, B, text: `Hold ${deg}°`, color: this.mod.hex };
+  }
 
   // ---- drawing on top ----
   draw() {
@@ -279,18 +363,35 @@ export class Player {
       const LL = far ? { ...L, at: V(-L.at.x, L.at.y, L.at.z), dir: V(-dir.x, dir.y, dir.z) } : { ...L, dir }; leverArm(ex, mv, rig, LL, m, sd, this.lv); const q = this.lv.F.clone().sub(LL.at), off = q.addScaledVector(LL.dir, -q.dot(LL.dir)).length();
       const n = body.line(m, sd, this.lines[0]), v = this.live[m] ?? 0;
 
-      // Contact-gated Ground/Wall Reaction Force (GRF) impulse vector for Plyometrics (NEVER floats in mid-air!)
+      // Contact-gated Ground/Wall/Impulse Reaction Force vector for Plyometrics (NEVER floats in mid-air!)
       const grf = [];
-      if (ex.mod === 'plyo' && !this.show.zoom && typeof mv.grfAt === 'function') {
-        const g = mv.grfAt(p);
+      let grfLabel = 'GRF';
+      if (ex.mod === 'plyo' && !this.show.zoom) {
+        let g = typeof mv.grfAt === 'function' ? mv.grfAt(p) : null;
+        if (!g) {
+          const knd = ex.move[0];
+          const w = Math.sin(clamp(p) * Math.PI);
+          if (knd === 'swing' && p >= 0.10 && p <= 0.65) g = { strength: Math.sin(clamp((p - 0.10) / 0.55) * Math.PI) * 0.92, side: 'both', y: 0, dir: [0, 0.92, 0.39] };
+          else if (knd === 'ohp' && p >= 0.05 && p <= 0.50) g = { strength: Math.sin(clamp((p - 0.05) / 0.45) * Math.PI) * 0.92, side: 'both', y: 0, dir: [0, 1, 0] };
+          else if (knd === 'climber') g = { strength: 0.45 + 0.50 * w, side: p < 0.5 ? 0 : 1, y: 0, dir: [0, 0.45, 0.89], label: 'Drive' };
+          else if (knd === 'vup' && p >= 0.12 && p <= 0.78) g = { strength: Math.sin(clamp((p - 0.12) / 0.66) * Math.PI) * 0.85, at: rig.joint('pelvis').clone(), dir: [0, 1, 0], label: 'Drive' };
+        }
         if (g && g.strength > 0.08) {
           const impLen = 0.22 + 0.32 * g.strength;
           const surfaceY = g.y ?? 0;
           const gDir = g.dir ? V(g.dir[0], g.dir[1], g.dir[2]).normalize() : V(0, 1, 0);
-          if (g.feet === 'hands') {
-            const h = rig.grip(sd).g.clone();
-            const origin = V(h.x, g.y ?? h.y, g.z ?? h.z);
+          if (g.label) grfLabel = g.label;
+          if (g.at) {
+            const origin = Array.isArray(g.at) ? V(g.at[0], g.at[1], g.at[2]) : g.at.clone();
             grf.push([origin, origin.clone().addScaledVector(gDir, impLen * 0.85)]);
+          } else if (g.feet === 'hands') {
+            const sideIdx = g.side === 0 || g.side === 1 ? g.side : sd;
+            const h = rig.grip(sideIdx).g.clone();
+            const origin = V(g.x ?? h.x, g.y ?? h.y, g.z ?? h.z);
+            grf.push([origin, origin.clone().addScaledVector(gDir, impLen * 0.85)]);
+          } else if (g.feet === 'head') {
+            const h = rig.joint('head').clone();
+            grf.push([h, h.clone().addScaledVector(gDir, impLen * 0.72)]);
           } else {
             const sideIdx = g.side === 0 || g.side === 1 ? g.side : sd;
             const ank = rig.joint('ankle', sideIdx).clone();
@@ -305,9 +406,11 @@ export class Player {
       const isIso = ex.mod === 'iso' || this.mod?.hidePath;
       const isStab = ex.mod === 'stab';
       const isMob = ex.mod === 'mobility';
+      const isUnloadedMob = isMob && !/band|dumbbell|kettlebell|barbell|plate|cable|stick|dowel/i.test(ex.gear || '');
+      const jointArc = !this.show.zoom ? this.#jointArc(rig, sd, isMob, ex.mod === 'iso') : null;
       const pullLabel = isIso ? 'Muscle & tendon hold' : isStab ? 'Stabilizing pull' : isMob ? 'Active ROM & stretch' : ex.mod === 'plyo' ? 'Elastic drive' : 'Muscle pull';
       const loadLabel = isIso ? 'Static resistance' : loadName(ex, L);
-      o.forces({ at: LL.at, arrows: this.show.zoom && ex.move[0] !== 'wristCurl' ? arrows.slice(0, 1) : arrows, grf, stabAt: isStab ? rig.joint('pelvis').clone() : null, near: off < 0.06, name: loadLabel, path: this.show.zoom || this.isStill || this.isWalk || isIso ? null : this.a.path, J: this.lv.J, F: this.lv.F, len: L.brace ? 0 : this.lv.len, lines: n > 1 ? [this.lines[0].slice(0, n)] : [], tension: v, muscle: pullLabel, close: this.show.zoom }, !this.show.cues);
+      o.forces({ at: LL.at, arrows: this.show.zoom && ex.move[0] !== 'wristCurl' ? arrows.slice(0, 1) : arrows, grf, grfLabel, jointArc, hideLoad: isUnloadedMob, stabAt: isStab ? rig.joint('pelvis').clone() : null, near: off < 0.06, name: loadLabel, path: this.show.zoom || this.isStill || this.isWalk || isIso ? null : this.a.path, J: this.lv.J, F: this.lv.F, len: L.brace ? 0 : this.lv.len, lines: n > 1 ? [this.lines[0].slice(0, n)] : [], tension: v, muscle: pullLabel, close: this.show.zoom }, !this.show.cues);
     }
     if (this.show.cues && !this.show.zoom) { this.#spots(); o.cues(ex.cues.map((c, i) => ({ n: i + 1, at: this.anchor(c.at), off: this.off[i] })), this.active); } else { o.hits = []; this.spotKey = ''; }
   }
@@ -337,6 +440,19 @@ function loadName(ex, L) {
 }
 /** Tension to glow: spread the middle of the range so a rise is easy to see. */
 export const glow = (v) => Math.pow(clamp(v), 1.25);
-let faded = false;
-/** Equipment turns to glass during a close-up so it never hides the muscle. */
-function fade(on) { if (on === faded) return; faded = on; for (const m of Object.values(MAT)) { m.transparent = on; m.opacity = on ? 0.1 : 1; m.depthWrite = !on; m.needsUpdate = true; } }
+/** Equipment smoothly turns to glass during a close-up so it never hides the muscle. */
+let lastFade = -1;
+function setFadeAlpha(t) {
+  const v = clamp(t);
+  if (Math.abs(v - lastFade) < 1e-4) return;
+  lastFade = v;
+  const on = v > 0.002;
+  for (const [key, m] of Object.entries(MAT)) {
+    const minOp = (key === 'cable' || key === 'rope') ? 0.22 : 0.10;
+    const prevTrans = m.transparent;
+    m.transparent = on;
+    m.opacity = on ? lerp(1, minOp, v) : 1;
+    m.depthWrite = !on;
+    if (prevTrans !== on) m.needsUpdate = true;
+  }
+}

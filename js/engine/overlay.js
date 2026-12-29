@@ -45,18 +45,84 @@ export class Overlay {
     this.boxes.push([bx - 4, by - 4, w + 8, h + 8]); x.fillStyle = 'rgba(10,11,13,.80)'; x.beginPath(); if (x.roundRect) x.roundRect(bx, by, w, h, h / 2); else x.rect(bx, by, w, h); x.fill(); x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText(text, bx + 7, by + h / 2 + 0.5);
   }
 
+  /** Minimalist modality-native joint angle / ROM arc drawn around projected joint J. */
+  jointArc(arc, labels = true) {
+    const P = (v) => this.p(v), k = this.k, x = this.x;
+    const { x: W, y: H } = this.stage.size, { b: low } = this.stage.pad;
+    const seen = (q) => q.x > 6 && q.x < W - 6 && q.y > 6 && q.y < H - low * 0.8;
+    const J = P(arc.J), A = P(arc.A), B = P(arc.B);
+    if (!seen(J)) return;
+    const dA = { x: A.x - J.x, y: A.y - J.y }, lA = Math.hypot(dA.x, dA.y);
+    const dB = { x: B.x - J.x, y: B.y - J.y }, lB = Math.hypot(dB.x, dB.y);
+    if (lA < 10 || lB < 10) return;
+    const uA = { x: dA.x / lA, y: dA.y / lA }, uB = { x: dB.x / lB, y: dB.y / lB };
+    const rad = Math.min(34 * k, Math.max(18 * k, Math.min(lA, lB) * 0.42));
+    const a0 = Math.atan2(uA.y, uA.x), a1 = Math.atan2(uB.y, uB.x);
+    let diff = a1 - a0;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const ccw = diff < 0;
+    const col = arc.color || this.theme.hex;
+    // Translucent swept wedge + optional Mobility ROM fan
+    x.save();
+    if (arc.sweepPts && arc.sweepPts.length > 2) {
+      const sp = arc.sweepPts.map(P);
+      x.beginPath(); x.moveTo(J.x, J.y);
+      for (const q of sp) {
+        const dx = q.x - J.x, dy = q.y - J.y, l = Math.hypot(dx, dy) || 1;
+        x.lineTo(J.x + dx / l * rad * 1.15, J.y + dy / l * rad * 1.15);
+      }
+      x.closePath(); x.globalAlpha = 0.14; x.fillStyle = col; x.fill();
+      x.globalAlpha = 0.45; x.strokeStyle = col; x.lineWidth = 1.4 * k; x.setLineDash([3, 3]);
+      x.beginPath();
+      sp.forEach((q, i) => {
+        const dx = q.x - J.x, dy = q.y - J.y, l = Math.hypot(dx, dy) || 1;
+        const px = J.x + dx / l * rad * 1.15, py = J.y + dy / l * rad * 1.15;
+        if (i) x.lineTo(px, py); else x.moveTo(px, py);
+      });
+      x.stroke(); x.setLineDash([]);
+    }
+    x.beginPath(); x.moveTo(J.x, J.y); x.arc(J.x, J.y, rad, a0, a0 + diff, ccw); x.closePath();
+    x.globalAlpha = 0.22; x.fillStyle = col; x.fill();
+    // Subtle ray ticks along both bones
+    x.globalAlpha = 0.65; x.strokeStyle = col; x.lineWidth = 1.4 * k; x.setLineDash([3, 3]);
+    x.beginPath();
+    x.moveTo(J.x, J.y); x.lineTo(J.x + uA.x * (rad + 7 * k), J.y + uA.y * (rad + 7 * k));
+    x.moveTo(J.x, J.y); x.lineTo(J.x + uB.x * (rad + 7 * k), J.y + uB.y * (rad + 7 * k));
+    x.stroke(); x.setLineDash([]);
+    // Crisp arc edge with dark halo
+    x.globalAlpha = 1;
+    x.beginPath(); x.arc(J.x, J.y, rad, a0, a0 + diff, ccw);
+    x.strokeStyle = 'rgba(6,7,9,.68)'; x.lineWidth = 4.4 * k; x.stroke();
+    x.strokeStyle = col; x.lineWidth = 2.2 * k; x.stroke();
+    x.restore();
+    this.dot(J, 4.6 * k, col, true);
+    if (labels && arc.text) {
+      const midA = a0 + diff * 0.5;
+      const mx = J.x + Math.cos(midA) * (rad + 18 * k), my = J.y + Math.sin(midA) * (rad + 18 * k);
+      const al = Math.cos(midA) > 0.28 ? 'left' : Math.cos(midA) < -0.28 ? 'right' : 'center';
+      this.label('angle', arc.text, [
+        [mx, my, al],
+        [J.x + Math.cos(midA) * (rad + 26 * k), J.y + Math.sin(midA) * (rad + 26 * k), al],
+        [J.x + 22 * k, J.y - 22 * k, 'left'],
+        [J.x - 22 * k, J.y - 22 * k, 'right'],
+      ], this.theme.labelText);
+    }
+  }
+
   /** f: {at, dir, both, name, path, J, F, len, lines:[polyline], tension, close} in world space. */
   forces(f, labels = true) {
     const P = (v) => this.p(v), k = this.k; if (f.path?.length > 1) { const x = this.x; x.fillStyle = 'rgba(255,255,255,.34)'; for (const v of f.path) { const q = P(v); x.beginPath(); x.arc(q.x, q.y, 1.5 * k, 0, 7); x.fill(); } }
-    const J = f.len > 0.022 ? P(f.J) : null, F = J && P(f.F), red = [];
+    const showLever = !f.hideLoad && f.len > 0.022;
+    const J = showLever ? P(f.J) : null, F = J && P(f.F), red = [];
     // line of the load, from the load to where the lever meets it
     if (J) { const a = P(f.at); if (Math.hypot(a.x - F.x, a.y - F.y) > 8 && f.near) this.line([a, F], 'rgba(255,255,255,.55)', 1.2, [2, 5]); }
     for (const l of f.lines) { const n = l.map(P), t = f.tension; let L = 0; for (let i = 1; i < n.length; i++) L += Math.hypot(n[i].x - n[i - 1].x, n[i].y - n[i - 1].y); const z = Math.min(1, Math.max(0.42, L / 105)); this.pull(n, (1.6 + 2.6 * t) * k * z, (10 + 7 * t) * k * z); red.push(n); }
     if (J) { this.line([J, F], GREY, 2.6 * k); this.dot(J, 6 * k, GREY, true); this.dot(F, 3.6 * k, GREY); }
     const { x: W, y: H } = this.stage.size, { r, b: low } = this.stage.pad, seen = (q) => q.x > 4 && q.x < W - 4 && q.y > 4 && q.y < H - low * 0.8;
     // up close the load can lie outside the picture or under the buttons: then leave it out
-    const arrows = f.arrows.map(([a, b]) => [P(a), P(b)]).filter(([, b]) => !f.close || (seen(b) && b.x < W - r - 8)); arrows.forEach(([a, b]) => this.arrow(a, b, WHITE, 4.6));
-    // Plyometric Ground Reaction Force (GRF) contact-gated impulse vector
+    const arrows = f.hideLoad ? [] : f.arrows.map(([a, b]) => [P(a), P(b)]).filter(([, b]) => !f.close || (seen(b) && b.x < W - r - 8)); arrows.forEach(([a, b]) => this.arrow(a, b, WHITE, 4.6));
+    // Plyometric Ground/Wall/Impulse Reaction Force contact-gated vector
     const grfArrows = (f.grf || []).map(([a, b]) => [P(a), P(b)]).filter(([, b]) => seen(b));
     grfArrows.forEach(([a, b]) => { this.dot(a, 4.4 * k, this.theme.hex, true); this.arrow(a, b, this.theme.hex, 3.8); });
     // Stabilization subtle anti-rotation / pelvic balance ring
@@ -68,9 +134,11 @@ export class Overlay {
         x.beginPath(); x.arc(sc.x, sc.y, rr, 0, Math.PI * 2); x.stroke(); x.restore();
       }
     }
-    if (!labels) return; red.forEach((l) => this.block(l)); arrows.forEach((l) => this.block(l, 6)); grfArrows.forEach((l) => this.block(l, 6)); if (J) this.block([J, F]);
+    if (!labels) { if (f.jointArc && !f.close) this.jointArc(f.jointArc, false); return; }
+    red.forEach((l) => this.block(l)); arrows.forEach((l) => this.block(l, 6)); grfArrows.forEach((l) => this.block(l, 6)); if (J) this.block([J, F]);
+    if (f.jointArc && !f.close) this.jointArc(f.jointArc, true);
     if (arrows.length && seen(arrows[0][1])) { const [a, b] = arrows[0], s = b.y < a.y - 4 || Math.abs(b.y - a.y) < 14 ? -1 : 1; this.label('load', f.name, [[b.x, b.y + 21 * k * s, 'center'], [b.x + 16, b.y, 'left'], [b.x - 16, b.y, 'right'], [b.x, b.y - 21 * k * s, 'center']], WHITE); }
-    if (grfArrows.length) { const [a, b] = grfArrows[0]; this.label('grf', 'GRF', [[a.x + 16, a.y + 4, 'left'], [a.x - 16, a.y + 4, 'right'], [b.x + 16, b.y, 'left'], [b.x - 16, b.y, 'right'], [b.x, b.y - 18 * k, 'center']], this.theme.labelText); }
+    if (grfArrows.length) { const [a, b] = grfArrows[0]; this.label('grf', f.grfLabel || 'GRF', [[a.x + 16, a.y + 4, 'left'], [a.x - 16, a.y + 4, 'right'], [b.x + 16, b.y, 'left'], [b.x - 16, b.y, 'right'], [b.x, b.y - 18 * k, 'center']], this.theme.labelText); }
     if (J) { const m = { x: (J.x + F.x) / 2, y: (J.y + F.y) / 2 }; if (Math.hypot(J.x - F.x, J.y - F.y) > 16 && seen(m)) this.label('lever', `Lever ${Math.round(f.len * 100)} cm`, [[m.x, m.y - 17 * k, 'center'], [m.x, m.y + 17 * k, 'center'], [Math.max(J.x, F.x) + 12, m.y, 'left'], [Math.min(J.x, F.x) - 12, m.y, 'right']], '#d9dde4'); }
     if (red.length && Math.min(W, H) > 480) { const l = red[0], spots = []; for (const i of [0.5, 0.25, 0.75]) { const q = l[Math.round((l.length - 1) * i)]; spots.push([q.x + 13, q.y, 'left'], [q.x - 13, q.y, 'right']); } this.label('pull', f.muscle, spots, this.theme.labelText); }
   }

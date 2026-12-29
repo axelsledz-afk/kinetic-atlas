@@ -48,15 +48,18 @@ function ohpOne(k, kb) {
 
 /** Push-up family: hands on the floor, on handles or on a bench (`desk`), feet on the floor or raised, or on the knees. `plate`: extra weight on the upper back. */
 export function pushup(k, { w = 0.3, feetY = 0, handY = 0, desk = false, knees = false, low = 0.175, top = 0.565, plate = false, diamond = false, elbow = diamond ? [1, 0.1, -0.45] : [0.75, 0.25, -1], yaw = diamond ? -0.12 : 0.08 } = {}) {
+  const hw = diamond ? Math.max(w, 0.11) : w;
+  const hyaw = diamond ? 0.55 : yaw;
+  const helb = diamond ? [0.25, 0.45, -1] : elbow;
   const step = handY > 0.02 && !desk, m = feetY || desk ? 0 : 0.006, hy = desk || step ? handY : 0.006, toe = onToes(0.10, feetY + m, -0.90), za = toe.ankle.z, stool = (y, z) => { k.pad(0.9, 0.34, { p: [0, y, z], h: 0.07 }); base(k, z - 0.13, z + 0.13, { w: 0.8, spine: false }); for (const s of [-1, 1]) k.tube([[s * 0.3, 0.05, z], [s * 0.3, y - 0.08, z]], { w: 0.06, h: 0.06, bend: 0 }); };
   const pl = plate ? k.part() : null; if (pl) k.plate(0.17, 0.046, 0, pl); if (feetY) stool(feetY, za + 0.03);
-  if (step) for (const s of [-1, 1]) { k.grip(0.13, { p: [s * w, handY, 0.36], r: [0, 90, 0], rad: 0.017 }); k.tube([[s * w, handY, 0.29], [s * w, 0.02, 0.25], [s * w, 0.012, 0.47], [s * w, handY, 0.43]], { r: 0.011, bend: 0.03, mat: 'dark' }); }
+  if (step) for (const s of [-1, 1]) { k.grip(0.13, { p: [s * hw, handY, 0.36], r: [0, 90, 0], rad: 0.017 }); k.tube([[s * hw, handY, 0.29], [s * hw, 0.02, 0.25], [s * hw, 0.012, 0.47], [s * hw, handY, 0.43]], { r: 0.011, bend: 0.03, mat: 'dark' }); }
   if (!desk && !feetY) k.add(rbox(0.72, 0.012, 1.95, 0.005, 1), 'mat', { p: [0, 0.0, -0.22] });
   // the body turns as one plank round the ankles, or round the knees
   const piv = knees ? V(0, 0.068, -0.36) : toe.ankle.clone().setX(0), L = knees ? T1 : PEL - ANK, plank = (a) => new Torso(V(0, piv.y + L * Math.sin(a * D), piv.z + L * Math.cos(a * D)), 90 - a), tilt = (hs) => Math.asin((hs - piv.y) / (L + SHO)) / D;
   let up = tilt(top + handY), down = tilt(low + handY), zh = plank(up).at(0, PEL + SHO, 0).z - 0.02;
-  if (desk) { down = solve1((a) => plank(a).at(0, 1.30, 0.135).y - handY - 0.03, 0, 70); zh = plank(down).at(0, 1.33, 0).z + 0.02; up = solve1((a) => plank(a).at(0.17, PEL + SHO, 0).distanceTo(V(w, handY, zh)) - 0.582, down, 80); stool(handY, zh + 0.06); }
-  const g = V(w, hy, step ? 0.36 : zh), hand = step ? { g, a: Z, pole: V(...elbow), rad: 0.017 } : { g, flat: [V(yaw, 0, 1).normalize(), DOWN], rad: 0, pole: V(...elbow), spread: 5 };
+  if (desk) { down = solve1((a) => plank(a).at(0, 1.30, 0.135).y - handY - 0.03, 0, 70); zh = plank(down).at(0, 1.33, 0).z + 0.02; up = solve1((a) => plank(a).at(0.17, PEL + SHO, 0).distanceTo(V(hw, handY, zh)) - 0.582, down, 80); stool(handY, zh + 0.06); }
+  const g = V(hw, hy, step ? 0.36 : zh), hand = step ? { g, a: Z, pole: V(...helb), rad: 0.017 } : { g, flat: [V(hyaw, 0, 1).normalize(), DOWN], rad: 0, pole: V(...helb), spread: 5 };
   return { stretch: 1,
     pose: (p) => { const t = plank(desk ? lerp(up, down, p) : tilt(lerp(top, low, p) + handY));
       return { root: t.root, spine: { f: -1 }, neck: { f: knees ? -24 : -14 }, arms: { L: { ...hand, gird: { pro: 6 - 12 * p } } }, legs: { L: knees ? { u: t.dir(0.02, -1, 0), f: V(-0.03, 0.30, -1), pole: V(0, -1, 0.3), ank: 52 } : toe.leg } }; },

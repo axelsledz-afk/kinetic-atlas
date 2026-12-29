@@ -75,7 +75,8 @@ const STAPLE = new Set(('barbell-bench-press flat-db-bench-press machine-chest-p
   + 'high-bar-back-squat barbell-front-squat smith-squat hack-squat leg-press goblet-squat db-squat leg-extension bulgarian-split-squat db-lunge walking-lunge step-up bodyweight-squat bodyweight-lunge barbell-rdl stiff-leg-deadlift single-leg-rdl conventional-deadlift trap-bar-deadlift seated-leg-curl lying-leg-curl '
   + 'barbell-hip-thrust single-leg-hip-thrust glute-machine cable-glute-kickback machine-hip-abduction cable-hip-abduction side-lying-hip-abduction glute-bridge back-extension-45 machine-hip-adduction cable-hip-adduction standing-calf-raise seated-calf-raise leg-press-calf-raise smith-calf-raise single-leg-calf-raise bodyweight-calf-raise '
   + 'standing-tib-raise cable-dorsiflexion band-dorsiflexion tib-bar-raise cable-external-rotation side-lying-external-rotation push-up-plus cable-knee-drive neck-curl neck-extension band-neck-extension '
-  + 'incline-cable-fly katana-cable-ext cable-y-raise cable-pullover zottman-curl cable-reverse-wrist-curl standing-db-calf-raise half-kneeling-cable-chop garhammer-raise').split(' '));
+  + 'incline-cable-fly katana-cable-ext cable-y-raise cable-pullover zottman-curl cable-reverse-wrist-curl standing-db-calf-raise half-kneeling-cable-chop garhammer-raise '
+  + 'barbell-floor-press single-arm-incline-db-press half-kneeling-db-ohp band-external-rotation weighted-chin-up machine-pullover single-arm-cable-rear-delt seated-db-tibialis-raise double-kb-front-squat standing-barbell-calf-raise single-leg-seated-calf-raise half-kneeling-cable-lift band-lateral-neck').split(' '));
 /** The classics of every group: these come first. */
 const CORE = new Set(('barbell-bench-press flat-db-bench-press incline-barbell-press incline-db-press machine-chest-press pec-deck seated-cable-fly pull-up chin-up neutral-lat-pulldown wide-lat-pulldown seated-cable-row seated-cable-row-wide barbell-row chest-supported-row machine-row cable-face-pull '
   + 'seated-db-ohp machine-shoulder-press standing-barbell-ohp cable-lateral-raise db-lateral-raise machine-lateral-raise reverse-pec-deck cable-rear-delt-fly ez-bar-curl barbell-curl db-curl incline-db-curl preacher-curl db-hammer-curl close-grip-bench cable-triceps-pushdown rope-pushdown overhead-cable-ext seated-db-overhead-ext '
@@ -85,7 +86,8 @@ const CORE = new Set(('barbell-bench-press flat-db-bench-press incline-barbell-p
 const ODD = new Set(('handstand-push-up pike-push-up dragon-flag nordic-curl reverse-nordic glute-ham-raise pistol-squat l-sit renegade-row snatch-grip-deadlift zercher-squat windshield-wipers copenhagen-plank push-press thruster kettlebell-swing cossack-squat curtsy-lunge bodyweight-skull-crusher '
   + 'landmine-rotation landmine-squat landmine-press seal-row meadows-row wrist-roller overhead-carry v-up hanging-oblique-raise pendulum-squat belt-squat reverse-hyper donkey-calf-raise sled-push neck-harness sissy-squat-machine reverse-grip-bench drag-curl behind-back-wrist-curl '
   + 'rack-pull pendlay-row leaning-lateral-raise behind-back-lateral-raise cross-cable-extension cable-triceps-kickback high-cable-curl slider-leg-curl standing-cable-crunch cable-rotation side-bend-45 chest-supported-t-bar b-stance-rdl barbell-good-morning kneeling-single-arm-pulldown wide-incline-db-row heel-elevated-squat dead-hang '
-  + 'z-press standing-ab-wheel-rollout copenhagen-adduction-raise spanish-squat poliquin-step-up atg-split-squat seated-good-morning kb-psoas-march body-saw-plank kelso-shrug cuban-rotation').split(' '));
+  + 'z-press standing-ab-wheel-rollout copenhagen-adduction-raise spanish-squat poliquin-step-up atg-split-squat seated-good-morning kb-psoas-march body-saw-plank kelso-shrug cuban-rotation '
+  + 'jm-press ring-dip scapular-dip powell-raise prone-trap-3-raise hang-power-clean overhead-barbell-shrug towel-pull-up reverse-sled-drag banded-tke barbell-overhead-squat skater-squat ghd-sit-up suitcase-deadlift plate-pinch-carry').split(' '));
 
 // ---------------------------------------------------------------- time
 const range = (s) => { const [a, b = a] = s.match(/\d+(?:\.\d+)?/g).map(Number); return [a, b]; };
@@ -211,11 +213,20 @@ function solve(keys, budget, { gear, mods = ['strength'], seed, cap, taken, done
   }
   return { items: order(S.L, keys, multi), used: S.t };
 }
-/** Plyometric primers first (fresh CNS), heavy compounds next, stability/iso, active mobility last. */
+/** Dynamic mobility prep (CARs, switches, glides, walks) goes first before Plyo/Strength; static end-range holds finish. */
 const SMALL = /^(abs|calves|forearms|neck|tibialis|rotator-cuff|serratus|hip-flexors)$/;
+const STATIC_MOB_HOLD = /pails|liftoff|opener|arm-bar|distraction|pullover|butchers-block|couch-stretch/i;
+const isPrepMobility = (id) => {
+  const e = EXERCISES[id];
+  if (!e || e.mod !== 'mobility') return false;
+  const f = facts(id);
+  const secHold = /^\d+(?:[–-]\d+)?\s*s\b/.test(f.reps.replace(/\s*\([^)]*\)/g, '').trim());
+  return !secHold && !STATIC_MOB_HOLD.test(id);
+};
 const MOD_RANK = { plyo: 0, strength: 1, stab: 2, iso: 3, mobility: 4 };
 function order(L, keys, multi = false) {
-  const tier = (x) => (multi ? (MOD_RANK[x.mod] ?? 1) * 10 : 0) + (SMALL.test(keys[x.grp]) ? 5 : 0) + (facts(x.id).rest[1] >= 150 ? 0 : facts(x.id).rest[1] >= 105 ? 1 : facts(x.id).rest[1] >= 85 ? 2 : 3), left = L.map(([x, k]) => ({ x, k, t: tier(x) })).sort((a, b) => a.t - b.t || b.k - a.k || b.x.worth - a.x.worth), out = [];
+  const modTier = (x) => (x.mod === 'mobility' && isPrepMobility(x.id) ? -10 : (MOD_RANK[x.mod] ?? 1) * 10);
+  const tier = (x) => (multi ? modTier(x) : 0) + (SMALL.test(keys[x.grp]) ? 5 : 0) + (facts(x.id).rest[1] >= 150 ? 0 : facts(x.id).rest[1] >= 105 ? 1 : facts(x.id).rest[1] >= 85 ? 2 : 3), left = L.map(([x, k]) => ({ x, k, t: tier(x) })).sort((a, b) => a.t - b.t || b.k - a.k || b.x.worth - a.x.worth), out = [];
   while (left.length) { const t = left[0].t, last = out.at(-1)?.x.grp; let i = left.findIndex((q) => q.t === t && q.x.grp !== last); if (i < 0) i = 0; out.push(left.splice(i, 1)[0]); }
   return out.map(({ x, k }) => ({ id: x.id, sets: k, rest: x.rest, min: x.t[k], group: keys[x.grp] }));
 }
@@ -240,6 +251,7 @@ export function loadSummary(items, targetKeys = null) {
   for (const { id, sets } of items) {
     const e = EXERCISES[id]; if (!e) continue;
     const mk = e.mod || 'strength';
+    const auWeight = mk === 'mobility' ? 0.35 : 1;
     if (!byMod[mk]) byMod[mk] = { count: 0, sets: 0 };
     byMod[mk].count += 1;
     byMod[mk].sets += sets;
@@ -247,7 +259,7 @@ export function loadSummary(items, targetKeys = null) {
       const k = hard(v);
       if (k) {
         volume[m] = (volume[m] || 0) + k * sets;
-        totalAU += sets * k * v;
+        totalAU += sets * k * v * auWeight;
         if (k === 1) primarySet.add(m); else assistSet.add(m);
       }
       const st = stim(v);

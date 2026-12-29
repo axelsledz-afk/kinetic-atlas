@@ -1,5 +1,5 @@
 /**
- * Active Mobility & End-Range Control library — 60 sports-science grounded exercises
+ * Active Mobility & End-Range Control library — 68 sports-science grounded exercises
  * covering all 35 muscles (CARs, PAILs/RAILs, loaded end-range flexibility, and active ROM).
  *
  * Signature:
@@ -830,4 +830,112 @@ export default (M) => {
     'Sweeping one straight leg across the body while pinning both shoulder blades flat opens glutes, outer hamstrings, obliques, and lower back actively.',
     ['shoulders|Glue both shoulder blades and open arms firmly to the mat throughout.', 'knees|Keep the sweeping leg straight and reach the foot toward the opposite hand.', 'core|Control the cross-over smoothly with your obliques rather than dropping the leg.'],
     ['Letting the opposite shoulder peel high off the floor.', 'Throwing the leg across rapidly with momentum.']);
+
+  // =========================================================================
+  // LOADED, BANDED CAPSULE & END-RANGE PAILs/RAILs MOBILITY (+8 -> 68)
+  // =========================================================================
+
+  M('mobility', 'Legs', 'mob-banded-ankle-glide', 'Banded Ankle Talar-Glide Mobilization', 'Band', 'mobAnkleMob', { kind: 'bandGlide' },
+    'calves-soleus:95 tibialis:90 calves-gastroc:78 quads-inner:58 quads-outer:54',
+    '3 × 10–12 / side', '45 s', 'control',
+    {
+      joint: 'Talocrural ankle · Mulligan glide',
+      focus: 'Posterior talar traction + DF',
+      breath: 'Exhale gliding knee · 2 s pause',
+      active: ['tibialis', 'quads-inner', 'quads-outer'],
+    },
+    'A low-anchored resistance band pulling the talus posteriorly clears anterior ankle pinching and unlocks immediate squat dorsiflexion.',
+    ['ankles|Place the heavy band low right across the front ankle crease below the shin bumps.', 'feet|Keep the entire front heel glued solidly flat on the floor.', 'knees|Drive knee smoothly forward over outer toes, pause 2 s, and return cleanly.'],
+    ['Placing the band too high up on the shin bone.', 'Letting the front heel peel off the floor.']);
+
+  M('mobility', 'Legs', 'mob-banded-hip-distraction', 'Banded Hip Capsule Posterior Distraction', 'Band', 'mobHip9090', { kind: 'bandHip' },
+    'glute-max:92 glute-med:90 hip-flexors:86 adductors:84 lower-back:56 lower-abs:54',
+    '3 × 30–45 s / side', '45 s', 'control',
+    {
+      joint: 'Hip joint capsule · Banded glide',
+      focus: 'Posterior-lateral capsular space',
+      breath: 'Slow exhales rocking into hip',
+      active: ['hip-flexors', 'lower-abs', 'lower-back'],
+    },
+    'Anchoring a heavy band high in the hip crease glides the femoral head gently in the socket to relieve anterior squat impingement.',
+    ['hips|Nestle the band right in the groin crease and walk out into firm lateral-rear tension.', 'lowerback|Hold a neutral flat spine while rocking gently backward and into small circles.', 'knees|Keep support knee grounded securely so the hip relaxes into traction.'],
+    ['Rounding the lower back aggressively as you rock back.', 'Using a weak band that provides zero joint distraction.']);
+
+  M('mobility', 'Legs', 'mob-goblet-squat-pry', 'Loaded Goblet Kettlebell Squat Pry', 'Kettlebell', 'mobSquatPry', { kind: 'gobletPry' },
+    'adductors:95 calves-soleus:88 quads-inner:84 quads-outer:82 glute-max:82 tibialis:78 glute-med:72 lower-back:64 upper-abs:60',
+    '3 × 30–45 s', '60 s', 'control',
+    {
+      joint: 'Loaded deep squat · Hip & ankle',
+      focus: 'Counterweighted upright pry',
+      breath: 'Deep nasal breaths · Shift ankles',
+      active: ['tibialis', 'glute-med', 'lower-back', 'upper-abs'],
+    },
+    'Holding a kettlebell in front acts as a natural counterweight so stiff lifters sit deep and upright while opening adductors and ankles.',
+    ['chest|Hold kettlebell close at sternum and lift chest tall against the counterweight.', 'elbows|Wedge elbows cleanly inside knees and pry gently outward while shifting over each ankle.', 'feet|Keep heels flat and foot arches active throughout the bottom hold.'],
+    ['Collapsing chest forward into a rounded spine.', 'Letting heels rise or arches flatten inward.']);
+
+  M('mobility', 'Legs', 'mob-hamstring-pails-rails', 'Half-Kneeling Hamstring PAILs/RAILs', 'Bodyweight', 'mobHingeMob', { kind: 'hamPails' },
+    'hamstrings-outer:95 hamstrings-inner:94 calves-gastroc:82 hip-flexors:80 quads-center:78 lower-back:66 glute-max:64',
+    '3 × 30–45 s / side', '60 s', 'control',
+    {
+      joint: 'Hip flexion · End-range hamstrings',
+      focus: 'PAILs heel drive / RAILs hip pull',
+      breath: 'Slow nasal · 10 s iso ramp',
+      active: ['hip-flexors', 'quads-center', 'lower-back'],
+    },
+    'Driving the straight front heel down into the floor (PAILs) before pulling chest closer with hip flexors (RAILs) cements active hamstring length.',
+    ['lowerback|Tilt your pelvis forward and hinge strictly with a flat neutral spine.', 'knees|Keep a micro-soft lock in the extended knee with toes pulled back.', 'hips|Drive heel firmly downward for 10 s, then contract quads and hip flexors to fold deeper.'],
+    ['Rounding the upper back toward your shin to fake depth.', 'Locking out and bouncing passively in the stretch.']);
+
+  M('mobility', 'Pull', 'mob-reverse-tabletop-bridge', 'Reverse Tabletop Shoulder & Biceps Bridge', 'Bodyweight', 'mobArmMob', { kind: 'revTable' },
+    'biceps-long:95 biceps-short:92 front-delts:90 mid-lower-chest:86 glute-max:82 forearms:80 brachialis:76 upper-chest:74 triceps-lateral:68',
+    '3 × 6–8', '45 s', 'control',
+    {
+      joint: 'Shoulder ext + Anterior chain',
+      focus: 'Glute-driven tabletop opener',
+      breath: 'Inhale lifting · 3 s top hold',
+      active: ['glute-max', 'triceps-lateral', 'forearms'],
+    },
+    'Pressing into a flat reverse tabletop with straight arms deeply stretches both biceps heads, anterior delts, and pecs under active glute drive.',
+    ['hands|Plant palms firmly behind hips with fingers angled slightly outward for shoulder comfort.', 'shoulders|Roll shoulders back and open the chest wide as hips lift to tabletop height.', 'hips|Squeeze glutes evenly and keep knees stacked directly above ankles.'],
+    ['Shrugging shoulders up around the ears.', 'Dropping the head limply all the way backward.']);
+
+  M('mobility', 'Pull', 'mob-db-pullover-opener', 'Loaded Dumbbell Pullover Thoracic & Lat Opener', 'Dumbbell', 'mobShoulderCar', { kind: 'dbPullover' },
+    'lats:95 triceps-long:91 serratus:82 mid-lower-chest:80 upper-abs:78 triceps-lateral:74 upper-chest:72 lower-traps:68',
+    '3 × 8–10', '60 s', 'control',
+    {
+      joint: 'Overhead shoulder + T-spine ext',
+      focus: 'Loaded eccentric end-range stretch',
+      breath: 'Slow exhale sinking · 3 s bottom',
+      active: ['serratus', 'upper-abs', 'lower-traps'],
+    },
+    'A light dumbbell lowered slowly behind the head across a bench uses gentle gravity to progressively expand overhead lat, triceps, and thoracic range.',
+    ['hips|Keep hips slightly dropped and abs lightly engaged so extension stays in the upper back.', 'elbows|Hold a slight fixed bend in elbows as the weight arcs behind your head.', 'core|Exhale smoothly into the 3-second bottom stretch, then pull back cleanly through lats.'],
+    ['Using heavy weight that cranks the anterior shoulder joint.', 'Hyperextending the lower back dramatically off the bench.']);
+
+  M('mobility', 'Push', 'mob-90-90-er-pails', '90/90 Wall External Rotation PAILs/RAILs', 'Bodyweight', 'mobShoulderCar', { kind: 'erPails' },
+    'rotator-cuff:95 upper-chest:88 mid-lower-chest:86 front-delts:84 lower-traps:82 rear-delts:80 serratus:74',
+    '3 × 30–45 s / side', '60 s', 'control',
+    {
+      joint: 'Shoulder ER · 90° abducted wall',
+      focus: 'PAILs wall press / RAILs hover',
+      breath: 'Steady nasal · 10 s iso ramp',
+      active: ['rotator-cuff', 'lower-traps', 'rear-delts', 'serratus'],
+    },
+    'Pressing the forearm into a wall at 90/90 abduction (PAILs) before actively peeling it backward (RAILs) balances sleeper IR work with overhead ER strength.',
+    ['elbows|Align elbow at shoulder height bent 90° with forearm flush to the wall.', 'shoulders|Keep shoulder blade packed back and down—zero anterior shoulder roll.', 'wrists|Press palm lightly into the wall for 10 s, then contract posterior cuff to hover hand off.'],
+    ['Arching the lower back or twisting torso to fake peel-off.', 'Pinching the front of the shoulder by letting elbow drift behind shoulder plane.']);
+
+  M('mobility', 'Legs', 'mob-big-toe-kneeling-rock', 'Big-Toe & Plantar Extension Kneeling Rock', 'Bodyweight', 'mobAnkleMob', { kind: 'toeRock' },
+    'calves-soleus:92 tibialis:86 quads-center:82 quads-outer:78 calves-gastroc:76 quads-inner:74',
+    '3 × 8–10', '45 s', 'control',
+    {
+      joint: '1st MTP big toe + Plantar fascia',
+      focus: 'Tucked-toe weight-bearing rock',
+      breath: 'Slow exhale sitting over heels',
+      active: ['tibialis', 'quads-center', 'quads-outer'],
+    },
+    'Rocking gently backward onto tucked toes restores essential 60° big-toe extension for strong push-off mechanics in running, lunges, and split squats.',
+    ['feet|Tuck all five toes evenly underneath you—especially keeping the big-toe joint grounded.', 'hips|Glide hips smoothly back onto your heels only to a comfortable stretch and pause 3 s.', 'core|Stay tall through your spine and rock forward smoothly to unload between reps.'],
+    ['Rolling ankles outward so weight escapes the big toe.', 'Forcing full bodyweight immediately onto stiff, painful toes.']);
 };

@@ -52,7 +52,7 @@ vec3 fibre(vec2 z, float K, float jit){
 
 const FRAG_PARS = /* glsl */`
 varying vec4 vAux; varying vec2 vZ; varying vec4 vPart; varying vec3 vRest; flat varying float vId, vK;
-uniform float uMute, uTime, uZoom, uGlow, uTendonGlow, uIsoPulse; uniform vec3 uHot, uHotLo, uHotHi; uniform vec2 uRA;
+uniform float uMute, uTime, uZoom, uGlow, uTendonGlow, uIsoPulse, uMobStretch; uniform vec3 uHot, uHotLo, uHotHi; uniform vec2 uRA;
 vec3 gF; float gAct, gSel, gTen, gAO;
 ` + FIBRE;
 
@@ -67,10 +67,12 @@ const MUSCLE_COLOR = /* glsl */`
   vec3 deep = rest * vec3(.46, .36, .36);
   vec3 flesh = mix(deep, rest * 1.18, hh) * (.86 + .28 * n1);
   float a1 = smoothstep(.02, .85, gAct);
-  vec3 hot = mix(uHotLo, uHotHi, smoothstep(.3, 1., gAct)) * (.40 + .72 * hh);
+  float strK = uMobStretch * smoothstep(.015, -.075, vPart.y - min(1., gAct) * .055);
+  vec3 hotBase = mix(uHotLo, uHotHi, smoothstep(.3, 1., gAct));
+  vec3 hot = mix(hotBase, vec3(.34, .54, .98), strK * .62) * (.40 + .72 * hh);
   flesh = mix(flesh, hot, a1);
   vec3 tend = vec3(.60, .515, .42) * (.80 + .26 * gF.x) * mix(1., .72, uMute);
-  tend = mix(tend, mix(tend * 1.1, uHotHi * 1.15, .68), a1 * (.38 + .54 * uTendonGlow));
+  tend = mix(tend, mix(tend * 1.1, mix(uHotHi, vec3(.45, .64, 1.05), strK * .55) * 1.15, .68), a1 * (.38 + .54 * uTendonGlow));
   vec3 col = mix(flesh, tend, gTen * .92);
   col *= mix(1., .80, uMute * (1. - a1));
   col *= mix(vec3(.55,.42,.42), vec3(1.), smoothstep(.0, .75, gAO));
@@ -84,7 +86,9 @@ const MUSCLE_EMIS = /* glsl */`
     float pulse = 1.;
     float pAmt = max(uZoom, uIsoPulse * .78);
     if (pAmt > .01) { float w = vAux.z * 6. - uTime * (.45 + .9 * gAct), b = .5 + .5 * sin(w * 6.2831); pulse = mix(1., .80 + .46 * b * b, pAmt * smoothstep(.05, .4, gAct)); }
-    totalEmissiveRadiance += uHot * e * uGlow * pulse * (.38 + .82 * fr * fr) * 1.12;
+    float strK = uMobStretch * smoothstep(.015, -.075, vPart.y - min(1., gAct) * .055);
+    vec3 emHue = mix(uHot, vec3(.38, .62, 1.08), strK * .65);
+    totalEmissiveRadiance += emHue * e * uGlow * pulse * (.38 + .82 * fr * fr) * 1.12;
     totalEmissiveRadiance += uHot * clamp(gSel, 0., 1.) * pow(1. - fr, 2.2) * .60; }
 `;
 const NORMAL_BUMP = /* glsl */`
@@ -163,7 +167,7 @@ export class Body {
     if (eye) { const mn = [9, 9, 9], mx = [-9, -9, -9]; for (let i = eye.v[0]; i < eye.v[0] + eye.v[1]; i++) for (let k = 0; k < 3; k++) { const x = d.P[i * 4 + k] / 65535 * head.ext + head.min[k]; mn[k] = Math.min(mn[k], x); mx[k] = Math.max(mx[k], x); } ec.set((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2); }
 
     this.shared = { tBones: { value: this.boneTex }, tPart: { value: this.partTex }, uNT: { value: head.nt }, uMin: { value: new Vector3(...head.min) }, uExt: { value: head.ext },
-      uMute: { value: 0 }, uTime: { value: 0 }, uZoom: { value: 0 }, uGlow: { value: 1.0 }, uTendonGlow: { value: 0.0 }, uIsoPulse: { value: 0.0 },
+      uMute: { value: 0 }, uTime: { value: 0 }, uZoom: { value: 0 }, uGlow: { value: 1.0 }, uTendonGlow: { value: 0.0 }, uIsoPulse: { value: 0.0 }, uMobStretch: { value: 0.0 },
       uHot: { value: new Color(1.0, 0.04, 0.14) }, uHotLo: { value: new Color(0.46, 0.025, 0.055) }, uHotHi: { value: new Color(0.88, 0.045, 0.155) },
       uBump: { value: 1 }, uEye: { value: ec }, uRA: { value: new Vector2(...['upper-abs', 'lower-abs'].map((id) => head.parts.findIndex((p) => head.app[p.a] === id && /rectus/.test(p.n)))) } };
     const isB = (p) => p.l === 'b';

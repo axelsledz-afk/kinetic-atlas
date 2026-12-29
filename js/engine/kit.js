@@ -114,25 +114,43 @@ export class Kit {
   /** Stretch a cable mesh between two world points. */
   span(m, a, b) { _a.copy(b).sub(a); const l = _a.length(); m.position.copy(a).addScaledVector(_a, 0.5); m.quaternion.setFromUnitVectors(UP, _a.divideScalar(l || 1)); m.scale.set(m.userData.r, l, m.userData.r); }
   pulley(p, { rad = 0.05, axis = 'x', to } = {}) { const g = lathe([[0.008, -0.012], [rad, -0.012], [rad, -0.008], [rad * 0.84, 0], [rad, 0.008], [rad, 0.012], [0.008, 0.012]], 32); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2); return this.add(g, 'rubber', { p, to }); }
-  /** Selectorised weight stack. Returns {lift(m)}. */
+  /** Selectorised weight stack. Static parts merge directly into root to cut draw calls. Returns {lift(m)}. */
   stack({ p = [0, 0, 0], rot = 0, n = 15, k = 7, h = 1.62, shroud = true, w = 0.29 } = {}) {
-    const g = this.part(); g.position.copy(v3(p)); g.rotation.y = rot * D; const t = 0.0255, base = 0.115, mv = this.part(g);
-    for (const s of [-1, 1]) { this.add(cyl(0.0115, h - 0.12, 16), 'chrome', { p: [s * w * 0.33, h / 2, 0], to: g }); this.add(sweep([[s * (w / 2 + 0.055), 0, 0], [s * (w / 2 + 0.055), h, 0]], { w: 0.05, h: 0.09, bend: 0 }), 'frame', { to: g }); }
-    this.add(sweep([[-w / 2 - 0.08, h, 0], [w / 2 + 0.08, h, 0]], { w: 0.05, h: 0.09, bend: 0, up: [0, 1, 0] }), 'frame', { to: g }); this.add(sweep([[-w / 2 - 0.08, 0.035, 0], [w / 2 + 0.08, 0.035, 0]], { w: 0.09, h: 0.07, bend: 0 }), 'frame', { to: g });
-    for (let i = 0; i < n; i++) { const top = i >= n - k, y = base + i * (t + 0.0012) + t / 2; this.add(rbox(w, t, 0.105, 0.004, 1), 'stack', { p: [0, y, 0], to: top ? mv : g }); this.add(rbox(0.022, 0.011, 0.001, 0.0004, 1), 'mark', { p: [w * 0.33, y, 0.0532], to: top ? mv : g }); this.add(cyl(0.005, 0.002, 10), 'rubber', { p: [0, y, 0.053], r: [90, 0, 0], to: top ? mv : g }); }
+    const g = this.part(); const gp = v3(p), gq = new Quaternion().setFromAxisAngle(UP, rot * D);
+    g.position.copy(gp); g.rotation.y = rot * D; const t = 0.0255, base = 0.115, mv = this.part(g);
+    const addS = (geo, mat, { p: lp, r: lr } = {}) => {
+      const m = new Matrix4(), e = lr ? new Quaternion().setFromEuler(new Euler(lr[0] * D, lr[1] * D, lr[2] * D, 'YXZ')) : new Quaternion();
+      m.compose(lp ? v3(lp) : V(), e, V(1, 1, 1)); geo.applyMatrix4(m);
+      return this.add(geo, mat, { p: gp, q: gq });
+    };
+    for (const s of [-1, 1]) { addS(cyl(0.0115, h - 0.12, 16), 'chrome', { p: [s * w * 0.33, h / 2, 0] }); addS(sweep([[s * (w / 2 + 0.055), 0, 0], [s * (w / 2 + 0.055), h, 0]], { w: 0.05, h: 0.09, bend: 0 }), 'frame'); }
+    addS(sweep([[-w / 2 - 0.08, h, 0], [w / 2 + 0.08, h, 0]], { w: 0.05, h: 0.09, bend: 0, up: [0, 1, 0] }), 'frame'); addS(sweep([[-w / 2 - 0.08, 0.035, 0], [w / 2 + 0.08, 0.035, 0]], { w: 0.09, h: 0.07, bend: 0 }), 'frame');
+    for (let i = 0; i < n; i++) {
+      const top = i >= n - k, y = base + i * (t + 0.0012) + t / 2;
+      if (top) { this.add(rbox(w, t, 0.105, 0.004, 1), 'stack', { p: [0, y, 0], to: mv }); this.add(rbox(0.022, 0.011, 0.001, 0.0004, 1), 'mark', { p: [w * 0.33, y, 0.0532], to: mv }); this.add(cyl(0.005, 0.002, 10), 'rubber', { p: [0, y, 0.053], r: [90, 0, 0], to: mv }); }
+      else { addS(rbox(w, t, 0.105, 0.004, 1), 'stack', { p: [0, y, 0] }); addS(rbox(0.022, 0.011, 0.001, 0.0004, 1), 'mark', { p: [w * 0.33, y, 0.0532] }); addS(cyl(0.005, 0.002, 10), 'rubber', { p: [0, y, 0.053], r: [90, 0, 0] }); }
+    }
     const top = base + n * (t + 0.0012); this.add(cyl(0.012, 0.1, 14), 'chrome', { p: [0, top + 0.05, 0], to: mv }); this.add(cyl(0.0045, 0.05, 10), 'chrome', { p: [0, base + (n - k) * (t + 0.0012) + t / 2, 0.075], r: [90, 0, 0], to: mv }); this.add(new SphereGeometry(0.013, 14, 10), 'pin', { p: [0, base + (n - k) * (t + 0.0012) + t / 2, 0.104], to: mv });
-    if (shroud) this.add(rbox(w + 0.06, h * 0.93, 0.006, 0.002, 1), 'dark', { p: [0, h * 0.5, -0.062], to: g });
+    if (shroud) addS(rbox(w + 0.06, h * 0.93, 0.006, 0.002, 1), 'dark', { p: [0, h * 0.5, -0.062] });
     const cab = this.cable(0.003), A = V(), B = V(); const o = { g, mv, top: h - 0.03, lift: (d) => { mv.position.y = Math.max(0, d); g.updateWorldMatrix(true, false); A.set(0, top + 0.1 + mv.position.y, 0).applyMatrix4(g.matrixWorld); B.set(0, h - 0.02, 0).applyMatrix4(g.matrixWorld); this.span(cab, A, B); } }; o.lift(0); return o;
   }
-  /** Adjustable cable tower. `h` = pulley height; faces `rot` degrees about Y. */
+  /** Adjustable cable tower. `h` = pulley height; faces `rot` degrees about Y. Static parts merge directly into root. */
   tower({ p = [0, 0, 0], rot = 0, h = 1.0, H = 2.12 } = {}) {
-    const g = this.part(); g.position.copy(v3(p)); g.rotation.y = rot * D; const st = this.stack({ p: v3(p).add(V(0, 0, -0.17).applyAxisAngle(UP, rot * D)), rot, n: 16, k: 6, h: H - 0.06, w: 0.24 });
-    for (const x of [-0.055, 0.055]) this.add(cyl(0.0165, H - 0.12, 20), 'chrome', { p: [x, H / 2, 0], to: g });
-    this.add(sweep([[-0.2, 0.03, 0.02], [0.2, 0.03, 0.02]], { w: 0.12, h: 0.06, bend: 0 }), 'frame', { to: g }); this.add(sweep([[-0.2, H - 0.03, -0.05], [0.2, H - 0.03, -0.05]], { w: 0.2, h: 0.06, bend: 0 }), 'frame', { to: g }); for (const x of [-0.2, 0.2]) this.foot(x, 0.03, { to: g });
-    for (let y = 0.24; y < H - 0.2; y += 0.1) this.add(rbox(0.012, 0.012, 0.004, 0.001, 1), 'mark', { p: [0.055, y, 0.0165], to: g });
-    const c = this.part(g); c.position.y = h; this.add(rbox(0.16, 0.12, 0.055, 0.012, 3), 'dark', { to: c }); this.add(new SphereGeometry(0.018, 16, 12), 'pin', { p: [0.1, 0, 0.012], to: c }); this.add(sweep([[0, 0, 0.02], [0, 0, 0.075]], { w: 0.03, h: 0.05, bend: 0 }), 'dark', { to: c }); this.pulley([0, 0, 0.085], { rad: 0.042, to: c });
-    const cab = this.cable(), P = V(0, h, 0.115).applyAxisAngle(UP, rot * D).add(v3(p)); let L0 = 0;
-    return { g, P, st, set: (hand, rest) => { this.span(cab, P, hand); const l = P.distanceTo(hand); if (rest !== undefined) L0 = rest; st.lift((l - L0) * 0.5); }, len: (h2) => P.distanceTo(h2) };
+    const gp = v3(p), gq = new Quaternion().setFromAxisAngle(UP, rot * D);
+    const st = this.stack({ p: gp.clone().add(V(0, 0, -0.17).applyAxisAngle(UP, rot * D)), rot, n: 16, k: 6, h: H - 0.06, w: 0.24 });
+    const addT = (geo, mat, { p: lp, r: lr } = {}) => {
+      const m = new Matrix4(), e = lr ? new Quaternion().setFromEuler(new Euler(lr[0] * D, lr[1] * D, lr[2] * D, 'YXZ')) : new Quaternion();
+      m.compose(lp ? v3(lp) : V(), e, V(1, 1, 1)); geo.applyMatrix4(m);
+      return this.add(geo, mat, { p: gp, q: gq });
+    };
+    for (const x of [-0.055, 0.055]) addT(cyl(0.0165, H - 0.12, 20), 'chrome', { p: [x, H / 2, 0] });
+    addT(sweep([[-0.2, 0.03, 0.02], [0.2, 0.03, 0.02]], { w: 0.12, h: 0.06, bend: 0 }), 'frame'); addT(sweep([[-0.2, H - 0.03, -0.05], [0.2, H - 0.03, -0.05]], { w: 0.2, h: 0.06, bend: 0 }), 'frame');
+    for (const x of [-0.2, 0.2]) addT(rbox(0.09, 0.022, 0.09, 0.008, 2), 'rubber', { p: [x, 0.011, 0.03] });
+    for (let y = 0.24; y < H - 0.2; y += 0.1) addT(rbox(0.012, 0.012, 0.004, 0.001, 1), 'mark', { p: [0.055, y, 0.0165] });
+    addT(rbox(0.16, 0.12, 0.055, 0.012, 3), 'dark', { p: [0, h, 0] }); addT(new SphereGeometry(0.018, 16, 12), 'pin', { p: [0.1, h, 0.012] }); addT(sweep([[0, h, 0.02], [0, h, 0.075]], { w: 0.03, h: 0.05, bend: 0 }), 'dark');
+    const pg = lathe([[0.008, -0.012], [0.042, -0.012], [0.042, -0.008], [0.042 * 0.84, 0], [0.042, 0.008], [0.042, 0.012], [0.008, 0.012]], 32); pg.rotateZ(Math.PI / 2); addT(pg, 'rubber', { p: [0, h, 0.085] });
+    const cab = this.cable(), P = V(0, h, 0.115).applyAxisAngle(UP, rot * D).add(gp); let L0 = 0;
+    return { g: st.g, P, st, set: (hand, rest) => { this.span(cab, P, hand); const l = P.distanceTo(hand); if (rest !== undefined) L0 = rest; st.lift((l - L0) * 0.5); }, len: (h2) => P.distanceTo(h2) };
   }
   // --- attachments: origin = grip centre, cable leaves towards +Y ---
   dhandle() { const g = this.part(); this.grip(0.125, { to: g }); this.add(sweep([[-0.062, 0, 0], [-0.062, 0.03, 0], [-0.012, 0.125, 0], [0.012, 0.125, 0], [0.062, 0.03, 0], [0.062, 0, 0]], { r: 0.0045, bend: 0.02, seg: 8 }), 'chrome', { to: g }); this.add(new SphereGeometry(0.011, 12, 8), 'rubber', { p: [0, 0.135, 0], to: g }); g.userData.top = 0.14; return g; }

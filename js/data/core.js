@@ -240,4 +240,26 @@ export default (X) => {
     'Smooth, rising band resistance strengthens the posterior neck safely without needing plates or a harness.',
     ['head|Loop the band snugly around the back of your head with your chin gently tucked.', 'shoulders|Sit tall with your shoulders down and upper back still.', 'core|Move slowly from chin-down flexion to upright extension against the band.'],
     ['Rocking your torso back to move the band.', 'Using a band so heavy that your chin juts forward.']);
+
+  // --- expanded core & neck (round 2) ---
+  X('ghd-sit-up', 'GHD Sit-Up', 'GHD bench', 'ghdSitup', {}, 'upper-abs:91 lower-abs:88 hip-flexors:86 quads-center:80 obliques:58', '3 × 10–15', '90 s',
+    'Full-range trunk flexion on the GHD bench loads the abs, hip flexors and rectus femoris powerfully from an open hip stretch.',
+    ['hips|Position your glutes just off the front edge of the main pad with feet locked tight.', 'core|Lower back smoothly with braced abs rather than collapsing into a loose arch.', 'knees|Drive your legs straight as you sit upright to touch the foot pads.'],
+    ['Dropping fast into deep spinal hyperextension.', 'Doing high volume before building tolerance with shorter-range reps.']);
+  X('half-kneeling-cable-lift', 'Half-Kneeling Cable Lift', 'Cable', 'kneelLift', {}, 'obliques:88 upper-abs:56 serratus:58 glute-med:58 front-delts:48 lower-abs:46', '3 × 10–15 / side', '60 s',
+    'The upward diagonal partner to the half-kneeling chop: locks your hips while your obliques and serratus drive rotation upward.',
+    ['knees|Kneel on the knee closest to the low pulley and plant your outside foot firmly in front.', 'core|Pull smoothly from low across your ribs to high past your opposite shoulder.', 'hips|Keep your pelvis tall and still without leaning backward.'],
+    ['Arching your lower back as your arms rise.', 'Letting your front knee collapse inward during the lift.']);
+  X('suitcase-deadlift', 'Suitcase Deadlift', 'Kettlebell', 'suitcaseDl', {}, 'obliques:89 glute-max:82 lower-back:80 glute-med:74 forearms:78 hamstrings-outer:64 hamstrings-inner:62 quads-outer:56 upper-traps:58', '3–4 × 6–10 / side', '90 s',
+    'Lifting a heavy kettlebell beside one foot turns a deadlift into an intense anti-lateral-flexion test for your obliques and hips.',
+    ['feet|Stand hip-width with the kettlebell beside your outside ankle.', 'shoulders|Keep both shoulders dead level as you hinge down and stand tall.', 'core|Brace hard on the opposite side so the weight never pulls you sideways.'],
+    ['Leaning away from the kettlebell to counterbalance it.', 'Letting your weighted shoulder drop lower than the free side.']);
+  X('band-lateral-neck', 'Banded Lateral Neck Flexion', 'Band', 'bandSideNeck', {}, 'neck:89 upper-traps:42', '2–3 × 15–20 / side', '60 s',
+    'Strengthens the lateral neck muscles against smooth band tension anywhere, without needing a rare four-way neck machine.',
+    ['head|Sit tall side-on to the anchor with the band wrapped evenly around your temple.', 'shoulders|Keep both shoulders heavy and motionless throughout every rep.', 'core|Tilt your ear smoothly away from the anchor, pause briefly, and return slowly.'],
+    ['Leaning your ribcage sideways to pull the band.', 'Hiking your shoulder up towards your ear.']);
+  X('plate-pinch-carry', 'Plate Pinch Carry', 'Weight plate', 'platePinch', {}, 'forearms:91 forearm-extensors:82 upper-traps:68 mid-traps:54 obliques:46 glute-med:48 upper-abs:34 calves-soleus:40', '3 × 20–30 m', '90 s',
+    'Pinching smooth weight plates vertically targets thumb and open-hand grip strength completely missed by regular bar holds.',
+    ['hands|Pinch the smooth plate rims firmly between your thumbs and flat fingers.', 'shoulders|Stand tall with your shoulders down and slightly back.', 'feet|Walk with short, quiet steps so the plates stay steady beside your thighs.'],
+    ['Letting the plates rest against your thighs to take weight off your grip.', 'Hunching your shoulders forward as your hands tire.']);
 };

@@ -379,4 +379,38 @@ export default (X) => {
     'Combines a crisp hip drive with a high-elbow pull to load the upper traps, rear delts and posterior chain together.',
     ['hips|Hinge back cleanly, then drive your hips tall to launch the bell.', 'elbows|Lead with your elbows high and wide up to shoulder height.', 'shoulders|Finish with the bell near your upper chest and ribs braced.'],
     ['Squatting straight down instead of hinging at the hips.', 'Letting your wrists bend or shrugging before your hips extend.']);
+
+  // --- expanded pull (round 2) ---
+  X('weighted-chin-up', 'Weighted Chin-Up', 'Dip belt', 'pullup', { grip: 'sup', w: 0.19, belt: true }, 'lats:95 biceps-short:84 biceps-long:84 brachialis:82 forearms:72 lower-traps:66 mid-traps:50 rear-delts:44 upper-abs:38', '3–4 × 4–8', '2–3 min',
+    'Adding external weight to the underhand pull-up creates one of the heaviest compound builders for both lats and biceps.',
+    ['hands|Take a shoulder-width palms-up grip and wrap your thumbs tightly.', 'hips|Hang the weight securely close to your hips so it stays still.', 'elbows|Drive your elbows down towards your ribs until your chest meets the bar.', 'shoulders|Lower all the way to a controlled near-straight hang every rep.'],
+    ['Cutting the bottom stretch short to handle heavier plates.', 'Kicking your legs or swinging the hanging plate.']);
+  X('machine-pullover', 'Pullover Machine', 'Machine', 'machinePullover', {}, 'lats:94 serratus:66 triceps-long:62 mid-lower-chest:56 upper-chest:40 upper-abs:34 lower-traps:44', '3–4 × 8–15', '90 s',
+    'Loads pure shoulder extension through a full 150° arc directly at the elbows, taking your biceps completely out of lat training.',
+    ['elbows|Align your shoulders with the machine pivot and press your elbows firmly into the pads.', 'shoulders|Allow a full overhead stretch before sweeping your elbows down towards your thighs.', 'core|Keep your lower back anchored to the pad throughout the arc.'],
+    ['Pulling with your hands instead of driving through the elbow pads.', 'Arching your lower back off the pad at full stretch.']);
+  X('single-arm-cable-rear-delt', 'Single-Arm Cable Rear Delt Fly', 'Cable', 'arc', { s: [-0.36, 0.04, 0.96], e: [1, -0.04, -0.18], axis: [[0, 1, 0]], bendTo: -1, flex: [10, 14], load: 'cable', one: true, pulley: [-1.05, 1.48, 0.42], gird0: { pro: 12 }, gird1: { pro: -8 } }, 'rear-delts:93 mid-traps:68 rotator-cuff:72 lower-traps:54 side-delts:42 obliques:34 triceps-long:32', '3–4 × 12–15 / side', '60 s',
+    'Working one arm across the body lengthens the rear delt further than bilateral flyes while keeping constant cable tension.',
+    ['hands|Start with your arm reaching across your chest in line with the cable.', 'elbows|Hold a soft, fixed bend and sweep smoothly out and slightly back.', 'core|Keep your chest square so your torso does not twist along.'],
+    ['Bending your elbow into a one-arm row.', 'Shrugging your shoulder up as you finish the sweep.']);
+  X('powell-raise', 'Dumbbell Powell Raise', 'Dumbbell', 'powellRaise', {}, 'rear-delts:90 rotator-cuff:78 mid-traps:76 lower-traps:62 side-delts:44', '3 × 10–15 / side', '60 s',
+    'Side-lying on a bench lets the arm drop below your torso for a deep horizontal-adduction stretch across the rear delt and cuff.',
+    ['shoulders|Lie squarely on your side with your chest facing forward over the edge of the bench.', 'elbows|Keep your working arm straight and sweep the dumbbell smoothly up to vertical.', 'core|Do not roll backward onto your upper back to lift the weight.'],
+    ['Using a heavy dumbbell and swinging it up with torso rotation.', 'Cutting the bottom stretch short before your arm passes below the bench.']);
+  X('prone-trap-3-raise', 'Prone Single-Arm Trap-3 Raise', 'Dumbbell', 'trap3Raise', {}, 'lower-traps:94 rotator-cuff:76 rear-delts:68 mid-traps:74 serratus:48 side-delts:48', '3 × 10–15 / side', '60 s',
+    'Raising one light dumbbell along the lower-trap fibre line builds unilateral scapular control and overhead shoulder stability.',
+    ['chest|Rest your chest squarely on a 40° bench and support your head on your free forearm.', 'hands|Point your thumb up and raise your straight arm forward at a 35° Y angle.', 'shoulders|Pull your shoulder blade down and back instead of shrugging into your ear.'],
+    ['Using too much weight so your upper trap takes over.', 'Lifting straight to the side instead of along the Y angle.']);
+  X('hang-power-clean', 'Barbell Hang Power Clean', 'Barbell', 'hangClean', {}, 'upper-traps:90 glute-max:84 hamstrings-outer:76 hamstrings-inner:74 lower-back:80 forearms:76 mid-traps:74 quads-outer:64 quads-inner:62 calves-gastroc:56 front-delts:44', '4 × 3–5', '2–3 min',
+    'Explosive triple extension from the hang builds upper-trap, posterior-chain and grip power with a simple, learnable catch.',
+    ['hips|Hinge to mid-thigh with a flat back, then drive your hips violently upright.', 'shoulders|Shrug hard and keep the bar close as your elbows rise.', 'elbows|Whip your elbows swiftly under the bar to catch it across your shoulders in a quarter squat.'],
+    ['Bending your arms early before your hips finish extending.', 'Catching the bar in your hands with dropped elbows.']);
+  X('overhead-barbell-shrug', 'Overhead Barbell Shrug', 'Barbell', 'overheadShrug', {}, 'upper-traps:90 lower-traps:84 serratus:82 mid-traps:62 front-delts:52 side-delts:48 upper-abs:38 lower-back:36', '3–4 × 10–15', '90 s',
+    'Shrugging with the bar locked overhead trains the upper traps, lower traps and serratus together in upward scapular rotation.',
+    ['elbows|Lock your elbows completely straight with the bar stacked over mid-foot.', 'shoulders|Let your shoulders settle down slightly, then push the bar straight up towards the ceiling.', 'core|Keep your ribs down and glutes braced so your lower back stays neutral.'],
+    ['Bending your elbows into a mini overhead press.', 'Leaning backward as you push the bar up.']);
+  X('towel-pull-up', 'Towel Pull-Up', 'Pull-up bar', 'towelPullup', {}, 'forearms:93 lats:90 brachialis:84 forearm-extensors:72 biceps-long:64 biceps-short:62 lower-traps:62 mid-traps:54 rear-delts:44 upper-abs:34', '3–4 × 4–10', '2–3 min',
+    'Gripping vertical towels demands massive crushing-grip and forearm strength alongside full vertical lat pulling.',
+    ['hands|Crush both towels firmly with wrists neutral and thumbs wrapped high.', 'elbows|Drive your elbows down towards your ribs and pull your chest up between your hands.', 'shoulders|Lower slowly to a controlled hang without letting your grip slip.'],
+    ['Swinging your legs to beat grip fatigue.', 'Gripping so high that your fingers hook over the bar itself.']);
 };

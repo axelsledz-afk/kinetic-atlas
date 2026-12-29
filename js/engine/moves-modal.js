@@ -887,20 +887,21 @@ export function plyoJump(k, { kind = 'cmj', bound = false, dorsiflex = false } =
   if (kind === 'kneelJump') {
     mat(k, -0.05, 1.55);
     const w = 0.14, ky = 0.068, kz = 0.04;
-    const kneelHip0 = V(0, ky + T1 * 0.99, kz - 0.02);
+    const kneelHip0 = V(0, ky + 0.014 + T1 * Math.cos(4 * D), kz - T1 * Math.sin(4 * D));
     const squatLandH = hipOverFoot(22, 58, V(w, 0.008, 0.14), 0, 14);
     const kneelFootPos = (sx) => V(sx, 0.015, kz - T2 - 0.03);
     return {
       stretch: 0, plyo: true, oneWay: true, grf: true, dur: 2.68, gap: 0.14,
       phases: [0.0, 0.22, 0.36, 0.60],
       pose: (p) => {
-        // 0..0.36: Tall kneel -> sit back countermovement -> explosive vertical hip snap off shins
+        // 0..0.36: Tall kneel -> sit back countermovement (hip arcs cleanly on T1 circle around pinned knee!) -> explosive snap
         if (p <= 0.36) {
           const sitBack = bump(0.02, 0.30, p);
           const launch = seg(0.22, 0.36, p);
-          const hipY = lerp(kneelHip0.y, 0.35, sitBack) + 0.32 * launch;
-          const hipZ = lerp(kneelHip0.z, -0.18, sitBack) + 0.08 * launch;
-          const pitch = lerp(2, 34, sitBack) * (1 - launch) + 12 * launch;
+          const thAng = lerp(4, 46, sitBack) * D;
+          const hipY = (ky + 0.014 + T1 * Math.cos(thAng)) * (1 - launch) + (kneelHip0.y + 0.32) * launch;
+          const hipZ = (kz - T1 * Math.sin(thAng)) * (1 - launch) + (kneelHip0.z + 0.08) * launch;
+          const pitch = lerp(2, 32, sitBack) * (1 - launch) + 12 * launch;
           const t = new Torso(V(0, hipY, hipZ), pitch);
           const fY = 0.015 + 0.10 * launch;
           const fZ = lerp(kz - T2 - 0.03, kz - T2 + 0.08, launch);
@@ -945,13 +946,14 @@ export function plyoJump(k, { kind = 'cmj', bound = false, dorsiflex = false } =
         // 0.76..1.00: Controlled kneel-down reset back to exact tall kneeling pose(0)
         const u = smooth(0.76, 1.00, p);
         const hip = mix(squatLandH, kneelHip0, u);
+        hip.y += 0.11 * Math.sin(u * Math.PI);
         const t = new Torso(hip, lerp(22, 2, u));
         const fPos = mix(V(w, 0.008, 0.14), kneelFootPos(w), u);
-        fPos.y += 0.05 * Math.sin(u * Math.PI);
+        fPos.y += 0.06 * Math.sin(u * Math.PI);
         return {
           root: t.root, spine: { f: -2 }, neck: { look: 0 },
           arms: { L: jumpArm(0, 1) },
-          legs: { L: jumpFoot(fPos, lerp(0, 72, u), lerp(2, 0, u), u < 0.08 || u > 0.92 ? 1 : 0, V(0.06, lerp(0.1, -0.2, u), 1)) },
+          legs: { L: jumpFoot(fPos, lerp(0, 72, u), lerp(2, 0, u), u < 0.08 || u > 0.92 ? 1 : 0, V(0.06, lerp(0.15, -0.2, u), 1)) },
         };
       },
       grfAt: (p) => {
@@ -960,6 +962,322 @@ export function plyoJump(k, { kind = 'cmj', bound = false, dorsiflex = false } =
         return { strength: 0 };
       },
       impulseAt: (p) => 0.28 + 0.72 * Math.max(bump(0.16, 0.38, p), bump(0.58, 0.75, p) * 0.85),
+      load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, ground: true }),
+    };
+  }
+
+  // ---- 1K2. Dumbbell Jump Squat ('dbJump', loaded vertical CMJ with dumbbells held at outer thighs) ----
+  if (kind === 'dbJump') {
+    const bells = [k.dumbbell(0.072, 0.088), k.dumbbell(0.072, 0.088)];
+    const tOff = 0.34, tLand = 0.66;
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, dur: 1.98, gap: 0.14,
+      phases: [0.0, 0.22, 0.34, 0.66],
+      pose: (p) => {
+        const dip = bump(0.02, tOff, p);
+        const air = arc01(tOff, tLand, p);
+        const uAir = clamp((p - tOff) / (tLand - tOff));
+        const landDip = bump(tLand, 0.96, p);
+        const grounded = 1 - pulse(tOff - 0.02, tOff + 0.02, tLand - 0.02, tLand + 0.02, p);
+        const heelP = p < tOff
+          ? 24 * seg(tOff - 0.12, tOff, p)
+          : p <= tLand ? lerp(24, 14, uAir) - 6 * air : 14 * (1 - seg(tLand, tLand + 0.10, p));
+        const sh = p < tOff ? lerp(4, 26, dip) : p > tLand ? lerp(4, 24, landDip) : 4;
+        const th = p < tOff ? lerp(6, 68, dip) : p > tLand ? lerp(6, 62, landDip) : 6;
+        const airY = air * 0.33;
+        const h0 = hipOverFoot(sh, th, V(0.16, airY, 0.107), p >= tOff && p <= tLand ? lerp(24, 14, uAir) : heelP, 14);
+        const pitch = p < tOff ? lerp(4, 24, dip) : p > tLand ? lerp(4, 22, landDip) : 4;
+        const t = new Torso(h0, pitch);
+        const shrug = bump(tOff - 0.10, tOff + 0.14, p);
+        return {
+          root: t.root, spine: { f: -2 }, neck: { look: 0 },
+          arms: { L: { u: V(0.24, -0.96, -0.04 + 0.06 * dip).normalize(), f: V(0.16, -0.98, 0.10).normalize(), pole: V(0.25, 0, -1), a: Z, rad: 0.0155, gird: { el: 8 * shrug } } },
+          legs: { L: jumpFoot(V(0.16, airY, 0.107), heelP, 4, grounded) },
+        };
+      },
+      sync: (rig) => holdBells(bells, rig),
+      grfAt: (p) => {
+        if (p >= 0.08 && p < tOff) return { strength: pulse(0.08, 0.22, 0.30, tOff, p), side: 'both', y: 0 };
+        if (p > tLand && p <= 0.88) return { strength: pulse(tLand, tLand + 0.05, tLand + 0.11, 0.88, p) * 0.92, side: 'both', y: 0 };
+        return { strength: 0 };
+      },
+      impulseAt: (p) => 0.28 + 0.72 * Math.max(bump(0.08, tOff + 0.02, p), bump(tLand - 0.02, 0.90, p) * 0.86),
+      load: (rig) => ({ at: grips(rig, 0.0155)[0].g.clone(), dir: DOWN, both: true }),
+    };
+  }
+
+  // ---- 1K3. Trap-Bar Vertical Jump ('trapJump', hexagonal trap bar held at neutral handles through jump cycle) ----
+  if (kind === 'trapJump') {
+    const bar = k.trapbar({ plates: [0.18] });
+    const tOff = 0.34, tLand = 0.66;
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, dur: 2.04, gap: 0.14,
+      phases: [0.0, 0.22, 0.34, 0.66],
+      pose: (p) => {
+        const dip = bump(0.02, tOff, p);
+        const air = arc01(tOff, tLand, p);
+        const uAir = clamp((p - tOff) / (tLand - tOff));
+        const landDip = bump(tLand, 0.96, p);
+        const grounded = 1 - pulse(tOff - 0.02, tOff + 0.02, tLand - 0.02, tLand + 0.02, p);
+        const heelP = p < tOff
+          ? 22 * seg(tOff - 0.12, tOff, p)
+          : p <= tLand ? lerp(22, 14, uAir) - 6 * air : 14 * (1 - seg(tLand, tLand + 0.10, p));
+        const sh = p < tOff ? lerp(4, 24, dip) : p > tLand ? lerp(4, 22, landDip) : 4;
+        const th = p < tOff ? lerp(6, 62, dip) : p > tLand ? lerp(6, 56, landDip) : 6;
+        const airY = air * 0.29;
+        const h0 = hipOverFoot(sh, th, V(0.15, airY, 0.107), p >= tOff && p <= tLand ? lerp(22, 14, uAir) : heelP, 14);
+        const pitch = p < tOff ? lerp(4, 26, dip) : p > tLand ? lerp(4, 24, landDip) : 4;
+        const t = new Torso(h0, pitch);
+        const shPos = t.at(0.17, PEL + SHO, 0);
+        const shrug = bump(tOff - 0.10, tOff + 0.14, p);
+        const barY = Math.max(0.32, shPos.y - 0.565 + 0.03 * shrug);
+        const barZ = shPos.z + 0.02;
+        return {
+          root: t.root, spine: { f: -3 }, neck: { look: 0 },
+          arms: { L: { g: V(0.32, barY, barZ), a: Z, pole: V(0.45, -0.3, -1), rad: 0.0172, gird: { el: 9 * shrug } } },
+          legs: { L: jumpFoot(V(0.15, airY, 0.107), heelP, 3, grounded) },
+        };
+      },
+      sync: (rig) => holdBar(bar, rig),
+      grfAt: (p) => {
+        if (p >= 0.08 && p < tOff) return { strength: pulse(0.08, 0.22, 0.30, tOff, p), side: 'both', y: 0 };
+        if (p > tLand && p <= 0.88) return { strength: pulse(tLand, tLand + 0.05, tLand + 0.11, 0.88, p) * 0.92, side: 'both', y: 0 };
+        return { strength: 0 };
+      },
+      impulseAt: (p) => 0.28 + 0.72 * Math.max(bump(0.08, tOff + 0.02, p), bump(tLand - 0.02, 0.90, p) * 0.86),
+      load: handLoad,
+    };
+  }
+
+  // ---- 1K4. Single-Leg Altitude Drop & Stick ('slDrop', step off box -> ballistic drop -> silent 1-leg freeze -> step up) ----
+  if (kind === 'slDrop') {
+    const BOX_H = 0.36, BOX_Z = -0.50;
+    boxProp(k, 0.64, BOX_H, 0.48, BOX_Z);
+    const zBox = -0.56, zFloor = 0.10, w = 0.14;
+    const boxStandH = hipOverFoot(4, 6, V(w, BOX_H, zBox + 0.107), 0, 14);
+    const stepOffH = V(0.02, BOX_H + 0.82, -0.14);
+    const touchH = hipOverFoot(10, 18, V(0.06, 0, zFloor + 0.107), 14, 10);
+    touchH.x = 0.04;
+    const stickH = hipOverFoot(24, 58, V(0.06, 0, zFloor + 0.107), 0, 10);
+    stickH.x = 0.04;
+    const tallH = hipOverFoot(6, 12, V(0.06, 0, zFloor + 0.107), 0, 10);
+    tallH.x = 0.03;
+
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, side: 0, dur: 2.85, gap: 0.14,
+      phases: [0.0, 0.18, 0.22, 0.34],
+      pose: (p) => {
+        // 0..0.18: Step Left foot forward off front edge of box while Right holds box
+        if (p <= 0.18) {
+          const s = seg(0.02, 0.18, p);
+          const hip = mix(boxStandH, stepOffH, s);
+          const t = new Torso(hip, lerp(4, 12, s));
+          const lY = lerp(BOX_H, 0.38, smooth(0.45, 1, s)) + 0.035 * Math.sin(s * Math.PI);
+          const lPos = V(lerp(w, 0.06, s), lY, lerp(zBox + 0.107, zFloor + 0.04, s));
+          const rPos = V(-w, BOX_H, lerp(zBox + 0.107, zBox + 0.16, s));
+          return {
+            root: t.root, spine: { f: -2 }, neck: { look: 0 },
+            arms: { L: jumpArm(lerp(0, 0.16, s), 1), R: jumpArm(lerp(0, 0.16, s), -1) },
+            legs: {
+              L: jumpFoot(lPos, lerp(0, -6, s), 2, s < 0.08 ? 1 : 0, V(0.08, 0.1, 1)),
+              R: jumpFoot(rPos, lerp(0, 12, smooth(0.55, 1, s)), -2, 1 - smooth(0.85, 1, s)),
+            },
+          };
+        }
+        // 0.18..0.34: Ballistic gravity drop onto Left leg only (Right leg tucks behind)
+        if (p <= 0.34) {
+          const u = clamp((p - 0.18) / 0.16);
+          const fall = u * u;
+          const hip = V(lerp(stepOffH.x, touchH.x, u), lerp(stepOffH.y, touchH.y, fall), lerp(stepOffH.z, touchH.z, u));
+          const t = new Torso(hip, lerp(12, 14, u));
+          const lPos = V(0.06, lerp(0.38, 0, fall), lerp(zFloor + 0.04, zFloor + 0.107, u));
+          const rPos = V(-w, lerp(BOX_H, 0.26, u), lerp(zBox + 0.16, zFloor - 0.18, u));
+          return {
+            root: t.root, spine: { f: -2 }, neck: { look: 0 },
+            arms: { L: jumpArm(lerp(0.16, 0.28, u), 1), R: jumpArm(lerp(0.16, 0.28, u), -1) },
+            legs: {
+              L: jumpFoot(lPos, lerp(-6, 14, u), 2, smooth(0.84, 1, u), V(0.08, 0.1, 1)),
+              R: jumpFoot(rPos, lerp(12, 24, u), -2, 0, V(-0.08, 0.1, 1)),
+            },
+          };
+        }
+        // 0.34..0.74: Crisp eccentric single-leg deceleration -> rock-solid 1-leg freeze -> rise
+        if (p <= 0.74) {
+          const abs = p < 0.46 ? seg(0.34, 0.46, p) : p <= 0.66 ? 1 : 1 - seg(0.66, 0.74, p);
+          const heelP = p < 0.42 ? lerp(14, 0, seg(0.34, 0.42, p)) : 0;
+          const sh = lerp(p < 0.50 ? 10 : 6, 24, abs);
+          const th = lerp(p < 0.50 ? 18 : 12, 58, abs);
+          const h = hipOverFoot(sh, th, V(0.06, 0, zFloor + 0.107), heelP, 10);
+          h.x = lerp(0.03, 0.04, abs);
+          const t = new Torso(h, lerp(12, 22, abs));
+          const rPos = V(-0.14, lerp(0.26, 0.22, abs), lerp(zFloor - 0.18, zFloor - 0.14, abs));
+          const sw = lerp(0.10, 0.30, abs);
+          return {
+            root: t.root, spine: { f: -2 }, neck: { look: 0 },
+            arms: { L: jumpArm(sw, 1), R: jumpArm(sw, -1) },
+            legs: {
+              L: jumpFoot(V(0.06, 0, zFloor + 0.107), heelP, 2, 1, V(0.08, 0.1, 1)),
+              R: jumpFoot(rPos, 24, -2, 0, V(-0.08, 0.1, 1)),
+            },
+          };
+        }
+        // 0.74..1.00: Controlled step back up onto box (Right foot first -> Left joins exact pose(0))
+        const s1 = smooth(0.74, 0.87, p);
+        const s2 = smooth(0.87, 1.00, p);
+        const hMid = V(-0.03, 0.90, -0.16);
+        let hip, pitch, lPos, rPos, lG = 1, rG = 1;
+        if (p <= 0.87) {
+          hip = mix(tallH, hMid, s1);
+          pitch = lerp(12, 14, Math.sin(s1 * Math.PI));
+          lPos = V(0.06, 0, zFloor + 0.107);
+          const rY = lerp(0.22, BOX_H, s1) + 0.09 * Math.sin(s1 * Math.PI);
+          rPos = V(-w, rY, lerp(zFloor - 0.14, zBox + 0.107, s1));
+          rG = s1 > 0.92 ? 1 : 0;
+        } else {
+          hip = mix(hMid, boxStandH, s2);
+          pitch = lerp(12, 4, s2);
+          const lY = lerp(0, BOX_H, smooth(0.12, 0.88, s2)) + 0.10 * Math.sin(s2 * Math.PI);
+          lPos = V(lerp(0.06, w, s2), lY, lerp(zFloor + 0.107, zBox + 0.107, s2));
+          rPos = V(-w, BOX_H, zBox + 0.107);
+          lG = s2 < 0.06 || s2 > 0.94 ? 1 : 0;
+        }
+        const t = new Torso(hip, pitch);
+        return {
+          root: t.root, spine: { f: -2 }, neck: { look: 0 },
+          arms: { L: jumpArm(lerp(0.10, 0, clamp((p - 0.74) / 0.26)), 1), R: jumpArm(lerp(0.10, 0, clamp((p - 0.74) / 0.26)), -1) },
+          legs: { L: jumpFoot(lPos, 0, 2, lG, V(0.08, 0.1, 1)), R: jumpFoot(rPos, 0, -2, rG) },
+        };
+      },
+      grfAt: (p) => (p >= 0.34 && p <= 0.58 ? { strength: pulse(0.34, 0.38, 0.45, 0.58, p), side: 0, y: 0 } : { strength: 0 }),
+      impulseAt: (p) => 0.26 + 0.74 * bump(0.32, 0.62, p),
+      load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, ground: true }),
+    };
+  }
+
+  // ---- 1K5. Single-Leg Box Jump ('slBox', Left-leg takeoff -> parabolic jump onto box -> 1-leg land -> step-down) ----
+  if (kind === 'slBox') {
+    const BOX_H = 0.42, BOX_Z = 0.44;
+    boxProp(k, 0.64, BOX_H, 0.50, BOX_Z);
+    const zStart = -0.34, zBox = 0.40, w = 0.14;
+    const readyH = hipOverFoot(6, 10, V(0.06, 0, zStart + 0.107), 0, 10);
+    readyH.x = 0.04;
+    const boxStandH = hipOverFoot(6, 10, V(0.06, BOX_H, zBox + 0.107), 0, 10);
+    boxStandH.x = 0.04;
+
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, side: 0, dur: 2.75, gap: 0.14,
+      phases: [0.0, 0.16, 0.26, 0.52],
+      pose: (p) => {
+        // 0..0.68: Single-leg countermovement -> Left takeoff -> parabolic jump onto box -> single-leg stick
+        if (p <= 0.68) {
+          const dip = bump(0.02, 0.24, p);
+          const air = arc01(0.26, 0.52, p);
+          const landDip = bump(0.52, 0.67, p);
+          const uAir = clamp((p - 0.26) / 0.26);
+          const grounded = 1 - pulse(0.24, 0.28, 0.50, 0.54, p);
+
+          const baseZ = p < 0.26 ? lerp(zStart, zStart + 0.07, seg(0.16, 0.26, p)) : p <= 0.52 ? lerp(zStart + 0.07, zBox, uAir) : zBox;
+          const baseY = p < 0.26 ? 0 : p <= 0.52 ? lerp(0, BOX_H, uAir) : BOX_H;
+          const heelP = p < 0.26 ? 24 * seg(0.16, 0.26, p) : p <= 0.52 ? lerp(24, 14, uAir) : 14 * (1 - seg(0.52, 0.60, p));
+          const sh = p < 0.26 ? lerp(6, 26, dip) : p > 0.52 ? lerp(6, 24, landDip) : 6;
+          const th = p < 0.26 ? lerp(10, 62, dip) : p > 0.52 ? lerp(10, 56, landDip) : 10;
+          const h0 = hipOverFoot(sh, th, V(0.06, baseY + air * 0.24, baseZ + 0.107), heelP, 10);
+          h0.x = 0.04;
+          const pitch = p < 0.26 ? lerp(6, 26, dip) : p <= 0.52 ? lerp(10, 6, uAir) + 10 * air : lerp(6, 22, landDip);
+          const t = new Torso(h0, pitch);
+
+          const lY = p < 0.26 ? 0 : p > 0.52 ? BOX_H : baseY + 0.30 * air + 0.14 * bump(0.26, 0.52, p);
+          const rY = p < 0.26 ? lerp(0.18, 0.24, dip) : p <= 0.52 ? lerp(0.24, BOX_H + 0.22, uAir) + 0.28 * air : BOX_H + 0.18 + 0.04 * landDip;
+          const rZ = p < 0.26 ? zStart - 0.14 - 0.05 * dip : p <= 0.52 ? lerp(zStart - 0.14, zBox + 0.14, uAir) + 0.12 * air : zBox - 0.08;
+          const swing = -0.68 * bump(0.02, 0.24, p) + 0.78 * bump(0.12, 0.64, p);
+          return {
+            root: t.root, spine: { f: p >= 0.26 && p <= 0.52 ? 5 * air : -2 }, neck: { look: 0 },
+            arms: { L: jumpArm(swing, 1) },
+            legs: {
+              L: jumpFoot(V(0.06, lY, baseZ + 0.107), heelP, 2, grounded, V(0.08, 0.1, 1)),
+              R: jumpFoot(V(-w, rY, rZ), lerp(24, -8, air), -2, 0, V(-0.08, 0.2, 1)),
+            },
+          };
+        }
+
+        // 0.68..1.00: Controlled step-down reset (Right steps down to floor -> Left steps to zStart -> Right lifts to ready hover)
+        const s1 = smooth(0.68, 0.80, p);
+        const s2 = smooth(0.80, 0.92, p);
+        const s3 = smooth(0.92, 1.00, p);
+        const hMid1 = V(0.02, 0.85, 0.12);
+        const hMid2 = V(0.02, 0.90, -0.14);
+        let hip, pitch, lPos, rPos, lG = 1, rG = 1, rPitch = 0;
+        if (p <= 0.80) {
+          hip = mix(boxStandH, hMid1, s1);
+          pitch = lerp(6, 14, Math.sin(s1 * Math.PI));
+          lPos = V(0.06, BOX_H, zBox + 0.107);
+          const rY = lerp(BOX_H + 0.18, 0, smooth(0.30, 1.0, s1));
+          rPos = V(-w, rY, lerp(zBox - 0.08, 0.04, s1));
+          rG = s1 > 0.94 ? 1 : 0;
+          rPitch = lerp(24, 0, s1);
+        } else if (p <= 0.92) {
+          hip = mix(hMid1, hMid2, s2);
+          pitch = lerp(6, 10, Math.sin(s2 * Math.PI));
+          const lY = BOX_H * (1 - clamp((s2 - 0.45) / 0.55)) + 0.06 * Math.sin(s2 * Math.PI);
+          lPos = V(0.06, lY, lerp(zBox + 0.107, zStart + 0.107, s2));
+          rPos = V(-w, 0, 0.04);
+          lG = s2 < 0.05 || s2 > 0.95 ? 1 : 0;
+        } else {
+          hip = mix(hMid2, readyH, s3);
+          pitch = 6;
+          lPos = V(0.06, 0, zStart + 0.107);
+          rPos = V(-w, lerp(0, 0.18, s3) + 0.04 * Math.sin(s3 * Math.PI), lerp(0.04, zStart - 0.14, s3));
+          rG = s3 < 0.08 ? 1 : 0;
+          rPitch = lerp(0, 24, s3);
+        }
+        const t = new Torso(hip, pitch);
+        return {
+          root: t.root, spine: { f: -2 }, neck: { look: 0 },
+          arms: { L: jumpArm(0.14 * Math.sin(clamp((p - 0.68) / 0.32) * Math.PI), 1) },
+          legs: { L: jumpFoot(lPos, 0, 2, lG, V(0.08, 0.1, 1)), R: jumpFoot(rPos, rPitch, -2, rG, V(-0.08, 0.2, 1)) },
+        };
+      },
+      grfAt: (p) => {
+        if (p >= 0.08 && p < 0.26) return { strength: pulse(0.08, 0.16, 0.22, 0.26, p), side: 0, y: 0 };
+        if (p > 0.52 && p <= 0.65) return { strength: pulse(0.52, 0.55, 0.59, 0.65, p) * 0.88, side: 0, y: BOX_H };
+        return { strength: 0 };
+      },
+      impulseAt: (p) => 0.28 + 0.72 * Math.max(bump(0.06, 0.28, p), bump(0.50, 0.66, p) * 0.78),
+      load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, ground: true }),
+    };
+  }
+
+  // ---- 1K6. Explosive Single-Leg Glute Bridge Hop ('slBridgeHop', supine heel-driven hip pop + reactive catch) ----
+  if (kind === 'slBridgeHop') {
+    mat(k, 0.08, 2.0);
+    const br = bridge(k, (q) => ({ a: lerp(-96, -118, q), f: lerp(0, 4, q), z: -0.36 }), 0.012);
+    const zs = trunk(k, br(0)).at('thorax', 0, PEL + SHO, 0).z;
+    const zFoot = 0.64;
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, side: 0, dur: 1.72, gap: 0.10, joint: 'hip',
+      phases: [0.0, 0.22, 0.38, 0.60],
+      pose: (p) => {
+        const dip = bump(0.02, 0.26, p);
+        const drive = pulse(0.20, 0.40, 0.58, 0.84, p);
+        const catchDip = bump(0.60, 0.90, p);
+        const q = clamp(0.24 - 0.16 * dip + 0.76 * drive - 0.12 * catchDip);
+        const hop = arc01(0.38, 0.60, p);
+        const b = br(q);
+        const lGrounded = 1 - pulse(0.36, 0.40, 0.58, 0.62, p);
+        const lFoot = jumpFoot(V(0.13, 0.014 + 0.055 * hop, zFoot), lerp(-18, -6, hop), 2, lGrounded, V(0.05, 1, 0.3));
+        const rLeg = { u: V(-0.04, 0.82, 0.56).normalize(), f: V(-0.02, -0.18, 0.98).normalize(), pole: V(-0.05, 1, 0.2), ank: -10 };
+        return {
+          ...b,
+          arms: { L: { g: V(0.27, 0.008, zs + 0.52), flat: [Z, DOWN], rad: 0, pole: V(1, 0.35, -0.2), spread: 4 } },
+          legs: { L: lFoot, R: rLeg },
+        };
+      },
+      grfAt: (p) => {
+        if (p >= 0.16 && p < 0.38) return { strength: pulse(0.16, 0.24, 0.33, 0.38, p), side: 0, y: 0.012, dir: [0, 0.92, -0.38] };
+        if (p > 0.60 && p <= 0.82) return { strength: pulse(0.60, 0.64, 0.70, 0.82, p) * 0.86, side: 0, y: 0.012, dir: [0, 0.92, -0.38] };
+        return { strength: 0 };
+      },
+      impulseAt: (p) => 0.28 + 0.72 * Math.max(bump(0.16, 0.42, p), bump(0.58, 0.82, p) * 0.85),
       load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, ground: true }),
     };
   }
@@ -1239,6 +1557,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
             ball.position.lerpVectors(wallPos, c, u);
           }
         },
+        grfAt: (p) => (p >= 0.20 && p <= 0.48 ? { strength: bump(0.20, 0.48, p) * 0.95, feet: 'hands', dir: [0.82, 0.15, 0.55], label: 'Impulse' } : { strength: 0 }),
         impulseAt: (p) => 0.30 + 0.70 * bump(0.22, 0.52, p),
         load: (rig) => ({ at: midGrip(rig, V()), dir: V(-0.82, -0.18, -0.54).normalize() }),
       };
@@ -1334,6 +1653,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
           ball.position.set(0, lerp(1.36, c.y, u), lerp(wallZ - ballR, c.z, u));
         }
       },
+      grfAt: (p) => (p >= 0.18 && p <= 0.46 ? { strength: bump(0.18, 0.46, p) * 0.95, feet: 'hands', x: 0, dir: [0, 0.10, 1], label: 'Impulse' } : { strength: 0 }),
       impulseAt: (p) => 0.30 + 0.70 * bump(0.18, 0.48, p),
       load: (rig) => ({ at: midGrip(rig, V()), dir: V(0, -0.20, -1).normalize() }),
     };
@@ -1368,6 +1688,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         const pop = p < 0.46 ? seg(0.10, 0.46, p) : 1 - seg(0.56, 0.94, p);
         return make(pop);
       },
+      grfAt: (p) => (p >= 0.12 && p <= 0.46 ? { strength: bump(0.12, 0.46, p) * 0.95, feet: 'hands', dir: [0, 1, 0], label: 'Drive' } : { strength: 0 }),
       impulseAt: (p) => 0.30 + 0.70 * bump(0.10, 0.56, p),
       load: (rig) => ({ at: midGrip(rig), dir: Y, ground: true }),
     };
@@ -1429,6 +1750,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         top.set(0, bar.userData.top, 0).applyQuaternion(bar.quaternion).add(bar.position);
         tw.set(top, rest ?? (rest = tw.P.distanceTo(top)));
       },
+      grfAt: (p) => (p >= 0.10 && p <= 0.40 ? { strength: bump(0.10, 0.40, p) * 0.92, feet: 'hands', dir: [0, 0.12, -1], label: 'Impulse' } : { strength: 0 }),
       impulseAt: (p) => 0.30 + 0.70 * bump(0.08, 0.48, p),
       load: (rig) => { const c = midGrip(rig, V()); return { at: c, dir: tw.P.clone().sub(c).normalize() }; },
     };
@@ -1460,6 +1782,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         ];
         band.set([...half(g[0], 1), ...half(g[1], -1).reverse()]);
       },
+      grfAt: (p) => (p >= 0.10 && p <= 0.40 ? { strength: bump(0.10, 0.40, p) * 0.90, feet: 'hands', side: 0, dir: [0.92, 0, -0.38], label: 'Snap' } : { strength: 0 }),
       impulseAt: (p) => 0.32 + 0.68 * bump(0.08, 0.48, p),
       load: (rig) => { const g = grips(rig); return { at: g[0].g.clone(), dir: V(0, g[0].g.y, Math.max(g[0].g.z, 0.14)).sub(g[0].g).normalize(), both: true }; },
     };
@@ -1487,6 +1810,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         };
       },
       sync: (rig) => { const g = grips(rig, 0.0155)[0]; holdHandle(h, g.g, g.a, tw.P, e); tw.set(e, rest ?? (rest = tw.P.distanceTo(e))); },
+      grfAt: (p) => (p >= 0.10 && p <= 0.40 ? { strength: bump(0.10, 0.40, p) * 0.92, feet: 'hands', side: 0, dir: [0.70, 0.71, 0], label: 'Impulse' } : { strength: 0 }),
       impulseAt: (p) => 0.30 + 0.70 * bump(0.08, 0.50, p),
       load: (rig) => { const g = grips(rig, 0.0155)[0].g.clone(); return { at: g, dir: tw.P.clone().sub(g).normalize() }; },
     };
@@ -1518,6 +1842,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         const free = arc01(0.12, 0.36, p);
         ball.position.copy(g.g).add(V(0, 0.045 - 0.03 * free, 0.05 * free));
       },
+      grfAt: (p) => (p >= 0.34 && p <= 0.72 ? { strength: bump(0.34, 0.72, p) * 0.88, feet: 'hands', side: 0, dir: [0, 0.94, -0.34], label: 'Catch' } : { strength: 0 }),
       impulseAt: (p) => 0.34 + 0.66 * bump(0.30, 0.68, p),
       load: (rig) => ({ at: grips(rig)[0].g.clone(), dir: DOWN }),
     };
@@ -1556,6 +1881,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
           tw.set(top, rest ?? (rest = tw.P.distanceTo(top)));
         }
       },
+      grfAt: (p) => (p >= 0.10 && p <= 0.40 ? { strength: bump(0.10, 0.40, p) * 0.92, feet: 'hands', dir: [0, 0.94, -0.34], label: 'Impulse' } : { strength: 0 }),
       impulseAt: (p) => 0.30 + 0.70 * bump(0.08, 0.46, p),
       load: (rig) => { const c = midGrip(rig, V()); return { at: c, dir: tw.P.clone().sub(c).normalize() }; },
     };
@@ -1587,6 +1913,11 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         const g = grips(rig, 0.0165)[0];
         const hop = arc01(0.24, 0.62, p) * 0.075;
         place(kb, g.g.clone().add(V(0, hop, 0)), X, Y);
+      },
+      grfAt: (p) => {
+        if (p >= 0.10 && p <= 0.36) return { strength: bump(0.10, 0.36, p) * 0.88, feet: 'hands', side: 0, dir: [0, 1, 0], label: 'Pop' };
+        if (p >= 0.56 && p <= 0.82) return { strength: bump(0.56, 0.82, p) * 0.82, feet: 'hands', side: 0, dir: [0, 1, 0], label: 'Catch' };
+        return { strength: 0 };
       },
       impulseAt: (p) => 0.34 + 0.66 * Math.max(bump(0.10, 0.36, p), bump(0.56, 0.82, p)),
       load: (rig) => ({ at: grips(rig, 0.0165)[0].g.clone(), dir: DOWN }),
@@ -1645,6 +1976,7 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         };
       },
       sync: (rig) => { k.span(band, tw.P, rig.at('head', V(-0.088, 1.69, 0.01))); },
+      grfAt: (p) => (p >= 0.20 && p <= 0.58 ? { strength: bump(0.20, 0.58, p) * 0.86, feet: 'head', dir: [1, 0.1, 0], label: 'Resist' } : { strength: 0 }),
       impulseAt: (p) => 0.38 + 0.62 * bump(0.18, 0.58, p),
       load: (rig) => { const h = rig.at('head', V(-0.088, 1.69, 0.01)); return { at: h, dir: tw.P.clone().sub(h).normalize() }; },
     };
@@ -2017,8 +2349,168 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
         const hop = arc01(0.24, 0.62, p) * 0.085;
         place(pl, g.clone().add(V(0, -0.105 + hop, 0.02)), V(0, 0, 1), V(0, 1, 0));
       },
+      grfAt: (p) => {
+        if (p >= 0.10 && p <= 0.36) return { strength: bump(0.10, 0.36, p) * 0.88, feet: 'hands', side: 0, dir: [0, 1, 0], label: 'Pop' };
+        if (p >= 0.56 && p <= 0.84) return { strength: bump(0.56, 0.84, p) * 0.85, feet: 'hands', side: 0, dir: [0, 1, 0], label: 'Catch' };
+        return { strength: 0 };
+      },
       impulseAt: (p) => 0.34 + 0.66 * Math.max(bump(0.10, 0.36, p), bump(0.56, 0.84, p)),
       load: (rig) => ({ at: grips(rig, 0)[0].g.clone(), dir: DOWN }),
+    };
+  }
+
+  // ---- 2S2. Overhead Backwards Med-Ball Throw ('medBackThrow', deep scoop hinge -> explosive triple-ext heave) ----
+  if (kind === 'medBackThrow') {
+    const ballR = 0.115;
+    const ball = k.part();
+    k.add(sphere(ballR, 24), 'rubber', { to: ball });
+    k.add(cyl(ballR + 0.001, 0.014, 24), 'mark', { to: ball });
+    const cupAuto = (t, pos, pole = V(0.55, -0.45, -0.25)) => {
+      const sh = t.at(0.17, PEL + SHO, 0);
+      const d = pos.clone().sub(sh); d.x = 0;
+      if (d.lengthSq() < 1e-4) d.set(0, 0, 1);
+      d.normalize();
+      return { g: pos, flat: [d, V(-1, 0, 0)], rad: 0, curl: 0.18, spread: 4, pole };
+    };
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, dur: 2.08, gap: 0.14,
+      phases: [0.0, 0.26, 0.46, 0.76],
+      pose: (p) => {
+        const dip = bump(0.02, 0.36, p);
+        const launch = pulse(0.28, 0.46, 0.70, 0.92, p);
+        const catchDip = bump(0.74, 0.96, p);
+        const heelP = 22 * bump(0.32, 0.52, p);
+        const sh = lerp(4, 20, dip) + lerp(0, 12, catchDip);
+        const th = lerp(6, 60, dip) + lerp(0, 24, catchDip);
+        const h0 = hipOverFoot(sh, th, V(0.17, 0, 0.107), heelP, 14);
+        const pitch = lerp(4, 56, dip) - 10 * launch + 12 * catchDip;
+        const t = new Torso(h0, pitch);
+        const open = bump(0.46, 0.74, p) * 0.04;
+        const bY = lerp(1.18, 2.00, launch) - 0.64 * dip - 0.12 * catchDip;
+        const bZ = lerp(0.28, -0.06, launch) - 0.08 * dip + 0.06 * catchDip;
+        return {
+          root: t.root,
+          spine: { f: lerp(-2, 4, dip) - 8 * launch },
+          neck: { look: 14 * launch - 8 * dip },
+          arms: { L: cupAuto(t, V(ballR + open, bY, bZ), V(0.55, -0.45, -0.15)) },
+          legs: { L: jumpFoot(V(0.17, 0, 0.107), heelP, 5, 1) },
+        };
+      },
+      sync: (rig, p) => {
+        const c = midGrip(rig, V());
+        if (p <= 0.46 || p >= 0.74) {
+          ball.position.copy(c);
+        } else {
+          const arc = arc01(0.46, 0.74, p);
+          ball.position.copy(c).add(V(0, arc * 0.78, -0.32 * arc));
+        }
+      },
+      grfAt: (p) => {
+        if (p >= 0.20 && p <= 0.48) return { strength: bump(0.20, 0.48, p) * 0.96, side: 'both', y: 0, dir: [0, 0.94, -0.34] };
+        if (p >= 0.74 && p <= 0.92) return { strength: bump(0.74, 0.92, p) * 0.62, side: 'both', y: 0 };
+        return { strength: 0 };
+      },
+      impulseAt: (p) => 0.28 + 0.72 * bump(0.22, 0.50, p),
+      load: (rig) => ({ at: midGrip(rig, V()), dir: DOWN }),
+    };
+  }
+
+  // ---- 2S3. Supine Med-Ball Chest Throw ('medSupineThrow', floor chest-pass vertical launch + soft catch) ----
+  if (kind === 'medSupineThrow') {
+    mat(k, 0.14, 2.0);
+    const ballR = 0.115;
+    const ball = k.part();
+    k.add(sphere(ballR, 24), 'rubber', { to: ball });
+    k.add(cyl(ballR + 0.001, 0.014, 24), 'mark', { to: ball });
+    const t = new Torso(V(0, BACK + 0.012, 0.16), -90);
+    const sh = t.at(0.17, PEL + SHO, 0);
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, dur: 1.85, gap: 0.14,
+      phases: [0.0, 0.22, 0.42, 0.74],
+      pose: (p) => {
+        const cock = bump(0.02, 0.30, p);
+        const launch = pulse(0.22, 0.42, 0.70, 0.94, p);
+        const catchDip = bump(0.72, 0.94, p);
+        const by = lerp(0.54, 0.74, launch) - 0.16 * cock - 0.13 * catchDip;
+        const open = bump(0.42, 0.72, p) * 0.035;
+        return {
+          root: t.root, spine: { f: 1 }, neck: { f: 4 },
+          arms: {
+            L: {
+              g: V(ballR + open, by, sh.z + 0.08),
+              flat: [V(0, 0.95, 0.30).normalize(), V(-1, 0, 0)],
+              rad: 0, curl: 0.18, spread: 4,
+              pole: V(0.82, -0.25, 0.52),
+              gird: { pro: lerp(-4, 14, launch) - 4 * cock },
+            },
+          },
+          legs: { L: { p: V(0.15, 0.008, 0.72), r: [0, -4, 0], pole: V(0.06, 1, 0.3) } },
+        };
+      },
+      sync: (rig, p) => {
+        const c = midGrip(rig, V());
+        if (p <= 0.42 || p >= 0.72) {
+          ball.position.copy(c);
+        } else {
+          const arc = arc01(0.42, 0.72, p);
+          ball.position.copy(c).add(V(0, arc * 0.74, 0));
+        }
+      },
+      grfAt: (p) => {
+        if (p >= 0.18 && p <= 0.44) return { strength: bump(0.18, 0.44, p) * 0.95, feet: 'hands', x: 0, dir: [0, 1, 0], label: 'Impulse' };
+        if (p >= 0.72 && p <= 0.90) return { strength: bump(0.72, 0.90, p) * 0.72, feet: 'hands', x: 0, dir: [0, 1, 0], label: 'Catch' };
+        return { strength: 0 };
+      },
+      impulseAt: (p) => 0.30 + 0.70 * Math.max(bump(0.18, 0.46, p), bump(0.70, 0.92, p) * 0.75),
+      load: (rig) => ({ at: midGrip(rig, V()), dir: DOWN }),
+    };
+  }
+
+  // ---- 2S4. Seated Med-Ball Explosive V-Toss ('medSitToss', hollow V-sit stretch -> explosive forward trunk snap toss) ----
+  if (kind === 'medSitToss') {
+    mat(k, 0.12, 2.0);
+    const ballR = 0.115;
+    const ball = k.part();
+    k.add(sphere(ballR, 24), 'rubber', { to: ball });
+    k.add(cyl(ballR + 0.001, 0.014, 24), 'mark', { to: ball });
+    return {
+      stretch: 0, plyo: true, oneWay: true, grf: true, dur: 1.92, gap: 0.14, joint: 'spine',
+      phases: [0.0, 0.24, 0.44, 0.74],
+      pose: (p) => {
+        const leanBack = bump(0.02, 0.32, p);
+        const snap = pulse(0.24, 0.44, 0.70, 0.94, p);
+        const catchDip = bump(0.72, 0.94, p);
+        const pitch = lerp(-28, -46, leanBack) * (1 - snap) + lerp(-28, -10, snap) - 8 * catchDip;
+        const hipY = SEAT * 0.68 + 0.012;
+        const t = new Torso(V(0, hipY, -0.02), pitch);
+        const sh = t.at(0.17, PEL + SHO, 0);
+        const open = bump(0.44, 0.72, p) * 0.035;
+        const bPos = V(ballR + open, lerp(sh.y + 0.10, sh.y + 0.24, snap) + 0.04 * leanBack, lerp(sh.z + 0.30, sh.z + 0.46, snap) - 0.06 * leanBack);
+        const d = bPos.clone().sub(sh); d.x = 0; if (d.lengthSq() < 1e-4) d.set(0, 0, 1); d.normalize();
+        return {
+          root: t.root,
+          spine: { f: lerp(4, 0, leanBack) + 14 * snap },
+          neck: { f: lerp(8, 10, leanBack) - 4 * snap },
+          arms: { L: { g: bPos, flat: [d, V(-1, 0, 0)], rad: 0, curl: 0.18, spread: 4, pole: V(0.68, 0.15, -0.35), gird: { pro: 10 * snap } } },
+          legs: { L: { p: V(0.14, 0.008, 0.64), r: [0, -4, 0], pole: V(0.06, 1, 0.3) } },
+        };
+      },
+      sync: (rig, p) => {
+        const c = midGrip(rig, V());
+        if (p <= 0.44 || p >= 0.72) {
+          ball.position.copy(c);
+        } else {
+          const arc = arc01(0.44, 0.72, p);
+          ball.position.copy(c).add(V(0, arc * 0.72, arc * 0.20));
+        }
+      },
+      grfAt: (p) => {
+        if (p >= 0.18 && p <= 0.46) return { strength: bump(0.18, 0.46, p) * 0.94, feet: 'hands', x: 0, dir: [0, 0.86, 0.51], label: 'Impulse' };
+        if (p >= 0.72 && p <= 0.90) return { strength: bump(0.72, 0.90, p) * 0.70, feet: 'hands', x: 0, dir: [0, 0.75, 0.66], label: 'Catch' };
+        return { strength: 0 };
+      },
+      impulseAt: (p) => 0.30 + 0.70 * Math.max(bump(0.18, 0.48, p), bump(0.70, 0.92, p) * 0.72),
+      load: (rig) => ({ at: midGrip(rig, V()), dir: DOWN }),
     };
   }
 
@@ -2030,11 +2522,12 @@ export function plyoUpper(k, { kind = 'clapPush', triceps = false, hammer = fals
   if (yArc) {
     const yAt = (p) => (p < 0.40 ? seg(0.08, 0.38, p) : 1 - seg(0.48, 0.92, p));
     return {
-      ...yArc, stretch: 0, plyo: true, oneWay: true, dur: 1.60, gap: 0.12,
+      ...yArc, stretch: 0, plyo: true, oneWay: true, grf: true, dur: 1.60, gap: 0.12,
       phases: [0.0, 0.12, 0.36, 0.50],
       pose: (p) => yArc.pose(yAt(p)),
       sync: yArc.sync ? (rig, p) => yArc.sync(rig, yAt(p)) : undefined,
       load: (rig, p) => yArc.load(rig, yAt(p)),
+      grfAt: (p) => (p >= 0.08 && p <= 0.42 ? { strength: bump(0.08, 0.42, p) * 0.90, feet: 'hands', dir: [0.35, 0.92, 0.20], label: 'Snap' } : { strength: 0 }),
       impulseAt: (p) => 0.30 + 0.70 * bump(0.08, 0.48, p),
     };
   }
@@ -2641,6 +3134,231 @@ export function stabMove(k, { kind = 'shoulderTap' } = {}) {
     };
   }
 
+  // ---- 3S2. McGill Curl-Up ('mcgillCurl', rock-solid static spine-sparing hold, 1 knee bent, hands under lumbar) ----
+  if (kind === 'mcgillCurl') {
+    mat(k, 0.14, 2.0);
+    const t = new Torso(V(0, BACK + 0.012, 0.12), -90);
+    return {
+      stretch: 0, stab: true, still: true, iso: true, continuous: true, joint: 'spine',
+      pose: (p) => {
+        const breath = Math.sin(p * Math.PI * 2) * 0.45;
+        return {
+          root: t.root,
+          spine: { f: 11 + breath, w: [0.0, 0.1, 0.4, 0.5] },
+          neck: { f: 3 },
+          arms: { L: { g: V(0.12, 0.022, 0.04), flat: [V(-0.92, 0, -0.38).normalize(), DOWN], rad: 0, spread: 4, pole: V(0.95, 0.20, -0.25) } },
+          legs: {
+            L: { p: V(0.14, 0.008, 0.70), r: [0, -4, 0], pole: V(0.05, 1, 0.3) },
+            R: { u: V(-0.02, -0.05, 0.998).normalize(), f: V(0, 0.02, 1).normalize(), pole: V(-0.02, 1, 0), ank: 6 },
+          },
+        };
+      },
+      load: (rig) => ({ at: rig.joint('thoracic'), dir: DOWN, brace: true, stab: true }),
+    };
+  }
+
+  // ---- 3S3. Standing Single-Arm Cable Press ('cablePress1', split-stance anti-rotation left-arm cable press) ----
+  if (kind === 'cablePress1') {
+    const tw = k.tower({ p: [0.30, 0, -0.96], rot: 0, h: 1.24 }), h = k.dhandle(), e = V(); let rest = null;
+    const t = new Torso(V(0, 0.885, 0.02), 8);
+    const sh = t.at(0.17, PEL + SHO, 0);
+    const A = V(0.30, 1.24, 0.14), B = V(0.12, 1.24, sh.z + 0.56);
+    return {
+      stretch: 0, stab: true, side: 0,
+      pose: (p) => ({
+        root: t.root, spine: { f: -2 }, neck: { look: 0 },
+        arms: {
+          L: { g: mix(A, B, p), a: mix(V(-0.92, 0.36, 0.10), V(-1, 0.08, 0), p).normalize(), pole: mix(V(1, -0.35, -0.6), V(1, -0.7, 0), p), rad: 0.0155, gird: { pro: lerp(-8, 12, p) } },
+          R: 'hip',
+        },
+        legs: {
+          L: { p: V(0.14, 0, -0.18), r: [18, 0, 0] },
+          R: { p: V(-0.14, 0, 0.36), r: [0, 0, 0] },
+        },
+      }),
+      sync: (rig) => { const g = grips(rig, 0.0155)[0]; holdHandle(h, g.g, g.a, tw.P, e); tw.set(e, rest ?? (rest = tw.P.distanceTo(e))); },
+      load: (rig) => { const g = grips(rig, 0.0155)[0].g.clone(); return { at: g, dir: tw.P.clone().sub(g).normalize(), stab: true }; },
+    };
+  }
+
+  // ---- 3S4. Suspension Y-Fly ('suspYFly', lean-back facing overhead straps -> pull tall into wide overhead Y) ----
+  if (kind === 'suspYFly') {
+    const zTop = 0.82, yTop = 2.24;
+    rack(k, { z: zTop, h: yTop + 0.04, x: 0.65, depth: 0.55 });
+    const H = [0, 1].map(() => ({ o: k.dhandle(), c: k.cable(0.0065) })), e = V();
+    const zFoot = 0.22, piv = V(0, ANK, zFoot - 0.08), L = PEL - ANK;
+    const bodyAt = (aDeg) => {
+      const a = aDeg * D;
+      return new Torso(V(0, piv.y + L * Math.cos(a), piv.z - L * Math.sin(a)), -aDeg);
+    };
+    return {
+      stretch: 0, stab: true,
+      pose: (p) => {
+        const lean = lerp(26, 7, p);
+        const t = bodyAt(lean);
+        const sh = t.at(0.17, PEL + SHO, 0);
+        // Smooth straight-arm Y-arc from straight ahead (p=0) up-and-out to wide 40° overhead Y (p=1)
+        const dir = mix(V(-0.04, 0.14, 0.99), V(0.46, 0.82, 0.34), p).normalize();
+        const g = sh.clone().addScaledVector(dir, 0.575);
+        return {
+          root: t.root, spine: { f: lerp(2, -4, p) }, neck: { look: lerp(6, 0, p) },
+          arms: { L: { g, a: mix(V(-1, 0, 0), V(-0.62, 0.45, -0.64), p).normalize(), pole: V(0.75, -0.55, -0.45), rad: 0.0155, gird: { pro: lerp(12, -12, p), up: 12 * p, el: 6 * p } } },
+          legs: { L: { p: V(0.14, 0.008, zFoot), r: [lerp(-18, -4, p), 4, 0], pole: V(0.06, 0.1, 1) } },
+        };
+      },
+      sync: (rig) => {
+        const g = grips(rig, 0.0155);
+        H.forEach(({ o, c }, i) => {
+          const anc = V(i ? -0.22 : 0.22, yTop, zTop);
+          k.span(c, anc, holdHandle(o, g[i].g, g[i].a, anc, e));
+        });
+      },
+      load: (rig) => ({ at: midGrip(rig), dir: V(0, 0.72, 0.69).normalize(), ground: true, stab: true }),
+    };
+  }
+
+  // ---- 3S5. Suspension Ab Fallout ('suspFallout', straight-body pendulum fallout gliding overhead on straps) ----
+  if (kind === 'suspFallout') {
+    const zTop = 0.56, yTop = 2.24, R_STRAP = 1.18;
+    rack(k, { z: zTop, h: yTop + 0.04, x: 0.65, depth: 0.55 });
+    const H = [0, 1].map(() => ({ o: k.dhandle(), c: k.cable(0.0065) })), e = V();
+    const toe = onToes(0.14, 0.006, -0.66), L = PEL - ANK;
+    const plank = (a) => new Torso(V(0, toe.ankle.y + L * Math.sin(a * D), toe.ankle.z + L * Math.cos(a * D)), 90 - a);
+    const handAt = (p) => {
+      const ang = lerp(-18, 12, p) * D;
+      return V(0.22, yTop - R_STRAP * Math.cos(ang), zTop + R_STRAP * Math.sin(ang));
+    };
+    const tiltAt = (p) => {
+      const h = handAt(p);
+      return solve1((a) => plank(a).at(0.17, PEL + SHO, 0).distanceTo(h) - 0.555, 16, 72);
+    };
+    return {
+      stretch: 0, stab: true, joint: 'spine',
+      pose: (p) => {
+        const t = plank(tiltAt(p));
+        const g = handAt(p);
+        return {
+          root: t.root, spine: { f: -1 }, neck: { f: -8 },
+          arms: { L: { g, a: V(-1, 0, 0), pole: V(0.45, -0.6, -0.65), rad: 0.0155, gird: { pro: lerp(10, 4, p), up: 14 * p, el: 8 * p } } },
+          legs: { L: toe.leg },
+        };
+      },
+      sync: (rig) => {
+        const g = grips(rig, 0.0155);
+        H.forEach(({ o, c }, i) => {
+          const anc = V(i ? -0.22 : 0.22, yTop, zTop);
+          k.span(c, anc, holdHandle(o, g[i].g, g[i].a, anc, e));
+        });
+      },
+      load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, brace: true, stab: true }),
+    };
+  }
+
+  // ---- 3S6. Stability Ball Hamstring Curl ('ballHamCurl', supine hip bridge curling Swiss ball smoothly in) ----
+  if (kind === 'ballHamCurl') {
+    mat(k, -0.10, 1.95);
+    const R_BALL = 0.275;
+    const ball = k.part();
+    k.add(sphere(R_BALL, 28), 'pad', { to: ball });
+    k.add(cyl(R_BALL + 0.001, 0.016, 28), 'mark', { to: ball });
+    const br = bridge(k, (p) => ({ a: lerp(-103, -114, p), f: lerp(2, 4, p), z: -0.44 }), 0.012);
+    const zs = trunk(k, br(0)).at('thorax', 0, PEL + SHO, 0).z;
+    const zStart = 0.78, zEnd = 0.44;
+    return {
+      stretch: 0, stab: true, joint: 'knee',
+      pose: (p) => {
+        const b = br(p);
+        const fZ = lerp(zStart, zEnd, p);
+        const fY = R_BALL * 2 + 0.012;
+        return {
+          ...b,
+          arms: { L: { g: V(0.28, 0.008, zs + 0.50), flat: [Z, DOWN], rad: 0, pole: V(1, 0.35, -0.2), spread: 4 } },
+          legs: { L: { p: V(0.11, fY, fZ), r: [lerp(18, -8, p), 0, 0], pole: V(0.04, 1, 0.3) } },
+        };
+      },
+      sync: (rig, p) => {
+        const z = lerp(zStart, zEnd, p) + 0.04;
+        ball.position.set(0, R_BALL, z);
+        ball.rotation.set(-(z - zStart) / R_BALL, 0, 0);
+      },
+      load: (rig) => ({ at: rig.joint('ankle', 0), dir: V(0, -0.45, 0.89).normalize(), both: true, stab: true }),
+    };
+  }
+
+  // ---- 3S7. Tall-Kneeling Kettlebell Halo ('kbHalo', continuous 360° smooth orbit around head, rigid trunk) ----
+  if (kind === 'kbHalo') {
+    mat(k, 0.0, 1.35);
+    const kb = k.kettlebell();
+    const ky = 0.068, kz = 0.04, w = 0.14;
+    const hip = V(0, ky + T1 * 0.99, kz - 0.02);
+    const t = new Torso(hip, 2);
+    const shL = t.at(0.17, PEL + SHO, 0), shR = t.at(-0.17, PEL + SHO, 0);
+    const kneeFoot = (sx) => jumpFoot(V(sx * w, 0.016, kz - T2 - 0.03), 72, 0, 1, V(sx * 0.06, -0.2, 1));
+    const headC = V(0, 1.18, 0.01);
+    const R_HALO = 0.215;
+    return {
+      stretch: 0, stab: true, oneWay: true, continuous: true, dur: 4.5, gap: 0,
+      pose: (p) => {
+        const th = p * Math.PI * 2;
+        const cx = R_HALO * Math.sin(th);
+        const cz = headC.z + R_HALO * Math.cos(th);
+        const cy = headC.y - 0.065 * Math.cos(th) + 0.09 * Math.sin(th) ** 2;
+        const c = V(cx, cy, cz);
+        const tx = Math.cos(th), tz = -Math.sin(th);
+        const hW = 0.068;
+        const gL = V(c.x + tx * hW, c.y, c.z + tz * hW);
+        const gR = V(c.x - tx * hW, c.y, c.z - tz * hW);
+        // Keep grip axis perpendicular to both arm line and elbow pole plane -> minimal wrist bend all 360°
+        const mkArm = (sh, g, sx) => {
+          const back = (1 - Math.cos(th)) * 0.5;
+          const pole = V(sx * 0.85, lerp(-0.65, 0.25, back), lerp(0.15, -0.25, back)).normalize();
+          const d = g.clone().sub(sh).normalize();
+          const a = V().crossVectors(d, pole);
+          if (a.y < 0) a.negate();
+          if (a.lengthSq() < 0.05) a.set(0, 1, 0);
+          return { g, a: a.normalize(), pole, rad: 0.0165, gird: { el: 5 * back } };
+        };
+        return {
+          root: t.root, spine: { f: -2 }, neck: { look: 0 },
+          arms: { L: mkArm(shL, gL, 1), R: mkArm(shR, gR, -1) },
+          legs: { L: kneeFoot(1), R: kneeFoot(-1) },
+        };
+      },
+      sync: (rig) => {
+        const c = midGrip(rig, V());
+        const g = grips(rig, 0.0165);
+        const tan = g[0].g.clone().sub(g[1].g).normalize();
+        place(kb, c.clone().add(V(0, -0.02, 0)), tan, DOWN);
+      },
+      load: (rig) => ({ at: midGrip(rig, V()), dir: DOWN, stab: true }),
+    };
+  }
+
+  // ---- 3S8. Single-Leg Contralateral Cable Row ('slCableRow', Right stance foot, Left arm rowing, level pelvis) ----
+  if (kind === 'slCableRow') {
+    const tw = k.tower({ p: [0.16, 0, 1.32], rot: 180, h: 0.96 }), h = k.dhandle(), e = V(); let rest = null;
+    const stH = hipOverFoot(14, 24, V(-0.08, 0, 0.107), 0, 8);
+    stH.x = -0.05;
+    const t = new Torso(stH, 16);
+    const A = V(0.16, 1.02, 0.56), B = V(0.24, 0.98, 0.08);
+    return {
+      stretch: 0, stab: true, side: 0,
+      pose: (p) => ({
+        root: t.root, spine: { f: -3 }, neck: { look: 0 },
+        arms: {
+          L: { g: mix(A, B, p), a: V(0, 1, 0), pole: V(0.32, -0.45, -1), rad: 0.0155, gird: { pro: lerp(12, -14, p) } },
+          R: { u: V(-0.34, -0.82, 0.44).normalize(), f: V(-0.22, -0.42, 0.88).normalize(), pole: V(-0.4, -0.4, -1), pron: 90, curl: 0.25 },
+        },
+        legs: {
+          L: { u: V(0.04, -0.86, -0.50).normalize(), f: V(0.02, -0.94, -0.34).normalize(), pole: V(0.06, 0.2, 1), ank: 12 },
+          R: jumpFoot(V(-0.08, 0, 0.107), 0, -2, 1, V(-0.08, 0.1, 1)),
+        },
+      }),
+      sync: (rig) => { const g = grips(rig, 0.0155)[0]; holdHandle(h, g.g, g.a, tw.P, e); tw.set(e, rest ?? (rest = tw.P.distanceTo(e))); },
+      load: (rig) => { const g = grips(rig, 0.0155)[0].g.clone(); return { at: g, dir: tw.P.clone().sub(g).normalize(), stab: true }; },
+    };
+  }
+
   // ---- 3T. Deep Cervical Flexor Control (chin tuck, subtle clinical nod + flat hands on mat) ----
   mat(k, 0.10);
   const t = new Torso(V(0, BACK + 0.012, 0.26), -90);
@@ -2821,6 +3539,108 @@ export function isoModal(k, { kind = 'wallCalf' } = {}) {
         legs: s.legs,
       }),
       load: (rig) => ({ at: rig.joint('wrist', 1), dir: V(1, 0, 0) }),
+    };
+  }
+
+  // ---- 5E2. Overcoming Pin Back Squat 110° ('pinSquat', barbell driven up into rack safety pins at 110° knee angle) ----
+  if (kind === 'pinSquat') {
+    const h = hipOverFoot(20, 50, V(0.19, 0, 0.107), 0, 16);
+    const t = new Torso(h, 24);
+    const base = { root: t.root, spine: { f: -5 }, neck: { look: 2 } };
+    const B = trunk(k, base).at('thorax', 0, 1.496, -0.106);
+    const yPin = B.y + 0.028;
+    rack(k, { z: B.z - 0.16, x: 0.62, h: 2.12, hook: 1.54, safe: yPin, depth: 0.68, bar: false });
+    const bar = k.barbell({ plates: [0.225, 0.225] });
+    return {
+      stretch: 0, still: true, iso: true, continuous: true, joint: 'knee',
+      pose: (p) => ({
+        root: t.root, spine: { f: -5 + breath(p) }, neck: { look: 2 },
+        arms: { L: { g: V(0.38, B.y - 0.002, B.z), a: V(-1, 0, 0), pole: t.dir(0.1, -1, -0.35), ext: 16, gird: { pro: -12 } } },
+        legs: { L: { p: V(0.19, 0, 0.107), r: [0, 6, 0] } },
+      }),
+      sync: (rig) => holdBar(bar, rig),
+      load: handLoad,
+    };
+  }
+
+  // ---- 5E3. Overcoming Pin Barbell Row ('pinRow', 45° hip hinge pulling bar upward into rack safety pins) ----
+  if (kind === 'pinRow') {
+    const h = hipOverFoot(14, 38, V(0.16, 0, 0.107), 0, 10);
+    const t = new Torso(h, 46);
+    const yBar = 0.80, zBar = 0.22;
+    const yPin = yBar + 0.028;
+    rack(k, { z: zBar - 0.24, x: 0.62, h: 2.02, hook: 1.48, safe: yPin, depth: 0.68, bar: false });
+    const bar = k.barbell({ plates: [0.20] });
+    return {
+      stretch: 0, still: true, iso: true, continuous: true,
+      pose: (p) => ({
+        root: t.root, spine: { f: -5 + breath(p) }, neck: { f: -10 },
+        arms: { L: { g: V(0.32, yBar, zBar), a: V(-1, 0, 0), pole: V(0.55, 0.65, -0.75), rad: 0.015, gird: { pro: -14 } } },
+        legs: { L: { p: V(0.16, 0, 0.107), r: [0, 4, 0] } },
+      }),
+      sync: (rig) => holdBar(bar, rig),
+      load: handLoad,
+    };
+  }
+
+  // ---- 5E4. Overcoming 90° Pin Biceps Curl ('pinCurl', supinated barbell driven up into pins at exact 90° elbows) ----
+  if (kind === 'pinCurl') {
+    const s = stand({ w: 0.16, knee: 8 });
+    const sh = s.t.at(0.17, PEL + SHO, 0);
+    const yBar = sh.y - 0.285, zBar = sh.z + 0.295;
+    const yPin = yBar + 0.028;
+    rack(k, { z: zBar - 0.26, x: 0.60, h: 2.02, hook: 1.56, safe: yPin, depth: 0.66, bar: false });
+    const bar = k.barbell({ plates: [0.16] });
+    return {
+      stretch: 0, still: true, iso: true, continuous: true, joint: 'elbow',
+      pose: (p) => ({
+        root: s.t.root, spine: { f: -2 + breath(p) }, neck: { look: 0 },
+        arms: { L: { g: V(0.24, yBar, zBar), a: X, pole: V(0.18, -0.35, -1), rad: 0.015 } },
+        legs: s.legs,
+      }),
+      sync: (rig) => holdBar(bar, rig),
+      load: handLoad,
+    };
+  }
+
+  // ---- 5E5. Prone Incline Rear-Delt T-Hold ('proneT', chest-supported wide 90° T-hold w/ light dumbbells) ----
+  if (kind === 'proneT') {
+    const tArc = REGISTRY.arc?.(k, {
+      body: 'prone', th: 36, s: [0.06, -0.95, 0.22], e: [0.98, 0.16, -0.04],
+      axis: [[0, 0.14, 0.99]], flex: [6, 8], knob: 0.050, w0: 0.055, gird1: { pro: -14 },
+    });
+    if (tArc) return wrapStaticIso(tArc, 1.0);
+  }
+
+  // ---- 5E6. Overcoming Wall Serratus Push ('wallSerratus', straight arms at 90° into +Z wall, max protraction, rear-3/4 view(124,9)) ----
+  if (kind === 'wallSerratus') {
+    const wallZ = 0.68;
+    k.add(rbox(1.20, 2.08, 0.06, 0.01, 2), 'dark', { p: [0, 1.04, wallZ + 0.03] });
+    const s = stand({ w: 0.16, knee: 8, pitch: 8 });
+    const sh = s.t.at(0.17, PEL + SHO, 0);
+    return {
+      stretch: 0, still: true, iso: true, continuous: true,
+      pose: (p) => ({
+        root: s.t.root, spine: { f: 3 + breath(p) }, neck: { look: 0 },
+        arms: { L: { g: V(0.22, sh.y - 0.01, wallZ), flat: [Y, Z], rad: 0, spread: 5, pole: V(0.55, -0.75, -0.35), gird: { pro: 20, up: 8 } } },
+        legs: s.legs,
+      }),
+      load: (rig) => ({ at: midGrip(rig), dir: V(0, 0, -1) }),
+    };
+  }
+
+  // ---- 5E7. 90° Hook-Lying Heel-Dig Hamstring Iso ('heelDig', neutral flat pelvis on floor, dorsiflexed heels digging back) ----
+  if (kind === 'heelDig') {
+    mat(k, 0.14, 2.0);
+    const t = new Torso(V(0, BACK + 0.012, 0.16), -90);
+    return {
+      stretch: 0, still: true, iso: true, continuous: true, joint: 'knee',
+      pose: (p) => ({
+        root: t.root, spine: { f: 1 + breath(p) }, neck: { f: 4 },
+        arms: { L: { g: V(0.26, 0.008, 0.14), flat: [Z, DOWN], rad: 0, pole: V(1, 0.25, -0.2), spread: 4 } },
+        legs: { L: { p: V(0.14, 0.014, 0.89), r: [-22, -2, 0], pole: V(0.04, 1, 0.3) } },
+      }),
+      load: (rig) => ({ at: rig.joint('ankle', 0), dir: V(0, 0.35, 0.94).normalize(), both: true }),
     };
   }
 

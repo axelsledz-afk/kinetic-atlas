@@ -471,4 +471,38 @@ export default (X) => {
     'Sitting wide on a bench takes hamstring tightness out and loads your adductors and spinal erectors through a deep hip hinge.',
     ['feet|Straddle the bench with feet wide and toes turned out.', 'lowerback|Brace hard and fold forward from your hips with a flat back.', 'shoulders|Keep the bar locked tight across your upper back as you drive tall.'],
     ['Rounding your lower back to reach deeper between your knees.', 'Letting your heels lift off the floor as you hinge.']);
+
+  // --- expanded legs (round 2) ---
+  X('reverse-sled-drag', 'Reverse Sled Drag', 'Sled', 'reverseSled', {}, 'quads-inner:91 quads-outer:86 quads-center:74 tibialis:72 glute-max:66 calves-soleus:56 calves-gastroc:48 forearms:44', '4 × 20–30 m', '90 s',
+    'Walking backward against a loaded sled floods the quads and shins with concentric knee-extension work and almost zero soreness.',
+    ['hips|Lean back slightly into taut straps with straight arms.', 'knees|Step backward from toe to heel and lock each knee cleanly straight before the next step.', 'feet|Keep steady, deliberate steps so the sled glides smoothly.'],
+    ['Taking tiny hurried steps without straightening your knee.', 'Pulling with bent arms instead of driving through your legs.']);
+  X('seated-db-tibialis-raise', 'Seated Dumbbell Tibialis Raise', 'Dumbbell', 'dbTibRaise', {}, 'tibialis:90', '3 × 15–25', '60 s',
+    'Pinching a single dumbbell between your feet loads ankle dorsiflexion progressively with zero specialty machines.',
+    ['feet|Pinch the dumbbell securely between the arches of both feet off the bench edge.', 'ankles|Lower into full stretch, then pull your toes high towards your shins.', 'knees|Keep your calves flat and still on the bench throughout.'],
+    ['Using a dumbbell too heavy to pinch securely.', 'Bending your knees to drag the weight backward.']);
+  X('banded-tke', 'Banded Terminal Knee Extension', 'Band', 'bandedTke', {}, 'quads-inner:86 quads-outer:72 quads-center:58 calves-soleus:28', '3 × 15–25 / side', '45–60 s',
+    'Isolates the final 30° of knee lockout against horizontal band tension, a clinical staple for inner-quad strength and knee comfort.',
+    ['knees|Loop a thick band behind the knee crease and let the knee bend forward smoothly.', 'feet|Drive your heel flat to the floor as you straighten your knee fully against the band.', 'hips|Stand tall with hips square and squeeze your quad hard for a second at lockout.'],
+    ['Snapping the knee backward wildly instead of controlling lockout.', 'Standing so close that the band loses tension at the start.']);
+  X('double-kb-front-squat', 'Double Kettlebell Front Squat', 'Kettlebell', 'doubleKbSquat', {}, 'quads-outer:88 quads-inner:88 glute-max:82 adductors:74 upper-abs:60 lower-back:58 quads-center:50 mid-traps:48 calves-soleus:36 glute-med:46', '3–4 × 6–12', '2 min',
+    'Two bells racked in front hold your torso upright for deep quad work while challenging your upper back and core hard.',
+    ['hands|Rack both kettlebells tight against your chest with wrists straight and thumbs near your collarbones.', 'elbows|Keep your elbows tucked down and forward throughout the squat.', 'hips|Sit deep between your heels with your whole foot planted.'],
+    ['Letting the bells pull your upper back into a rounded slump.', 'Flaring your elbows wide so the weights drift away from your body.']);
+  X('barbell-overhead-squat', 'Barbell Overhead Squat', 'Barbell', 'overheadSquat', {}, 'quads-outer:88 quads-inner:87 glute-max:84 adductors:76 lower-traps:68 mid-traps:64 serratus:72 lower-back:68 upper-abs:58 front-delts:52 side-delts:48 quads-center:48 calves-soleus:40', '3–4 × 4–8', '2–3 min',
+    'Squatting with a barbell locked overhead unites full-depth leg strength with thoracic mobility and scapular stability.',
+    ['hands|Take a wide snatch grip and push actively up into the bar with locked elbows.', 'core|Keep the bar stacked directly over mid-foot from top to bottom.', 'hips|Sit straight down between your heels without letting your chest collapse.'],
+    ['Allowing the bar to drift forward ahead of your toes.', 'Bending your elbows as you reach the bottom of the squat.']);
+  X('skater-squat', 'Skater Squat', 'Dumbbells', 'skaterSquat', {}, 'glute-max:88 quads-outer:84 quads-inner:84 glute-med:82 adductors:64 hamstrings-outer:46 hamstrings-inner:44 quads-center:48 calves-soleus:44 lower-back:38', '3 × 6–12 / side', '90 s',
+    'A hip-dominant single-leg squat that loads glutes and quads heavily without the hamstring flexibility limit of a pistol squat.',
+    ['knees|Fold your back leg behind you and lower slowly until the rear knee kisses a low pad.', 'hands|Reach light dumbbells forward as you descend to keep your balance over mid-foot.', 'feet|Keep your back toes off the floor so only the front leg drives you up.'],
+    ['Dropping onto your back knee and pushing off the rear toes.', 'Letting your standing knee collapse inward.']);
+  X('standing-barbell-calf-raise', 'Standing Barbell Calf Raise', 'Barbell', 'barStandCalf', {}, 'calves-gastroc:92 calves-soleus:87 lower-back:28 upper-traps:26', '4 × 8–15', '90 s',
+    'Heavy straight-knee calf raises on a block with a free barbell load the gastrocnemius deeply in any rack without a calf machine.',
+    ['feet|Plant the balls of both feet firmly on the edge of a sturdy block.', 'ankles|Lower your heels into a full stretch and pause briefly at the bottom.', 'knees|Keep your knees straight and core braced as you drive high onto your toes.'],
+    ['Bouncing rapidly out of the stretch.', 'Rolling outward onto your pinky toes under heavy weight.']);
+  X('single-leg-seated-calf-raise', 'Single-Leg Seated Calf Raise', 'Machine', 'slSeatedCalf', {}, 'calves-soleus:91 calves-gastroc:40', '3–4 × 10–15 / side', '60 s',
+    'Trains the deep soleus one side at a time to fix left-right calf asymmetries crucial for running and jumping.',
+    ['knees|Keep your working knee at 90° directly beneath the thigh pad.', 'ankles|Lower your heel slowly all the way down, then press smoothly to full height.', 'feet|Drive evenly through your big toe and keep your free foot relaxed on the floor.'],
+    ['Bouncing the lever arm off the bottom.', 'Letting the working knee drift inward or outward.']);
 };

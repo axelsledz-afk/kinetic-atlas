@@ -1,11 +1,13 @@
 /**
- * Minimal, drift-free workout timer supporting Rest and Hold countdowns.
- * Silent visual completion (no audio/beeps) with optional 3-second prep in Hold mode.
+ * Minimal, drift-free workout timer supporting exercise-matched Rest and Hold countdowns.
+ * Muted by default, with an opt-in gentle chime/haptic cue and 1-tap Hold -> Rest handoff.
  */
+import { shortDur } from '../workout.js';
 
 const PREP_SEC = 3;
 const MIN_SEC = 5;
 const MAX_SEC = 600;
+const SOUND_KEY = 'ka_timer_sound';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clampSec = (v, fallback) => {
@@ -17,6 +19,14 @@ const fmtClock = (sec) => {
   const m = Math.floor(s / 60);
   const r = s % 60;
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+};
+const readSound = () => {
+  try { return localStorage.getItem(SOUND_KEY) === '1'; }
+  catch { return false; }
+};
+const writeSound = (on) => {
+  try { localStorage.setItem(SOUND_KEY, on ? '1' : '0'); }
+  catch { /* private mode */ }
 };
 
 export class WorkoutTimer {
@@ -35,6 +45,8 @@ export class WorkoutTimer {
   #prepRemaining = 0;
   #paused = false;
   #prepEnabled = true;
+  #soundEnabled = readSound();
+  #audioCtx = null;
   #restSeconds = 90;
   #holdSeconds = 30;
 
@@ -62,6 +74,7 @@ export class WorkoutTimer {
       prepRemaining: this.#prepRemaining,
       paused: this.#paused,
       prepEnabled: this.#prepEnabled,
+      soundEnabled: this.#soundEnabled,
       restSeconds: this.#restSeconds,
       holdSeconds: this.#holdSeconds,
     };
@@ -105,6 +118,7 @@ export class WorkoutTimer {
     this.#pausedPrepMs = 0;
     this.#pausedRunMs = 0;
 
+    if (this.#soundEnabled) this.#unlockAudio();
     this.#startTick();
     this.#emitUpdate();
   }
@@ -217,6 +231,14 @@ export class WorkoutTimer {
     this.#emitUpdate();
   }
 
+  toggleSound() {
+    this.#soundEnabled = !this.#soundEnabled;
+    writeSound(this.#soundEnabled);
+    if (this.#soundEnabled) this.#unlockAudio();
+    this.#emitUpdate();
+    return this.#soundEnabled;
+  }
+
   switchMode(mode) {
     if (!this.#active) return;
     const target = mode === 'rest' || mode === 'hold' ? mode : (this.#mode === 'hold' ? 'rest' : 'hold');
@@ -260,6 +282,9 @@ export class WorkoutTimer {
       : this.#paused
         ? `Resume ${mode} timer`
         : `Pause ${mode} timer`;
+    const restLbl = shortDur(this.#restSeconds);
+    const showHandoff = mode === 'hold' && phase === 'done';
+    const soundBtn = `<button type="button" class="timer-btn timer-snd" data-tact="sound" aria-pressed="${this.#soundEnabled}" aria-label="${this.#soundEnabled ? 'Mute timer chime' : 'Enable timer chime and vibration'}" title="${this.#soundEnabled ? 'Chime on' : 'Chime off'}"><svg class="i" aria-hidden="true"><use href="#i-${this.#soundEnabled ? 'sound' : 'sound-off'}"/></svg></button>`;
 
     return `<div class="timer" data-timer-mode="${mode}" data-timer-phase="${phase}" data-tm="${esc(this.#mod)}" role="region" aria-label="${esc(mode === 'hold' ? 'Hold timer' : 'Rest timer')}">
       <div class="timer-top">
@@ -271,13 +296,48 @@ export class WorkoutTimer {
       </div>
       <i class="timer-bar" aria-hidden="true" style="--p:${pct.toFixed(4)}"><u style="transform:scaleX(${pct.toFixed(4)})"></u></i>
       <div class="timer-acts">
-        <button type="button" class="timer-btn" data-tact="sub" aria-label="Subtract 15 seconds">−15s</button>
+        ${phase === 'done' ? '' : '<button type="button" class="timer-btn" data-tact="sub" aria-label="Subtract 15 seconds">−15s</button>'}
         <button type="button" class="timer-btn" data-tact="add" aria-label="Add 15 seconds">+15s</button>
-        ${mode === 'hold' ? `<button type="button" class="timer-btn timer-prep" data-tact="prep" aria-pressed="${this.#prepEnabled}" aria-label="3 second preparation countdown">3s prep</button>` : ''}
-        <button type="button" class="timer-btn timer-main" data-tact="pause" aria-label="${pauseAria}">${pauseLbl}</button>
+        ${mode === 'hold' && phase !== 'done' ? `<button type="button" class="timer-btn timer-prep" data-tact="prep" aria-pressed="${this.#prepEnabled}" aria-label="3 second preparation countdown">3s prep</button>` : ''}
+        ${soundBtn}
+        <button type="button" class="timer-btn ${showHandoff ? 'timer-again' : 'timer-main'}" data-tact="pause" aria-label="${pauseAria}">${pauseLbl}</button>
+        ${showHandoff ? `<button type="button" class="timer-btn timer-main timer-handoff" data-tact="handoff-rest" aria-label="Start ${esc(restLbl)} rest timer">Rest ${esc(restLbl)}</button>` : ''}
         <button type="button" class="timer-x" data-tact="stop" aria-label="Close timer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
     </div>`;
+  }
+
+  #unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.#audioCtx) this.#audioCtx = new AC();
+      if (this.#audioCtx.state === 'suspended') this.#audioCtx.resume().catch(() => {});
+    } catch { /* ignore unavailable Web Audio */ }
+  }
+
+  #chime() {
+    if (!this.#soundEnabled) return;
+    try { navigator.vibrate?.(80); } catch { /* ignore unsupported vibrate */ }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.#audioCtx) this.#audioCtx = new AC();
+      const ctx = this.#audioCtx;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.46);
+    } catch { /* ignore audio errors */ }
   }
 
   #startTick() {
@@ -318,6 +378,7 @@ export class WorkoutTimer {
 
     if (this.#phase === 'done' && !this.#completedFired) {
       this.#completedFired = true;
+      this.#chime();
       this.#onComplete?.(this.state);
     }
   }

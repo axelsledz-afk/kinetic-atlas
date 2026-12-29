@@ -4,7 +4,7 @@
  *
  * Reads Kinetic Atlas's live ES data modules and emits:
  * - api/v1/atlas.json        (complete catalog bundle)
- * - api/v1/exercises.json    (all 474 exercises)
+ * - api/v1/exercises.json    (all exercises across all 5 modalities)
  * - api/v1/muscles.json      (all 35 muscles + anatomical & builder groups)
  * - api/v1/modalities.json   (all 5 training modalities)
  * - api/v1/presets.json      (all 5 Sport & Goal presets + templates + equipment filters)
@@ -147,6 +147,7 @@ const exercises = Object.values(EXERCISES).map((e) => {
     metaItems: metaItems(e),
     cues: e.cues,
     mistakes: e.mistakes,
+    tags: e.tags || [],
     similar: similar(e.id),
     progressions: progressionOf(e.id),
     timer: timerSpec(e.id),
@@ -301,7 +302,7 @@ const openapiDoc = {
   info: {
     title: 'Kinetic Atlas Public Static JSON API',
     version: API_VERSION,
-    summary: 'Read-only static JSON API for Kinetic Atlas’s 474-exercise, 35-muscle, 5-modality biomechanics library and workout deep-link contract.',
+    summary: `Read-only static JSON API for Kinetic Atlas’s ${exercises.length}-exercise, 35-muscle, 5-modality biomechanics library and workout deep-link contract.`,
     description: [
       'Static GitHub Pages JSON API serving Kinetic Atlas’s exercise catalog, muscle atlas, modalities, Sport & Goal presets, and biomechanical progressions.',
       '',
@@ -326,7 +327,7 @@ const openapiDoc = {
       get: {
         operationId: 'getAtlas',
         summary: 'Complete Kinetic Atlas catalog bundle',
-        description: 'Returns metadata, deep-link spec, modalities, groups, muscles, builder groups, equipment filters, presets, templates, sources, progressions, and all 474 exercises.',
+        description: `Returns metadata, deep-link spec, modalities, groups, muscles, builder groups, equipment filters, presets, templates, sources, progressions, and all ${exercises.length} exercises.`,
         responses: {
           '200': {
             description: 'Complete catalog JSON bundle',
@@ -342,7 +343,7 @@ const openapiDoc = {
     '/api/v1/exercises.json': {
       get: {
         operationId: 'listExercises',
-        summary: 'All 474 exercises across all 5 modalities',
+        summary: `All ${exercises.length} exercises across all 5 modalities`,
         responses: {
           '200': {
             description: 'Exercise catalog',
@@ -441,7 +442,7 @@ const openapiDoc = {
     '/api/v1/progressions.json': {
       get: {
         operationId: 'listProgressions',
-        summary: 'Easier/harder biomechanical progression map for all 474 exercises',
+        summary: `Easier/harder biomechanical progression map for all ${exercises.length} exercises`,
         responses: {
           '200': {
             description: 'Progression graph',
@@ -606,6 +607,7 @@ const openapiDoc = {
             },
           },
           mistakes: { type: 'array', items: { type: 'string' } },
+          tags: { type: 'array', items: { type: 'string' } },
           similar: { type: 'array', items: { type: 'string' } },
           progressions: { $ref: '#/components/schemas/ProgressionStep' },
           timer: {

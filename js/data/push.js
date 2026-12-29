@@ -373,4 +373,38 @@ export default (X) => {
     'External rotation at 90° abduction loads the infraspinatus and teres minor in the overhead position shoulders need most.',
     ['elbows|Hold your upper arms level with your shoulders and elbows bent at 90°.', 'hands|Rotate your forearms slowly from pointing down to pointing straight up.', 'shoulders|Keep your shoulder blades set down and back throughout.'],
     ['Using weights too heavy: 2–5 kg is enough.', 'Letting your elbows drop below shoulder height as you rotate.']);
+
+  // --- expanded push (round 2) ---
+  X('barbell-floor-press', 'Barbell Floor Press', 'Barbell', 'press', { floor: true, w: 0.35, plates: [0.18, 0.18] }, 'triceps-lateral:86 mid-lower-chest:84 front-delts:58 upper-chest:52 triceps-long:50 serratus:30', '3–4 × 5–10', '2–3 min',
+    'The floor stops your upper arms at parallel, taking leg drive away and overloading the bench press lockout and triceps.',
+    ['elbows|Lower with control until the backs of your upper arms settle softly on the floor.', 'shoulders|Keep your shoulder blades tucked tightly together against the mat.', 'wrists|Stack your wrists directly over your elbows as you drive up.'],
+    ['Bouncing your elbows hard off the floor.', 'Lifting your hips into a bridge to heave the bar up.']);
+  X('jm-press', 'Barbell JM Press', 'Barbell', 'jmPress', {}, 'triceps-lateral:93 triceps-long:84 mid-lower-chest:58 front-delts:48 upper-chest:44 forearms:26', '3–4 × 6–10', '2 min',
+    'A hybrid between a close-grip bench and a skull crusher that loads heavy weight deep into elbow flexion for triceps lockout strength.',
+    ['hands|Grip just inside shoulder width with straight, stacked wrists.', 'elbows|Let your elbows glide forward as you fold the bar towards your upper chest and chin.', 'shoulders|Pause softly above your upper chest, then press straight up to lockout.'],
+    ['Flaring your elbows wide like a normal bench press.', 'Dropping the bar loosely towards your neck without control.']);
+  X('ring-dip', 'Gymnastic Ring Dip', 'Suspension rings', 'ringDip', {}, 'mid-lower-chest:90 triceps-lateral:88 front-delts:66 triceps-long:58 serratus:62 upper-chest:42 upper-abs:40 rotator-cuff:44', '3–4 × 5–12', '2–3 min',
+    'Freely hanging rings demand constant shoulder stabilization and let you squeeze the chest inward at lockout.',
+    ['hands|Keep the rings pressed close to your ribs and turn your palms slightly forward at the top.', 'chest|Lean slightly forward and lower smoothly until your upper arms reach parallel.', 'shoulders|Press tall at the top without letting your shoulders shrug up.'],
+    ['Letting the rings drift wide away from your torso.', 'Dropping rapidly into the bottom without shoulder control.']);
+  X('single-arm-incline-db-press', 'Single-Arm Incline Dumbbell Press', 'Dumbbell', 'press', { th: 30, impl: 'db', one: true, w: 0.34, touch: [1.38, 0.10] }, 'upper-chest:92 mid-lower-chest:68 front-delts:74 triceps-lateral:52 obliques:46 serratus:44 triceps-long:32', '3–4 × 8–12 / side', '90 s',
+    'Pressing one dumbbell on a 30° incline trains the upper chest unilaterally while forcing your obliques to keep you anchored.',
+    ['chest|Set the bench to 30° and keep both shoulder blades flat on the pad.', 'core|Brace your trunk and plant both feet hard so you do not twist off the bench.', 'elbows|Lower beside your upper chest and press smoothly to lockout.'],
+    ['Rotating your hips or shoulder off the bench towards the weight.', 'Using a 45° bench so the front delt takes over.']);
+  X('half-kneeling-db-ohp', 'Half-Kneeling Single-Arm Dumbbell Press', 'Dumbbell', 'kneelDbOhp', {}, 'front-delts:88 side-delts:68 triceps-lateral:60 serratus:74 obliques:58 glute-med:46 upper-traps:52 upper-abs:42 triceps-long:36', '3 × 8–12 / side', '90 s',
+    'Kneeling on the working-side knee removes lower-body cheating and forces clean overhead mechanics with strong trunk bracing.',
+    ['knees|Kneel on the same side as the pressing arm and squeeze that glute tight.', 'core|Keep your ribs stacked directly over your pelvis as you press.', 'elbows|Start with your elbow slightly in front of your body and finish beside your ear.'],
+    ['Leaning away from the dumbbell to finish the lockout.', 'Arching your lower back instead of extending through the shoulder.']);
+  X('scapular-dip', 'Scapular Dip', 'Dip bars', 'scapDip', {}, 'lower-traps:86 serratus:82 mid-lower-chest:52 triceps-lateral:44 front-delts:38 upper-abs:30', '3 × 10–15', '60 s',
+    'Straight-arm support shrugs isolate scapular depression, strengthening the lower traps and serratus for healthier dipping and pressing.',
+    ['elbows|Lock your elbows completely straight from the first rep to the last.', 'shoulders|Let your torso sink between your shoulders, then push down hard to lift your chest tall.', 'core|Keep your ribs tucked and legs still beneath you.'],
+    ['Bending your elbows into a shallow partial dip.', 'Rushing the reps without pausing at full depression.']);
+  X('cable-internal-rotation-90', '90° Cable Internal Rotation', 'Cable', 'cuffInt90', {}, 'rotator-cuff:89 mid-lower-chest:40 lats:36 front-delts:34 rear-delts:24', '3 × 12–15 / side', '60 s',
+    'Loads the subscapularis at 90° of abduction, balancing heavy external rotation work for throwing and overhead sports.',
+    ['elbows|Hold your upper arm level at shoulder height with your elbow bent at 90°.', 'hands|Rotate your forearm smoothly forward and down from vertical without dropping your elbow.', 'shoulders|Keep your shoulder blade steady against your back.'],
+    ['Letting your elbow drift forward or drop below shoulder height.', 'Using heavy weight and pulling with your chest.']);
+  X('band-external-rotation', 'Banded External Rotation', 'Band', 'bandCuffEr', {}, 'rotator-cuff:88 rear-delts:38 mid-traps:28', '3 × 15–20 / side', '45–60 s',
+    'Accessible, joint-friendly resistance that peaks at the end of external rotation to strengthen the posterior rotator cuff anywhere.',
+    ['elbows|Pin your elbow comfortably against your side at a 90° angle.', 'hands|Rotate your forearm smoothly outward against the band, then return slowly.', 'shoulders|Keep your shoulder back and down away from your ear.'],
+    ['Letting your elbow lift away from your ribs.', 'Twisting your torso to pull the band further.']);
 };

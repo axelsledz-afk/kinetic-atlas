@@ -15,16 +15,17 @@ export class Stage {
   constructor(canvas, { mobile = false } = {}) {
     this.canvas = canvas; this.mobile = mobile;
     const r = this.renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false });
-    r.toneMapping = NoToneMapping; r.outputColorSpace = LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap; r.shadowMap.autoUpdate = true; r.setClearColor(0, 0); r.info.autoReset = true;
+    r.toneMapping = NoToneMapping; r.outputColorSpace = LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.setClearColor(0, 0); r.info.autoReset = true;
     this.hdr = r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float');
-    this.maxDpr = mobile ? 2 : 2; this.dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
+    this.maxDpr = mobile ? 1.5 : 2; this.dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
     this.scene = new Scene(); this.camera = new PerspectiveCamera(26, 1, 0.05, 40);
+    this.shadowDirty = true; this._shadowYaw = 999;
     this.#light(); this.#floor(); this.#post(); this.#controls();
     this.size = new Vector2(1, 1); this.pad = { l: 0, r: 0, t: 0, b: 0 }; this.tickers = new Set(); this.dirty = 30; this.active = false; this.slow = 0; this.fast = 0;
     this.pickRT = new WebGLRenderTarget(9, 9, { type: UnsignedByteType, minFilter: NearestFilter, magFilter: NearestFilter });
     this.resize(); new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     // phones may take the graphics memory back while the page is in the background: draw everything again afterwards
-    canvas.addEventListener('webglcontextlost', () => { this.paused = true; }); canvas.addEventListener('webglcontextrestored', () => { this.paused = false; r.setClearColor(0, 0); this.#studio(); this.invalidate(30); });
+    canvas.addEventListener('webglcontextlost', () => { this.paused = true; }); canvas.addEventListener('webglcontextrestored', () => { this.paused = false; r.setClearColor(0, 0); this.#studio(); this.shadowDirty = true; this.invalidate(30); });
     let last = performance.now();
     const loop = (t) => {
       requestAnimationFrame(loop); if (document.hidden || this.paused) { last = t; return; }
@@ -35,6 +36,20 @@ export class Stage {
     requestAnimationFrame(loop);
   }
   invalidate(n = 3) { this.dirty = Math.max(this.dirty, n); }
+  markShadow() { this.shadowDirty = true; }
+  /** Tighten key-light shadow frustum around the exercise's actual bounding points (~2x crisper contact shadows). */
+  fitShadow(pts) {
+    const c = this.key.shadow.camera;
+    if (!pts || !pts.length) { c.left = c.bottom = -1.75; c.right = c.top = 1.75; c.updateProjectionMatrix(); this.shadowDirty = true; return; }
+    let r = 0; const cen = _v.set(0, 0, 0);
+    for (const v of pts) cen.add(v);
+    cen.divideScalar(pts.length);
+    for (const v of pts) r = Math.max(r, v.distanceTo(cen));
+    const span = clamp(r * 1.18 + 0.18, 1.05, 2.25);
+    c.left = c.bottom = -span; c.right = c.top = span; c.updateProjectionMatrix();
+    this.lightT.set(clamp(cen.x, -0.6, 0.6), clamp(cen.y, 0.55, 1.35), clamp(cen.z, -0.6, 0.6));
+    this.shadowDirty = true;
+  }
 
   #light() {
     const s = this.scene, rig = this.lightRig = new Group(); s.add(rig);
@@ -67,7 +82,7 @@ export class Stage {
   #post() {
     this.fsCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1); const q = this.fsQuad = new Mesh(new PlaneGeometry(2, 2)); q.frustumCulled = false; this.fsScene = new Scene(); this.fsScene.add(q);
     const type = this.hdr ? HalfFloatType : UnsignedByteType; const mk = (s) => new WebGLRenderTarget(4, 4, { type, samples: s, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: s > 0, generateMipmaps: false });
-    this.rt = mk(4); this.levels = [0, 1, 2, 3, 4].map(() => mk(0));
+    this.rt = mk(this.mobile ? 2 : 4); this.levels = (this.mobile ? [0, 1, 2] : [0, 1, 2, 3, 4]).map(() => mk(0));
     const sm = (frag, u, extra = {}) => new ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: 'varying vec2 vUv;\n' + frag, uniforms: u, depthTest: false, depthWrite: false, blending: NoBlending, ...extra });
     this.mDown = sm(`uniform sampler2D t; uniform vec2 px; uniform float first; uniform vec3 uAccent;
       vec3 s(vec2 o){ vec4 c = texture2D(t, vUv + o * px); if (first > .5) { c.rgb = min(c.rgb, vec3(12.)); float m = max(c.r, max(c.g, c.b)); float mn = min(c.r, min(c.g, c.b)); float sat = (m - mn) / max(m, 1e-4); float align = dot(c.rgb / max(length(c.rgb), 1e-4), normalize(uAccent)); float k = max(0., m - .86) * smoothstep(.28, .62, sat) * smoothstep(.55, .86, align); c.rgb *= k / max(m, 1e-4); } return c.rgb; }
@@ -84,10 +99,13 @@ export class Stage {
   #pass(mat, target) { this.fsQuad.material = mat; const r = this.renderer; r.setRenderTarget(target); r.render(this.fsScene, this.fsCam); }
 
   render() {
-    const r = this.renderer; r.autoClear = true; r.setRenderTarget(this.rt); r.render(this.scene, this.camera); r.shadowMap.autoUpdate = true;
+    const r = this.renderer;
+    if (this.shadowDirty) { r.shadowMap.needsUpdate = true; this.shadowDirty = false; }
+    r.autoClear = true; r.setRenderTarget(this.rt); r.render(this.scene, this.camera);
     r.autoClear = false; let src = this.rt; const L = this.levels, d = this.mDown.uniforms, u = this.mUp.uniforms;
     L.forEach((l, i) => { d.t.value = src.texture; d.px.value.set(.5 / l.width, .5 / l.height); d.first.value = i ? 0 : 1; this.#pass(this.mDown, l); src = l; });
-    for (let i = L.length - 1; i > 0; i--) { u.t.value = L[i].texture; u.px.value.set(.5 / L[i].width, .5 / L[i].height); u.k.value = [0, .95, .9, .85, .8][i]; this.#pass(this.mUp, L[i - 1]); }
+    const wts = [0, .95, .9, .85, .8];
+    for (let i = L.length - 1; i > 0; i--) { u.t.value = L[i].texture; u.px.value.set(.5 / L[i].width, .5 / L[i].height); u.k.value = wts[i] || .85; this.#pass(this.mUp, L[i - 1]); }
     const o = this.mOut.uniforms; o.t.value = this.rt.texture; o.b.value = L[0].texture; this.#pass(this.mOut, null); r.autoClear = true; this.onRender?.();
   }
   resize() {
@@ -189,6 +207,7 @@ export class Stage {
   place() {
     const v = this.view, y = v.yaw * Math.PI / 180, p = v.pitch * Math.PI / 180, c = this.camera; c.position.set(v.t.x + v.dist * Math.sin(y) * Math.cos(p), Math.max(.06, v.t.y + v.dist * Math.sin(p)), v.t.z + v.dist * Math.cos(y) * Math.cos(p)); c.lookAt(v.t); c.updateMatrixWorld();
     this.lightRig.rotation.y = y; this.lights.forEach((l) => l.target.position.copy(this.lightT));
+    if (Math.abs(y - this._shadowYaw) > 0.008) { this._shadowYaw = y; this.shadowDirty = true; }
   }
   /** Structure index under a canvas point: {part, side} or null. */
   pick(body, x, y) {

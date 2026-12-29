@@ -4,7 +4,7 @@ import { progressionOf } from '../data/progressions.js';
 import { MODALITIES, MODALITY_IDS, metaItems, modsTitle, muscleRoles, normMods } from '../data/modalities.js';
 import { MUSCLES, MUSCLE_IDS, GROUPS } from '../data/muscles.js';
 import { SOURCES } from '../data/sources.js';
-import { Workout, pause } from '../workout.js';
+import { Workout, pause, shortDur } from '../workout.js';
 import { Cloud } from '../cloud.js';
 import { EXAMPLES, comboOf, keyOf, weigh } from '../combo.js';
 import { GEAR, gearOf } from '../data/gear.js';
@@ -180,18 +180,18 @@ export function exercise(id, { href, name, list, sel }) {
   }
 
   const doseLabel = mod === 'iso' ? 'Sets × hold' : mod === 'plyo' ? 'Sets × contacts' : mod === 'mobility' ? 'Sets × hold / reps' : mod === 'stab' ? 'Sets × work' : 'Sets × reps';
-  const progHtml = hasProg
-    ? `<div class="prog-row${easier && harder ? ' both' : ''}">${easier ? `<a class="prog-link is-easier" href="#/exercise/${easier}" data-ex="${easier}"><span class="prog-lbl">← Easier</span><b class="prog-name">${esc(EXERCISES[easier].name)}</b></a>` : ''}${harder ? `<a class="prog-link is-harder" href="#/exercise/${harder}" data-ex="${harder}"><span class="prog-lbl">Harder →</span><b class="prog-name">${esc(EXERCISES[harder].name)}</b></a>` : ''}</div>`
+  const progStrip = hasProg
+    ? `<nav class="prog-strip${easier && harder ? ' both' : ''}" aria-label="Exercise progression">${easier ? `<a class="prog-item is-easier" href="#/exercise/${easier}" data-ex="${easier}"><span class="prog-lbl">← Easier</span><b class="prog-name">${esc(EXERCISES[easier].name)}</b></a>` : ''}${harder ? `<a class="prog-item is-harder" href="#/exercise/${harder}" data-ex="${harder}"><span class="prog-lbl">Harder →</span><b class="prog-name">${esc(EXERCISES[harder].name)}</b></a>` : ''}</nav>`
     : '';
   const simHtml = kin.length ? `<div class="chips">${kin.map((x) => `<a class="chip" href="#/exercise/${x}" data-ex="${x}">${esc(EXERCISES[x].name)}</a>`).join('')}</div>` : '';
-  const simTitle = hasProg && kin.length ? 'Similar &amp; progression' : hasProg ? 'Progression' : 'Similar exercises';
   return `<div class="nav"><a class="crumb" href="${href}">${icon('back')}${esc(name)}</a>${at}</div>
     <h1 tabindex="-1">${esc(e.name)}</h1><div class="sub"><p class="meta">${esc(e.gear)} · ${modDot(mod)}</p><button type="button" class="btn" data-act="add" aria-pressed="${Workout.has(id)}">${addLabel(id)}</button></div>
     ${specHtml}
     ${muscleSec}
     <div class="sec"><h2>Posture</h2></div>
     <ol class="cues">${e.cues.map((c, n) => `<li><button type="button" data-cue="${n + 1}"><b>${n + 1}</b><span>${esc(c.text)}</span></button></li>`).join('')}</ol>
-    <div class="folds">${fold('Common mistakes', `<ul class="bad">${e.mistakes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}${fold('Sets and rest', `<dl><div><dt>${doseLabel}</dt><dd>${esc(e.dose)}</dd></div><div><dt>Rest</dt><dd>${esc(e.rest)}</dd></div></dl>`)}${fold('Why it works', `<p>${esc(e.why)}</p>`)}${hasProg || kin.length ? fold(simTitle, `${progHtml}${simHtml}`) : ''}</div>`;
+    ${progStrip}
+    <div class="folds">${fold('Common mistakes', `<ul class="bad">${e.mistakes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}${fold('Sets and rest', `<dl><div><dt>${doseLabel}</dt><dd>${esc(e.dose)}</dd></div><div><dt>Rest</dt><dd>${esc(e.rest)}</dd></div></dl>`)}${fold('Why it works', `<p>${esc(e.why)}</p>`)}${kin.length ? fold('Similar exercises', simHtml) : ''}</div>`;
 }
 
 const fit = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]+/g, ' ');
@@ -208,9 +208,16 @@ const AKA = {
   'heel-elevated-squat': 'cyclist squat', thruster: 'squat to press', 'deficit-split-squat': 'lunge ffe', 'lateral-lunge': 'side lunge', 'cossack-squat': 'side squat', 'b-stance-rdl': 'kickstand staggered', 'b-stance-hip-thrust': 'kickstand staggered', 'high-foot-leg-press': 'glutes', 'glute-ham-raise': 'ghr ghd', 'glute-back-extension': 'hyperextension', 'reverse-hyper': 'reverse hyper',
   'banded-side-walk': 'monster lateral band walk', 'sled-push': 'prowler', 'standing-cable-leg-curl': 'hamstring curl', 'single-leg-seated-curl': 'hamstring curl', 'kettlebell-shin-raise': 'tibialis raise', 'seated-shin-raise': 'tibialis raise', 'landmine-rotation': 'landmine twist rainbow', 'cable-rotation': 'twist', 'heel-taps': 'heel touches', 'side-bend-45': 'oblique hyperextension', 'side-plank-dips': 'hip dips',
 };
-const words = (e) => fit(`${e.name} ${e.gear} ${e.cat} ${MODALITIES[e.mod || 'strength']?.label || ''} ${e.top.slice(0, 3).map(([m]) => `${MUSCLES[m].name} ${MUSCLES[m].group}`).join(' ')} ${AKA[e.id] || ''} ${/pull-up|chin-up/.test(e.id) ? 'pullup chinup' : ''} ${/push-up/.test(e.id) ? 'pushup press-up' : ''} ${/sit-up/.test(e.id) ? 'situp' : ''} ${/rdl/.test(e.id) ? 'rdl' : ''}`);
+const tagText = (e) => (Array.isArray(e.tags) ? e.tags.join(' ') : typeof e.tags === 'string' ? e.tags : '');
+const words = (e) => fit(`${e.name} ${e.gear} ${e.cat} ${MODALITIES[e.mod || 'strength']?.label || ''} ${e.top.slice(0, 3).map(([m]) => `${MUSCLES[m].name} ${MUSCLES[m].group}`).join(' ')} ${tagText(e)} ${AKA[e.id] || ''} ${/pull-up|chin-up/.test(e.id) ? 'pullup chinup' : ''} ${/push-up/.test(e.id) ? 'pushup press-up' : ''} ${/sit-up/.test(e.id) ? 'situp' : ''} ${/rdl/.test(e.id) ? 'rdl' : ''}`);
 
-/** Every word typed has to match the start of a word in name, equipment, muscle or other names. */
+const RESCUE_NAME = { strength: 'Strength', plyo: 'Plyo', stab: 'Stabilization', iso: 'Isometrics', mobility: 'Mobility' };
+const modJoin = (ms) => {
+  const arr = ms.map((m) => RESCUE_NAME[m] || MODALITIES[m]?.label || m);
+  return arr.length > 1 ? `${arr.slice(0, -1).join(', ')} & ${arr.at(-1)}` : arr[0] || '';
+};
+
+/** Every word typed has to match the start of a word in name, equipment, muscle, clinical tags or other names. */
 export function find(q, gear, mods = ['strength']) {
   const active = normMods(mods), w = fit(q).split(' ').filter(Boolean);
   return Object.values(EXERCISES).filter((e) => active.includes(e.mod || 'strength') && (!gear || gear === 'All' || gearOf(e) === gear) && w.every((x) => ` ${words(e)}`.includes(` ${x}`)));
@@ -219,16 +226,30 @@ export function find(q, gear, mods = ['strength']) {
 export function library(q = '', gear = 'All', mods = ['strength']) {
   const active = normMods(mods), multi = active.length > 1, all = active.length === MODALITY_IDS.length;
   const title = all ? 'All exercises' : multi ? 'Exercises' : `${MODALITIES[active[0]].label} exercises`;
-  return `<h1 tabindex="-1">${esc(title)}</h1><label class="find">${icon('find')}<input type="search" id="q" placeholder="Name, muscle or equipment" value="${esc(q)}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises" /></label>
+  return `<h1 tabindex="-1">${esc(title)}</h1><label class="find">${icon('find')}<input type="search" id="q" placeholder="Name, muscle, tag or equipment" value="${esc(q)}" autocomplete="off" enterkeyhint="search" aria-label="Search exercises" /></label>
     <div class="chips scrollx" role="group" aria-label="Equipment">${Object.keys(GEAR).map((g) => `<button type="button" class="chip" data-gear="${g}" aria-pressed="${g === gear}">${g}</button>`).join('')}</div><div id="hits">${hits(q, gear, active)}</div>`;
 }
 
 export function hits(q, gear, mods = ['strength']) {
   const active = normMods(mods), multi = active.length > 1, list = find(q, gear, active);
-  if (!list.length) return `<p class="none">No exercises found${q ? ` for “${esc(q)}”` : ''}. Try another search or adjust the modality filters above.</p>`;
+  const query = (q || '').trim();
+  const otherMods = MODALITY_IDS.filter((m) => !active.includes(m));
+  const extra = query && otherMods.length ? find(query, gear, otherMods) : [];
+  const hitMods = extra.length ? otherMods.filter((m) => extra.some((e) => (e.mod || 'strength') === m)) : [];
+  const modLabel = hitMods.length ? modJoin(hitMods) : '';
+
+  if (!list.length) {
+    if (extra.length) {
+      return `<p class="none">No exercises found for “${esc(query)}” in ${esc(modsTitle(active))}.</p><button type="button" class="rescue" data-rescue-mods="${hitMods.join('+')}"><span><b>${extra.length}</b> ${extra.length === 1 ? 'match' : 'matches'} in ${esc(modLabel)}</span><em>Show ${hitMods.length > 1 ? 'all' : esc(modLabel)} →</em></button>`;
+    }
+    return `<p class="none">No exercises found${query ? ` for “${esc(query)}”` : ''}. Try another search or adjust the modality filters above.</p>`;
+  }
   const by = new Map(GROUPS.map((g) => [g, []])); for (const e of list) by.get(MUSCLES[e.top[0][0]].group).push(e);
   const countLbl = multi ? `${list.length} exercise${list.length > 1 ? 's' : ''} · ${esc(modsTitle(active, { short: true }))}` : `${list.length} ${esc(MODALITIES[active[0]].label.toLowerCase())} exercise${list.length > 1 ? 's' : ''}`;
-  return `<p class="n">${countLbl}</p>` + [...by].filter(([, l]) => l.length).map(([g, l]) => `<section class="grp"><h2>${esc(g)}</h2><ul class="lib">${l.sort((a, b) => b.top[0][1] - a.top[0][1]).map((e) => `<li><a href="#/exercise/${e.id}" data-ex="${e.id}"><b>${esc(e.name)}</b><small>${esc(MUSCLES[e.top[0][0]].name)} · ${esc(e.gear)}${multi ? ` · ${modDot(e.mod)}` : ''}</small></a></li>`).join('')}</ul></section>`).join('');
+  const rescueMore = extra.length
+    ? `<button type="button" class="rescue is-more" data-rescue-mods="${hitMods.join('+')}"><span><b>+${extra.length}</b> more in ${esc(modLabel)}</span><em>Show →</em></button>`
+    : '';
+  return `<p class="n">${countLbl}</p>${rescueMore}` + [...by].filter(([, l]) => l.length).map(([g, l]) => `<section class="grp"><h2>${esc(g)}</h2><ul class="lib">${l.sort((a, b) => b.top[0][1] - a.top[0][1]).map((e) => `<li><a href="#/exercise/${e.id}" data-ex="${e.id}"><b>${esc(e.name)}</b><small>${esc(MUSCLES[e.top[0][0]].name)} · ${esc(e.gear)}${multi ? ` · ${modDot(e.mod)}` : ''}</small></a></li>`).join('')}</ul></section>`).join('');
 }
 
 /** “8–12 reps”, “12–20 reps / side”, “20–60 s”. */
@@ -295,28 +316,43 @@ export function workout(opts = {}) {
   }
   const n = p.reduce((s, x) => s + x.sets, 0), stats = Workout.stats(), parted = p.some((x) => x.part);
   const mixed = new Set(p.map((x) => EXERCISES[x.id]?.mod || 'strength')).size > 1;
-  const row = ({ id, sets, rest }) => {
+  const row = ({ id, sets, rest, _idx }) => {
     const e = EXERCISES[id], mod = e.mod || 'strength';
     const spec = Workout.timerSpec(id, rest);
     const doneCount = Workout.doneSets(id).length, allDone = doneCount >= sets;
     const dots = Array.from({ length: sets }, (_, i) => `<button type="button" class="set-dot" data-set-dot="${id}:${i}" data-tm="${mod}" aria-pressed="${Workout.isSetDone(id, i)}" aria-label="Set ${i + 1} of ${sets} for ${esc(e.name)}">${i + 1}</button>`).join('');
+    const restLbl = spec.restLabel || shortDur(spec.restSeconds);
+    const holdLbl = spec.holdLabel || shortDur(spec.holdSeconds);
     const holdBtn = spec.mode === 'hold'
-      ? `<button type="button" class="hold-btn" data-start-hold="${id}" data-tm="${mod}" aria-label="Start ${spec.holdSeconds}s hold timer for ${esc(e.name)}">${icon('timer')}<span>${spec.holdSeconds}s</span></button>`
+      ? `<button type="button" class="hold-btn" data-start-hold="${id}" data-tm="${mod}" aria-label="Start ${holdLbl} hold timer for ${esc(e.name)}">${icon('timer')}<span>Hold ${holdLbl}</span></button>`
       : '';
-    return `<li data-id="${id}"${allDone ? ' class="is-done"' : ''}><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}${mixed ? ` · ${modDot(e.mod)}` : ''}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><button type="button" class="rm" data-act="rm" aria-label="Remove ${esc(e.name)}">${icon('x')}</button><div class="set-track"><div class="set-dots" role="group" aria-label="Completed sets for ${esc(e.name)}">${dots}</div>${holdBtn}</div></li>`;
+    const restBtn = `<button type="button" class="rest-btn" data-start-rest="${id}" data-tm="${mod}" aria-label="Start ${restLbl} rest timer for ${esc(e.name)}">${spec.mode === 'hold' ? '' : icon('timer')}<span>Rest ${restLbl}</span></button>`;
+    const acts = `<div class="row-acts">
+      <button type="button" class="row-ico" data-wmove="${id}:-1" aria-label="Move ${esc(e.name)} up" title="Move up"${_idx === 0 ? ' disabled' : ''}>${icon('up')}</button>
+      <button type="button" class="row-ico" data-wmove="${id}:1" aria-label="Move ${esc(e.name)} down" title="Move down"${_idx === p.length - 1 ? ' disabled' : ''}>${icon('down')}</button>
+      <button type="button" class="row-ico" data-wswap="${id}" aria-label="Swap ${esc(e.name)} for an alternative" title="Swap exercise">${icon('swap')}</button>
+      <button type="button" class="row-ico is-rm" data-act="rm" aria-label="Remove ${esc(e.name)}" title="Remove">${icon('x')}</button>
+    </div>`;
+    return `<li data-id="${id}"${allDone ? ' class="is-done"' : ''}><a href="#/exercise/${id}" data-ex="${id}"><b>${esc(e.name)}</b><small>${esc(reps(id))} · rest ${rest ? pause(rest) : esc(e.rest)}${mixed ? ` · ${modDot(e.mod)}` : ''}</small></a><span class="step"><button type="button" data-sets="-1" aria-label="One set less of ${esc(e.name)}"${sets < 2 ? ' disabled' : ''}>${icon('min')}</button><b>${sets}<small>set${sets > 1 ? 's' : ''}</small></b><button type="button" data-sets="1" aria-label="One set more of ${esc(e.name)}"${sets > 11 ? ' disabled' : ''}>${icon('plus')}</button></span><div class="set-track"><div class="set-dots" role="group" aria-label="Completed sets for ${esc(e.name)}">${dots}</div><div class="row-ctrl"><div class="row-timers">${holdBtn}${restBtn}</div>${acts}</div></div></li>`;
   };
-  const blocks = []; for (const x of p) { if (!blocks.length || (x.part || '') !== blocks.at(-1).part) blocks.push({ part: x.part || '', list: [] }); blocks.at(-1).list.push(x); }
+  const blocks = [];
+  p.forEach((x, idx) => {
+    if (!blocks.length || (x.part || '') !== blocks.at(-1).part) blocks.push({ part: x.part || '', list: [] });
+    blocks.at(-1).list.push({ ...x, _idx: idx });
+  });
   const saveOpen = Cloud.signedIn && !!opts.saveOpen;
   const saveForm = saveOpen
     ? `<form class="cloud-save-form" id="cloud-save-form"><input type="text" name="title" maxlength="80" required autocomplete="off" placeholder="Workout name" value="${esc(opts.saveTitle || `${Workout.minutes()} min workout`)}" aria-label="Workout name" /><div class="cloud-save-acts"><button type="submit" class="btn"${opts.saving ? ' disabled' : ''}>${opts.saving ? 'Saving…' : 'Save workout'}</button><button type="button" class="btn ghost" data-act="cloud-save-cancel">Cancel</button></div>${opts.saveError ? `<p class="auth-msg is-err" role="alert">${esc(opts.saveError)}</p>` : ''}</form>`
     : '';
-  return `<div class="head"><h1 tabindex="-1">Your workout</h1><div class="head-acts">${acctChip()}<a class="chip" href="#/build">${icon('plus')}Build new</a></div></div><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets, about ${Workout.minutes()} min.</p>
+  const hide3d = !!opts.hide3d;
+  const mapToggle = `<button type="button" class="map-toggle" data-act="toggle-3d" aria-pressed="${hide3d}">${icon('body')}<span>${hide3d ? 'Show map' : 'Hide 3D'}</span></button>`;
+  return `<div class="head"><h1 tabindex="-1">Your workout</h1><div class="head-acts">${acctChip()}<a class="chip" href="#/build">${icon('plus')}Build new</a></div></div><div class="wsub"><p class="lead">${p.length} exercise${p.length > 1 ? 's' : ''}, ${n} sets, about ${Workout.minutes()} min.</p>${mapToggle}</div>
     ${inbox}
     ${loadCards(stats, false)}
-    ${blocks.map(({ part, list }) => `<section class="part">${parted ? `<h2>${esc(part || 'Added')}</h2>` : ''}<ul class="plan">${list.map(row).join('')}</ul></section>`).join('')}
+    ${blocks.map(({ part, list }) => `<section class="part">${parted ? `<h2>${esc(part || 'Added')}</h2>` : ''}<ul class="plan work-plan">${list.map(row).join('')}</ul></section>`).join('')}
     <div class="row"><button type="button" class="btn" data-act="copy">Copy as text</button>${Cloud.signedIn ? `<button type="button" class="btn ghost" data-act="cloud-save-open" aria-expanded="${saveOpen}">Save</button>` : ''}<button type="button" class="btn ghost" data-act="clear">Clear</button>${Workout.hasProgress() ? '<button type="button" class="link reset-prog" data-act="reset-prog">Reset progress</button>' : ''}</div>
     ${saveForm}
-    <div class="folds">${fold('Total load per muscle', volume(stats.volume, stats.muscleLoad))}${savedFoldHtml()}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
+    <div class="folds">${fold('<span>Total load per muscle<small class="fold-hint">Tap a muscle to spotlight</small></span>', volume(stats.volume, stats.muscleLoad, opts.heatFocus))}${savedFoldHtml()}${fold('Start from a plan', `<p>This replaces the list above.</p>${tpl}`)}</div>`;
 }
 
 const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.33-1.58-5.04-3.7H.96v2.33A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.96 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3-2.33Z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3 2.33C4.67 5.16 6.66 3.58 9 3.58Z"/></svg>`;
@@ -339,7 +375,7 @@ export function authDialog({ emailSent = '', freshToken = '', error = '', busy =
     <section class="auth-sec">
       <h3>Antigravity AI Sync</h3>
       <p class="auth-sub">Generate a sync key so Antigravity MCP can push tailored workouts straight into your AI Inbox.</p>
-      ${freshToken ? `<div class="token-box"><p class="token-warn">Copy this key now — it is only shown once.</p><code class="token-val">${esc(freshToken)}</code><div class="token-acts"><button type="button" class="btn" data-auth="copy-token">Copy key</button></div><p class="fine">Save in <code>~/.gemini/config/kinetic-atlas-sync.json</code>.</p></div>` : ''}
+      ${freshToken ? `<div class="token-box"><p class="token-warn">Copy this key now — it is only shown once.</p><code class="token-val">${esc(freshToken)}</code><div class="token-acts"><button type="button" class="btn" data-auth="copy-token">Copy key</button><button type="button" class="btn ghost" data-auth="copy-json">Copy config JSON</button></div><p class="fine">Save in <code>~/.gemini/config/kinetic-atlas-sync.json</code>.</p></div>` : ''}
       <button type="button" class="btn ghost wide" data-auth="gen-token"${busy ? ' disabled' : ''}>${busy ? 'Generating…' : 'Generate AI sync key'}</button>
       ${error ? `<p class="auth-msg is-err" role="alert">${esc(error)}</p>` : ''}
       ${Cloud.tokens.length ? `<ul class="token-list">${Cloud.tokens.map((t) => `<li class="token-row"><div><b>${esc(t.label || 'Antigravity MCP')}</b><small>${t.last_used_at ? `Last used ${esc(fmtDate(t.last_used_at))}` : `Created ${esc(fmtDate(t.created_at))}`}</small></div><button type="button" class="link token-rev" data-auth-revoke="${esc(t.id)}">Revoke</button></li>`).join('')}</ul>` : ''}

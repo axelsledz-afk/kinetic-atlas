@@ -1,5 +1,6 @@
 /** The visitor's own plan and set progress: kept in this browser only. */
-import { EXERCISES, TEMPLATES } from './data/exercises.js';
+import { EXERCISES, TEMPLATES, similar } from './data/exercises.js';
+import { gearOf } from './data/gear.js';
 import { MODALITIES } from './data/modalities.js';
 import { facts, loadSummary, minutes, warmUp } from './plan.js';
 
@@ -9,9 +10,17 @@ const DONE_KEY = 'kinetic_atlas_done_v1';
 let plan = read();
 let done = readDone(plan);
 const subs = new Set();
+const swapSeen = new Map();
 
 /** Seconds as people say them. */
 export const pause = (s) => (s < 120 ? `${s} s` : `${+(s / 60).toFixed(1)} min`);
+/** Compact duration label for timer pills: 45s, 60s, 90s, 2m, 2m30, 3m. */
+export const shortDur = (s) => {
+  const sec = Math.max(0, Math.round(s));
+  if (sec < 120) return `${sec}s`;
+  const m = Math.floor(sec / 60), r = sec % 60;
+  return r ? `${m}m${String(r).padStart(2, '0')}` : `${m}m`;
+};
 
 /** Format prescription cleanly for any modality (reps, contacts, seconds, distance). */
 const doseLabel = (id) => {
@@ -102,8 +111,66 @@ export const Workout = {
   move(id, d) {
     const i = plan.findIndex((x) => x.id === id), j = i + d;
     if (i < 0 || j < 0 || j >= plan.length) return;
+    const partI = plan[i].part, partJ = plan[j].part;
     [plan[i], plan[j]] = [plan[j], plan[i]];
+    if (partI !== partJ) {
+      if (partI) plan[i].part = partI; else delete plan[i].part;
+      if (partJ) plan[j].part = partJ; else delete plan[j].part;
+    }
     save();
+  },
+  /** Swap exercise `id` in place for the strongest same-muscle, same-modality substitute not already in the workout. */
+  swap(id) {
+    const idx = plan.findIndex((x) => x.id === id);
+    if (idx < 0) return null;
+    const cur = plan[idx], oldEx = EXERCISES[id];
+    if (!oldEx) return null;
+    const used = new Set(plan.map((x) => x.id));
+    const oldMod = oldEx.mod || 'strength';
+    const oldGear = gearOf(oldEx);
+    const prim = oldEx.top[0]?.[0];
+    const focus = oldEx.top.slice(0, 4);
+    const kin = new Set(similar(id));
+    const hist = swapSeen.get(id) || [id];
+
+    const scoreCandidate = (e, penalizeSeen) => {
+      let s = 0;
+      for (const [m, v] of focus) {
+        const ev = e.load[m] || 0;
+        if (ev > 0) s += Math.min(ev, v) * (v / 100);
+      }
+      if (prim && e.top[0]?.[0] === prim) s += 26;
+      if (kin.has(e.id)) s += 34;
+      if (gearOf(e) !== oldGear) s += 5;
+      if (penalizeSeen && hist.includes(e.id)) s -= 90;
+      return s;
+    };
+
+    const sameMod = Object.values(EXERCISES).filter((e) => !used.has(e.id) && (e.mod || 'strength') === oldMod);
+    const pool = sameMod.length ? sameMod : Object.values(EXERCISES).filter((e) => !used.has(e.id));
+    if (!pool.length) return null;
+
+    let ranked = pool.map((e) => [scoreCandidate(e, true), e]).sort((a, b) => b[0] - a[0]);
+    if (ranked[0][0] <= 10) {
+      ranked = pool.map((e) => [scoreCandidate(e, false), e]).sort((a, b) => b[0] - a[0]);
+    }
+    const best = ranked[0]?.[1];
+    if (!best) return null;
+
+    const oldPlan = clonePlan(plan), oldDone = cloneDone(done);
+    const nextItem = { id: best.id, sets: cur.sets };
+    if (cur.part) nextItem.part = cur.part;
+    plan[idx] = nextItem;
+    delete done[id];
+
+    const nextHist = [...new Set([...hist, best.id])].slice(-8);
+    swapSeen.set(best.id, nextHist);
+    save();
+    return {
+      from: id,
+      to: best.id,
+      undo: () => { plan = oldPlan; done = oldDone; save(); },
+    };
   },
   clear() {
     const oldPlan = clonePlan(plan), oldDone = cloneDone(done);
@@ -178,6 +245,15 @@ export const Workout = {
   hasProgress() {
     return plan.some((item) => (done[item.id]?.length || 0) > 0);
   },
+  /** Aggregate set completion across the entire workout. */
+  progress() {
+    let completed = 0, total = 0;
+    for (const item of plan) {
+      total += item.sets;
+      completed += done[item.id]?.length || 0;
+    }
+    return { completed, total, complete: total > 0 && completed >= total };
+  },
   /** Clear all checked sets across the workout. Returns an undo function. */
   resetProgress() {
     const oldDone = cloneDone(done);
@@ -196,13 +272,20 @@ export const Workout = {
     const mod = e.mod || 'strength';
     const mode = (mod === 'iso' || mod === 'mobility' || (mod === 'stab' && (e.liveMode === 'static' || hasSecReps))) ? 'hold' : 'rest';
 
-    const hasCustom = Number.isFinite(customRest) && customRest >= 30 && customRest <= 600;
+    const hasCustom = Number.isFinite(customRest) && customRest >= 15 && customRest <= 600;
     let restSeconds = 90;
     if (hasCustom) {
       restSeconds = Math.round(customRest);
     } else if (Array.isArray(f.rest) && f.rest.length === 2 && Number.isFinite(f.rest[0])) {
       const mid = (f.rest[0] + f.rest[1]) / 2;
-      restSeconds = Math.min(300, Math.max(30, Math.round(mid / 5) * 5));
+      restSeconds = Math.min(600, Math.max(15, Math.round(mid / 5) * 5));
+    } else if (typeof e.rest === 'string') {
+      const nums = e.rest.match(/\d+(?:\.\d+)?/g);
+      if (nums?.length) {
+        const mult = /min/i.test(e.rest) ? 60 : 1;
+        const lo = Number(nums[0]) * mult, hi = (nums.length > 1 ? Number(nums[1]) : Number(nums[0])) * mult;
+        restSeconds = Math.min(600, Math.max(15, Math.round(((lo + hi) / 2) / 5) * 5));
+      }
     }
 
     let holdSeconds = mod === 'mobility' ? 30 : 40;
@@ -223,6 +306,8 @@ export const Workout = {
       seconds,
       restSeconds,
       holdSeconds,
+      restLabel: shortDur(restSeconds),
+      holdLabel: shortDur(holdSeconds),
       prepDefault: mode === 'hold',
     };
   },

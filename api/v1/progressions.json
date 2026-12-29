@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0.0",
-    "count": 561
+    "count": 622
   },
   "progressions": {
     "knee-push-up": {
@@ -2247,6 +2247,250 @@
     "band-neck-extension": {
       "easier": "stab-band-neck-control",
       "harder": "neck-extension"
+    },
+    "plyo-db-jump-squat": {
+      "easier": "plyo-countermovement-jump",
+      "harder": "plyo-trap-bar-jump"
+    },
+    "plyo-trap-bar-jump": {
+      "easier": "plyo-db-jump-squat",
+      "harder": "plyo-depth-jump"
+    },
+    "plyo-sl-altitude-drop": {
+      "easier": "plyo-box-jump",
+      "harder": "plyo-sl-box-jump"
+    },
+    "plyo-sl-box-jump": {
+      "easier": "plyo-sl-altitude-drop",
+      "harder": "plyo-single-leg-broad-jump"
+    },
+    "plyo-sl-bridge-hop": {
+      "easier": "single-leg-glute-bridge",
+      "harder": "plyo-single-leg-broad-jump"
+    },
+    "plyo-medball-back-throw": {
+      "easier": "plyo-medball-scoop-toss",
+      "harder": "plyo-high-pull-shrug"
+    },
+    "plyo-supine-medball-throw": {
+      "easier": "plyo-medball-chest-pass",
+      "harder": "plyo-clap-pushup"
+    },
+    "plyo-medball-rotary-sit-toss": {
+      "easier": "v-up",
+      "harder": "plyo-explosive-vup"
+    },
+    "stab-mcgill-curlup": {
+      "easier": "dead-bug",
+      "harder": "stab-dead-bug"
+    },
+    "stab-single-arm-cable-press": {
+      "easier": "standing-cable-press",
+      "harder": "stab-single-arm-db-bench"
+    },
+    "stab-suspension-y-fly": {
+      "easier": "stab-prone-ytw-control",
+      "harder": "suspension-face-pull"
+    },
+    "stab-suspension-fallout": {
+      "easier": "stab-stir-the-pot",
+      "harder": "standing-ab-wheel-rollout"
+    },
+    "stab-ball-hamstring-curl": {
+      "easier": "stab-hamstring-walkout",
+      "harder": "stab-slider-hamstring-control"
+    },
+    "stab-kb-halo-kneel": {
+      "easier": "mob-shoulder-cars",
+      "harder": "stab-bottoms-up-kb-press"
+    },
+    "stab-single-arm-floor-press": {
+      "easier": "db-floor-press",
+      "harder": "stab-single-arm-db-bench"
+    },
+    "stab-sl-cable-row": {
+      "easier": "stab-staggered-single-row",
+      "harder": "stab-renegade-row"
+    },
+    "iso-pin-back-squat": {
+      "easier": "iso-spanish-squat",
+      "harder": "iso-imtp-shrug-hold"
+    },
+    "iso-overcoming-barbell-row": {
+      "easier": "iso-mid-trap-row-hold",
+      "harder": "iso-imtp-shrug-hold"
+    },
+    "iso-inverted-row-hold": {
+      "easier": "inverted-row",
+      "harder": "iso-flexed-arm-hang"
+    },
+    "iso-overcoming-biceps-curl": {
+      "easier": "iso-biceps-90-hold",
+      "harder": "iso-flexed-arm-hang"
+    },
+    "iso-prone-t-hold": {
+      "easier": "reverse-pec-deck",
+      "harder": "iso-prone-y-hold"
+    },
+    "iso-wall-serratus-push": {
+      "easier": "push-up-plus",
+      "harder": "iso-serratus-protract-hold"
+    },
+    "iso-deficit-calf-stretch-hold": {
+      "easier": "iso-achilles-standing-hold",
+      "harder": "iso-achilles-wall-push"
+    },
+    "iso-heel-dig-hamstring": {
+      "easier": null,
+      "harder": "iso-hamstring-bridge-hold"
+    },
+    "mob-banded-ankle-glide": {
+      "easier": "mob-soleus-wall-drive",
+      "harder": "mob-ankle-pails-rails"
+    },
+    "mob-banded-hip-distraction": {
+      "easier": "mob-90-90-hip-switches",
+      "harder": "mob-active-pigeon-liftoff"
+    },
+    "mob-goblet-squat-pry": {
+      "easier": "mob-deep-squat-pry",
+      "harder": "mob-cossack-shift"
+    },
+    "mob-hamstring-pails-rails": {
+      "easier": "mob-supine-active-leg-lower",
+      "harder": "mob-jefferson-curl"
+    },
+    "mob-reverse-tabletop-bridge": {
+      "easier": "mob-wall-biceps-opener",
+      "harder": "mob-crab-thoracic-reach"
+    },
+    "mob-db-pullover-opener": {
+      "easier": "mob-bench-lat-opener",
+      "harder": "mob-butchers-block-stretch"
+    },
+    "mob-90-90-er-pails": {
+      "easier": "mob-wall-angel-glide",
+      "harder": "mob-prone-swimmer-hover"
+    },
+    "mob-big-toe-kneeling-rock": {
+      "easier": "mob-ankle-cars",
+      "harder": "mob-kneeling-tibialis-rock"
+    },
+    "barbell-floor-press": {
+      "easier": "db-floor-press",
+      "harder": "barbell-bench-press"
+    },
+    "jm-press": {
+      "easier": "close-grip-bench",
+      "harder": "skull-crusher"
+    },
+    "ring-dip": {
+      "easier": "weighted-chest-dip",
+      "harder": "plyo-plyo-dip-pop"
+    },
+    "single-arm-incline-db-press": {
+      "easier": "incline-db-press",
+      "harder": "stab-single-arm-db-bench"
+    },
+    "half-kneeling-db-ohp": {
+      "easier": "seated-db-ohp",
+      "harder": "kettlebell-press"
+    },
+    "scapular-dip": {
+      "easier": "push-up-plus",
+      "harder": "assisted-dip"
+    },
+    "cable-internal-rotation-90": {
+      "easier": "cable-internal-rotation",
+      "harder": "iso-cuff-ir-hold"
+    },
+    "band-external-rotation": {
+      "easier": null,
+      "harder": "cable-external-rotation"
+    },
+    "weighted-chin-up": {
+      "easier": "chin-up",
+      "harder": "plyo-explosive-pullup"
+    },
+    "machine-pullover": {
+      "easier": "straight-arm-pulldown",
+      "harder": "db-pullover"
+    },
+    "single-arm-cable-rear-delt": {
+      "easier": "reverse-pec-deck",
+      "harder": "cable-rear-delt-fly"
+    },
+    "powell-raise": {
+      "easier": "incline-reverse-fly",
+      "harder": "bent-over-reverse-fly"
+    },
+    "prone-trap-3-raise": {
+      "easier": "stab-scap-wall-slide",
+      "harder": "incline-y-raise"
+    },
+    "hang-power-clean": {
+      "easier": "kettlebell-high-pull",
+      "harder": "plyo-high-pull-shrug"
+    },
+    "overhead-barbell-shrug": {
+      "easier": "barbell-shrug",
+      "harder": "overhead-carry"
+    },
+    "towel-pull-up": {
+      "easier": "pull-up",
+      "harder": "weighted-pull-up"
+    },
+    "reverse-sled-drag": {
+      "easier": "walking-lunge",
+      "harder": "sled-push"
+    },
+    "seated-db-tibialis-raise": {
+      "easier": "standing-tib-raise",
+      "harder": "tib-bar-raise"
+    },
+    "banded-tke": {
+      "easier": "wall-sit",
+      "harder": "poliquin-step-up"
+    },
+    "double-kb-front-squat": {
+      "easier": "goblet-squat",
+      "harder": "barbell-front-squat"
+    },
+    "barbell-overhead-squat": {
+      "easier": "barbell-front-squat",
+      "harder": "pistol-squat"
+    },
+    "skater-squat": {
+      "easier": "bulgarian-split-squat",
+      "harder": "pistol-squat"
+    },
+    "standing-barbell-calf-raise": {
+      "easier": "standing-db-calf-raise",
+      "harder": "standing-calf-raise"
+    },
+    "single-leg-seated-calf-raise": {
+      "easier": "seated-calf-raise",
+      "harder": "iso-soleus-seated-hold"
+    },
+    "ghd-sit-up": {
+      "easier": "decline-sit-up",
+      "harder": "v-up"
+    },
+    "half-kneeling-cable-lift": {
+      "easier": "cable-pallof-press",
+      "harder": "low-high-woodchop"
+    },
+    "suitcase-deadlift": {
+      "easier": "kettlebell-deadlift",
+      "harder": "conventional-deadlift"
+    },
+    "band-lateral-neck": {
+      "easier": "stab-band-neck-control",
+      "harder": "neck-side-machine"
+    },
+    "plate-pinch-carry": {
+      "easier": "farmers-walk",
+      "harder": "dead-hang"
     }
   }
 }
