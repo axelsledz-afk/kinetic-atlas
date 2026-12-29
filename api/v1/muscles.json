@@ -216,10 +216,10 @@
           "single-arm-incline-db-press",
           "machine-incline-press",
           "incline-cable-fly",
+          "kneeling-landmine-chest-press",
           "low-to-high-cable-fly",
           "incline-db-fly",
-          "reverse-grip-bench",
-          "decline-push-up"
+          "reverse-grip-bench"
         ],
         "plyo": [
           "plyo-incline-pushup",
@@ -227,6 +227,7 @@
           "plyo-supine-medball-throw",
           "plyo-landmine-punch-throw",
           "plyo-medball-overhead-throw",
+          "plyo-half-kneeling-mb-pass",
           "plyo-clap-pushup",
           "plyo-push-press-speed"
         ],
@@ -256,7 +257,7 @@
           "mob-wall-angel-glide",
           "mob-kneeling-wall-windmill",
           "mob-thoracic-open-book",
-          "mob-thoracic-bench-extension"
+          "mob-prayer-thoracic-opener"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/upper-chest"
@@ -285,9 +286,9 @@
           "ring-dip",
           "seated-cable-fly",
           "weighted-chest-dip",
+          "ring-chest-fly",
           "cable-crossover",
-          "decline-bench-press",
-          "weighted-push-up"
+          "decline-bench-press"
         ],
         "plyo": [
           "plyo-clap-pushup",
@@ -295,7 +296,8 @@
           "plyo-medball-chest-pass",
           "plyo-incline-pushup",
           "plyo-plyo-dip-pop",
-          "plyo-landmine-punch-throw"
+          "plyo-landmine-punch-throw",
+          "plyo-half-kneeling-mb-pass"
         ],
         "stab": [
           "stab-suspension-pushup",
@@ -325,7 +327,7 @@
           "mob-90-90-er-pails",
           "mob-thoracic-open-book",
           "mob-thoracic-bench-extension",
-          "mob-db-pullover-opener"
+          "mob-streamline-wall-reach"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/mid-lower-chest"
@@ -364,10 +366,10 @@
           "plyo-medball-scoop-toss",
           "plyo-supine-medball-throw",
           "plyo-medball-chest-pass",
+          "plyo-half-kneeling-mb-pass",
           "plyo-kb-snatch-power",
           "plyo-cuff-wall-dribble",
-          "plyo-medball-back-throw",
-          "plyo-medball-rotary-sit-toss"
+          "plyo-medball-back-throw"
         ],
         "stab": [
           "stab-half-kneeling-landmine",
@@ -378,14 +380,15 @@
           "stab-single-arm-floor-press",
           "stab-half-turkish-getup",
           "stab-waiters-walk",
-          "stab-stir-the-pot",
-          "stab-suspension-fallout"
+          "stab-band-serratus-wall-walk",
+          "stab-ball-plank-saw"
         ],
         "iso": [
           "iso-overhead-pin-press",
           "iso-ohp-mid-hold",
           "iso-pin-bench-press",
           "iso-wall-serratus-push",
+          "iso-cyclist-aero-plank",
           "iso-pushup-bottom-hold",
           "iso-incline-press-hold",
           "iso-serratus-protract-hold",
@@ -424,15 +427,15 @@
       "rankingsByModality": {
         "strength": [
           "cable-lateral-raise",
+          "cross-cable-lateral-raise",
           "db-lateral-raise",
           "behind-back-lateral-raise",
           "machine-lateral-raise",
+          "incline-side-lying-lateral-raise",
           "lu-raise",
           "leaning-lateral-raise",
           "cable-upright-row",
-          "standing-db-press",
-          "seated-db-ohp",
-          "kettlebell-high-pull"
+          "standing-db-press"
         ],
         "plyo": [
           "plyo-lateral-speed-swing",
@@ -448,6 +451,7 @@
           "stab-bottoms-up-kb-press",
           "stab-windmill-kb",
           "stab-suspension-y-fly",
+          "stab-band-serratus-wall-walk",
           "stab-side-plank-star"
         ],
         "iso": [
@@ -459,6 +463,7 @@
         ],
         "mobility": [
           "mob-shoulder-cars",
+          "mob-sleeper-er-liftoff",
           "mob-overhead-wall-slide",
           "mob-dowel-pass-through",
           "mob-prone-swimmer-hover",
@@ -491,27 +496,28 @@
           "cable-rear-delt-fly",
           "powell-raise",
           "incline-reverse-fly",
+          "barbell-rear-delt-row",
           "bent-over-reverse-fly",
           "suspension-face-pull",
           "cable-face-pull",
-          "wide-incline-db-row",
-          "seated-cable-row-wide"
+          "wide-incline-db-row"
         ],
         "plyo": [
           "plyo-band-pull-snap",
           "plyo-speed-cable-row",
           "plyo-cuff-wall-dribble",
+          "plyo-band-swim-catch",
           "plyo-inverted-row-pop",
           "plyo-prone-y-snap",
           "plyo-kb-snatch-power",
           "plyo-medball-back-throw",
-          "plyo-cuff-ball-drop",
-          "plyo-explosive-pullup",
-          "plyo-high-pull-shrug"
+          "plyo-cable-lat-snap",
+          "plyo-cuff-ball-drop"
         ],
         "stab": [
           "stab-suspension-y-fly",
           "stab-prone-ytw-control",
+          "stab-prone-swimmer-stroke",
           "stab-sl-cable-row",
           "stab-kb-halo-kneel",
           "stab-staggered-single-row",
@@ -524,12 +530,15 @@
           "iso-mid-trap-row-hold",
           "iso-overcoming-barbell-row",
           "iso-inverted-row-hold",
+          "iso-swimmer-streamline-hold",
           "iso-prone-y-hold",
+          "iso-straight-arm-lat-hold",
           "iso-cuff-er-hold",
           "iso-wall-lateral-push"
         ],
         "mobility": [
           "mob-sleeper-ir-pails",
+          "mob-sleeper-er-liftoff",
           "mob-thread-the-needle",
           "mob-active-chest-opener",
           "mob-prone-swimmer-hover",
@@ -537,8 +546,7 @@
           "mob-banded-shoulder-distraction",
           "mob-kneeling-wall-windmill",
           "mob-90-90-er-pails",
-          "mob-thoracic-open-book",
-          "mob-deep-squat-sky-reach"
+          "mob-thoracic-open-book"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/rear-delts"
@@ -559,15 +567,15 @@
       "rankingsByModality": {
         "strength": [
           "side-lying-external-rotation",
+          "prone-90-90-db-er",
           "cable-external-rotation",
           "cuban-rotation",
           "cable-external-rotation-90",
           "seated-external-rotation",
           "cable-internal-rotation-90",
           "band-external-rotation",
-          "cable-internal-rotation",
-          "suspension-face-pull",
-          "cable-face-pull"
+          "prone-w-raise",
+          "band-internal-rotation"
         ],
         "plyo": [
           "plyo-cuff-ball-drop",
@@ -582,12 +590,12 @@
           "stab-bottoms-up-kb-press",
           "stab-half-turkish-getup",
           "stab-kb-halo-kneel",
+          "stab-band-serratus-wall-walk",
           "stab-waiters-walk",
           "stab-windmill-kb",
           "stab-suspension-y-fly",
-          "stab-suspension-dip-support",
-          "stab-suspension-pushup",
-          "stab-sl-cable-row"
+          "stab-prone-swimmer-stroke",
+          "stab-suspension-dip-support"
         ],
         "iso": [
           "iso-cuff-er-hold",
@@ -606,12 +614,12 @@
           "mob-sleeper-ir-pails",
           "mob-prone-swimmer-hover",
           "mob-90-90-er-pails",
+          "mob-sleeper-er-liftoff",
           "mob-kb-arm-bar",
           "mob-wall-angel-glide",
           "mob-overhead-wall-slide",
           "mob-banded-shoulder-distraction",
-          "mob-active-chest-opener",
-          "mob-dowel-pass-through"
+          "mob-active-chest-opener"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/rotator-cuff"
@@ -633,14 +641,14 @@
         "strength": [
           "barbell-shrug",
           "dumbbell-shrug",
+          "snatch-grip-high-pull",
           "cable-shrug",
+          "single-arm-db-shrug",
           "hang-power-clean",
           "overhead-barbell-shrug",
           "kettlebell-high-pull",
           "farmers-walk",
-          "cable-upright-row",
-          "snatch-grip-deadlift",
-          "rack-pull"
+          "cable-upright-row"
         ],
         "plyo": [
           "plyo-high-pull-shrug",
@@ -657,18 +665,22 @@
         "stab": [
           "stab-farmers-balance-march",
           "stab-suitcase-carry",
-          "stab-waiters-walk"
+          "stab-kb-rack-march",
+          "stab-waiters-walk",
+          "stab-quadruped-neck-nod"
         ],
         "iso": [
           "iso-imtp-shrug-hold",
           "iso-overhead-pin-press",
           "iso-knee-height-deadlift-hold",
+          "iso-lateral-neck-wall-push",
           "iso-neck-extension-hold",
           "iso-lateral-raise-hold",
           "iso-wall-lateral-push"
         ],
         "mobility": [
           "mob-levator-scap-opener",
+          "mob-upper-trap-nerve-glide",
           "mob-cervical-chin-glide",
           "mob-scapular-cars",
           "mob-neck-cars",
@@ -705,12 +717,14 @@
           "wide-incline-db-row",
           "incline-db-row",
           "machine-row",
-          "pendlay-row"
+          "barbell-rear-delt-row"
         ],
         "plyo": [
           "plyo-speed-cable-row",
           "plyo-inverted-row-pop",
           "plyo-band-pull-snap",
+          "plyo-band-swim-catch",
+          "plyo-cable-lat-snap",
           "plyo-prone-y-snap",
           "plyo-explosive-pullup",
           "plyo-high-pull-shrug"
@@ -720,12 +734,12 @@
           "stab-suspension-y-fly",
           "stab-prone-ytw-control",
           "stab-sl-cable-row",
+          "stab-prone-swimmer-stroke",
+          "stab-kb-rack-march",
           "stab-renegade-row",
-          "stab-scapular-pullup",
-          "stab-scap-wall-slide",
-          "stab-cuff-90-90-control",
-          "stab-half-kneeling-pulldown",
-          "stab-suitcase-carry"
+          "stab-band-serratus-wall-walk",
+          "stab-quadruped-neck-nod",
+          "stab-scapular-pullup"
         ],
         "iso": [
           "iso-mid-trap-row-hold",
@@ -734,10 +748,10 @@
           "iso-prone-t-hold",
           "iso-reverse-fly-hold",
           "iso-scapular-depression-hold",
+          "iso-swimmer-streamline-hold",
           "iso-prone-y-hold",
-          "iso-knee-height-deadlift-hold",
-          "iso-imtp-shrug-hold",
-          "iso-flexed-arm-hang"
+          "iso-straight-arm-lat-hold",
+          "iso-knee-height-deadlift-hold"
         ],
         "mobility": [
           "mob-scapular-cars",
@@ -745,11 +759,11 @@
           "mob-wall-angel-glide",
           "mob-prone-swimmer-hover",
           "mob-active-chest-opener",
+          "mob-prayer-thoracic-opener",
           "mob-deep-squat-sky-reach",
           "mob-kneeling-wall-windmill",
           "mob-thoracic-open-book",
-          "mob-overhead-wall-slide",
-          "mob-segmental-cat-camel"
+          "mob-overhead-wall-slide"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/mid-traps"
@@ -773,60 +787,61 @@
           "incline-y-raise",
           "prone-trap-3-raise",
           "cable-y-raise",
+          "prone-w-raise",
           "scapular-dip",
           "overhead-barbell-shrug",
           "kelso-shrug",
           "cable-face-pull",
           "scapular-pull-up",
-          "lu-raise",
-          "suspension-face-pull"
+          "lu-raise"
         ],
         "plyo": [
           "plyo-prone-y-snap",
           "plyo-band-pull-snap",
           "plyo-cuff-wall-dribble",
           "plyo-speed-cable-row",
+          "plyo-band-swim-catch",
+          "plyo-cable-lat-snap",
           "plyo-inverted-row-pop",
           "plyo-explosive-pullup",
           "plyo-high-pull-shrug",
-          "plyo-cuff-ball-drop",
-          "plyo-back-ext-throw"
+          "plyo-cuff-ball-drop"
         ],
         "stab": [
           "stab-scapular-pullup",
           "stab-prone-ytw-control",
           "stab-suspension-y-fly",
+          "stab-prone-swimmer-stroke",
+          "stab-band-serratus-wall-walk",
           "stab-scap-wall-slide",
           "stab-pallof-overhead-raise",
           "stab-sl-cable-row",
-          "stab-cuff-90-90-control",
-          "stab-half-kneeling-pulldown",
-          "stab-staggered-single-row",
-          "stab-waiters-walk"
+          "stab-quadruped-neck-nod",
+          "stab-cuff-90-90-control"
         ],
         "iso": [
           "iso-prone-y-hold",
           "iso-scapular-depression-hold",
+          "iso-swimmer-streamline-hold",
           "iso-mid-trap-row-hold",
           "iso-prone-t-hold",
           "iso-overcoming-barbell-row",
           "iso-inverted-row-hold",
+          "iso-straight-arm-lat-hold",
           "iso-reverse-fly-hold",
-          "iso-flexed-arm-hang",
-          "iso-lat-pulldown-hold",
-          "iso-dead-hang-grip"
+          "iso-flexed-arm-hang"
         ],
         "mobility": [
           "mob-overhead-wall-slide",
           "mob-wall-angel-glide",
           "mob-scapular-cars",
           "mob-prone-swimmer-hover",
+          "mob-streamline-wall-reach",
+          "mob-sleeper-er-liftoff",
           "mob-90-90-er-pails",
+          "mob-prayer-thoracic-opener",
           "mob-active-chest-opener",
-          "mob-deep-squat-sky-reach",
-          "mob-cervical-chin-glide",
-          "mob-thoracic-bench-extension",
-          "mob-levator-scap-opener"
+          "mob-deep-squat-sky-reach"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lower-traps"
@@ -855,48 +870,54 @@
           "kneeling-single-arm-pulldown",
           "single-arm-cable-pulldown",
           "towel-pull-up",
-          "assisted-pull-up",
-          "cable-pullover"
+          "cable-swim-pull",
+          "assisted-pull-up"
         ],
         "plyo": [
+          "plyo-band-swim-catch",
+          "plyo-cable-lat-snap",
           "plyo-explosive-pullup",
           "plyo-medball-slam",
           "plyo-medball-side-slam",
           "plyo-inverted-row-pop",
-          "plyo-speed-cable-row"
+          "plyo-speed-cable-row",
+          "plyo-staggered-broad-jump"
         ],
         "stab": [
           "stab-half-kneeling-pulldown",
           "stab-sl-cable-row",
+          "stab-prone-swimmer-stroke",
           "stab-staggered-single-row",
           "stab-suspension-fallout",
+          "stab-ball-plank-saw",
           "stab-scapular-pullup",
           "stab-stir-the-pot",
-          "stab-renegade-row"
+          "stab-renegade-row",
+          "stab-swimmer-flutter-plank"
         ],
         "iso": [
           "iso-lat-pulldown-hold",
+          "iso-straight-arm-lat-hold",
           "iso-flexed-arm-hang",
           "iso-overcoming-barbell-row",
           "iso-inverted-row-hold",
           "iso-scapular-depression-hold",
+          "iso-swimmer-streamline-hold",
           "iso-imtp-shrug-hold",
           "iso-knee-height-deadlift-hold",
-          "iso-mid-trap-row-hold",
-          "iso-dead-hang-grip",
-          "iso-lsit-hold"
+          "iso-mid-trap-row-hold"
         ],
         "mobility": [
           "mob-bench-lat-opener",
           "mob-butchers-block-stretch",
           "mob-db-pullover-opener",
+          "mob-prayer-thoracic-opener",
           "mob-banded-shoulder-distraction",
+          "mob-streamline-wall-reach",
           "mob-lateral-side-bend-reach",
           "mob-overhead-wall-slide",
           "mob-thoracic-bench-extension",
-          "mob-thread-the-needle",
-          "mob-overhead-triceps-opener",
-          "mob-dowel-pass-through"
+          "mob-thread-the-needle"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lats"
@@ -937,27 +958,29 @@
           "plyo-trap-bar-jump",
           "plyo-medball-side-slam",
           "plyo-sl-bridge-hop",
-          "plyo-kneeling-jump-up"
+          "plyo-staggered-broad-jump"
         ],
         "stab": [
           "stab-bird-dog",
           "stab-windmill-kb",
+          "stab-prone-swimmer-stroke",
           "stab-suitcase-carry",
           "stab-hamstring-walkout",
           "stab-farmers-balance-march",
           "stab-ball-hamstring-curl",
           "stab-single-leg-rdl",
           "stab-suspension-y-fly",
-          "stab-side-plank-star",
-          "stab-single-leg-bridge-march"
+          "stab-side-plank-star"
         ],
         "iso": [
           "iso-sorensen-back-hold",
           "iso-knee-height-deadlift-hold",
+          "iso-swimmer-streamline-hold",
           "iso-imtp-shrug-hold",
           "iso-overcoming-barbell-row",
           "iso-pin-back-squat",
           "iso-side-plank-hold",
+          "iso-sumo-squat-adductor-hold",
           "iso-prone-t-hold"
         ],
         "mobility": [
@@ -969,8 +992,8 @@
           "mob-prone-scorpion-opener",
           "mob-crab-thoracic-reach",
           "mob-elephant-walk",
-          "mob-loaded-pancake",
-          "mob-lateral-side-bend-reach"
+          "mob-seated-piriformis-rock",
+          "mob-loaded-pancake"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lower-back"
@@ -1081,6 +1104,7 @@
           "stab-supinated-preacher-control",
           "stab-half-kneel-cable-curl",
           "stab-single-leg-curl-control",
+          "stab-kb-rack-march",
           "stab-half-kneeling-pulldown"
         ],
         "iso": [
@@ -1191,29 +1215,31 @@
           "overhead-cable-ext",
           "katana-cable-ext",
           "seated-db-overhead-ext",
+          "pjr-pullover",
           "ez-overhead-extension",
           "incline-skull-crusher",
           "skull-crusher",
           "bodyweight-skull-crusher",
           "jm-press",
-          "cross-cable-extension",
-          "rope-pushdown"
+          "cross-cable-extension"
         ],
         "plyo": [
           "plyo-triceps-overhead-snap",
+          "plyo-band-swim-catch",
           "plyo-medball-overhead-throw",
+          "plyo-cable-lat-snap",
           "plyo-supine-medball-throw",
           "plyo-plyo-dip-pop",
           "plyo-medball-side-slam",
           "plyo-push-press-speed",
           "plyo-medball-slam",
-          "plyo-clap-pushup",
-          "plyo-medball-chest-pass"
+          "plyo-clap-pushup"
         ],
         "stab": [
           "stab-triceps-split-overhead",
           "stab-suspension-dip-support",
           "stab-suspension-fallout",
+          "stab-ball-plank-saw",
           "stab-waiters-walk",
           "stab-kb-halo-kneel",
           "stab-single-arm-floor-press"
@@ -1221,8 +1247,10 @@
         "iso": [
           "iso-overhead-triceps-hold",
           "iso-skull-crusher-mid-hold",
+          "iso-straight-arm-lat-hold",
           "iso-dip-mid-hold",
           "iso-overhead-pin-press",
+          "iso-cyclist-aero-plank",
           "iso-lat-pulldown-hold",
           "iso-pin-bench-press",
           "iso-ohp-mid-hold"
@@ -1232,12 +1260,12 @@
           "mob-butchers-block-stretch",
           "mob-db-pullover-opener",
           "mob-bench-lat-opener",
+          "mob-prayer-thoracic-opener",
           "mob-banded-shoulder-distraction",
+          "mob-streamline-wall-reach",
           "mob-biceps-extension-opener",
           "mob-crab-thoracic-reach",
-          "mob-lateral-side-bend-reach",
-          "mob-thoracic-bench-extension",
-          "mob-controlled-cobra"
+          "mob-lateral-side-bend-reach"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/triceps-long"
@@ -1350,9 +1378,9 @@
           "plyo-trap-bar-jump",
           "plyo-explosive-pullup",
           "plyo-inverted-row-pop",
+          "plyo-band-swim-catch",
           "plyo-medball-scoop-toss",
-          "plyo-high-pull-shrug",
-          "plyo-medball-side-slam"
+          "plyo-high-pull-shrug"
         ],
         "stab": [
           "stab-suitcase-carry",
@@ -1363,8 +1391,8 @@
           "stab-hammer-balance-curl",
           "stab-half-kneel-cable-curl",
           "stab-kb-halo-kneel",
-          "stab-suspension-dip-support",
-          "stab-half-turkish-getup"
+          "stab-kb-rack-march",
+          "stab-suspension-dip-support"
         ],
         "iso": [
           "iso-dead-hang-grip",
@@ -1376,7 +1404,7 @@
           "iso-hammer-90-hold",
           "iso-overcoming-biceps-curl",
           "iso-inverted-row-hold",
-          "iso-mid-trap-row-hold"
+          "iso-sumo-squat-adductor-hold"
         ],
         "mobility": [
           "mob-wrist-flexor-rocks",
@@ -1385,10 +1413,10 @@
           "mob-wall-biceps-opener",
           "mob-wrist-extensor-rocks",
           "mob-reverse-tabletop-bridge",
+          "mob-upper-trap-nerve-glide",
           "mob-jefferson-curl",
           "mob-crab-thoracic-reach",
-          "mob-sleeper-ir-pails",
-          "mob-controlled-cobra"
+          "mob-sleeper-ir-pails"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/forearms"
@@ -1408,14 +1436,14 @@
         "strength": [
           "reverse-wrist-curl",
           "cable-reverse-wrist-curl",
+          "db-radial-deviation",
           "wrist-roller",
           "zottman-curl",
           "reverse-ez-curl",
           "cable-reverse-curl",
           "plate-pinch-carry",
           "towel-pull-up",
-          "farmers-walk",
-          "suitcase-carry"
+          "farmers-walk"
         ],
         "plyo": [
           "plyo-plate-pinch-flip",
@@ -1431,6 +1459,7 @@
           "stab-hammer-balance-curl",
           "stab-farmers-balance-march",
           "stab-suitcase-carry",
+          "stab-band-serratus-wall-walk",
           "stab-bottoms-up-kb-press",
           "stab-waiters-walk",
           "stab-scapular-pullup"
@@ -1449,6 +1478,7 @@
           "mob-wrist-cars",
           "mob-dowel-forearm-rotation",
           "mob-wrist-flexor-rocks",
+          "mob-upper-trap-nerve-glide",
           "mob-biceps-extension-opener",
           "mob-sleeper-ir-pails"
         ]
@@ -1476,44 +1506,47 @@
           "machine-crunch",
           "weighted-decline-crunch",
           "ghd-sit-up",
+          "barbell-rollout",
           "ab-wheel-rollout",
           "dragon-flag",
           "body-saw-plank",
-          "standing-cable-crunch",
-          "decline-sit-up"
+          "standing-cable-crunch"
         ],
         "plyo": [
           "plyo-medball-slam",
           "plyo-explosive-vup",
           "plyo-medball-rotary-sit-toss",
           "plyo-medball-side-slam",
+          "plyo-half-kneeling-mb-pass",
+          "plyo-cable-lat-snap",
           "plyo-mountain-sprint",
-          "plyo-rotational-medball-throw",
-          "plyo-inverted-row-pop",
-          "plyo-sl-bridge-hop"
+          "plyo-streamline-tuck-jump",
+          "plyo-band-swim-catch",
+          "plyo-rotational-medball-throw"
         ],
         "stab": [
           "stab-stir-the-pot",
           "stab-mcgill-curlup",
           "stab-suspension-fallout",
+          "stab-ball-plank-saw",
           "stab-pallof-overhead-raise",
           "stab-dead-bug",
           "stab-bear-hover-tap",
+          "stab-swimmer-flutter-plank",
           "stab-renegade-row",
-          "stab-plank-shoulder-tap",
-          "stab-half-turkish-getup",
-          "stab-pallof-press"
+          "stab-kb-rack-march"
         ],
         "iso": [
           "iso-rkc-plank",
+          "iso-cyclist-aero-plank",
           "iso-hollow-body-hold",
           "iso-pallof-static-hold",
+          "iso-straight-arm-lat-hold",
           "iso-wall-serratus-push",
           "iso-lsit-hold",
+          "iso-hip-flexor-strap-pull",
           "iso-overhead-pin-press",
-          "iso-banded-hip-flexor-hold",
-          "iso-pushup-bottom-hold",
-          "iso-serratus-protract-hold"
+          "iso-banded-hip-flexor-hold"
         ],
         "mobility": [
           "mob-controlled-cobra",
@@ -1523,9 +1556,9 @@
           "mob-db-pullover-opener",
           "mob-reverse-nordic-reach",
           "mob-seated-pike-liftoff",
+          "mob-streamline-wall-reach",
           "mob-bench-lat-opener",
-          "mob-jefferson-curl",
-          "mob-supine-active-leg-lower"
+          "mob-jefferson-curl"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/upper-abs"
@@ -1549,41 +1582,44 @@
           "hanging-leg-raise",
           "incline-reverse-crunch",
           "standing-ab-wheel-rollout",
+          "weighted-hanging-knee-raise",
           "cable-reverse-crunch",
           "garhammer-raise",
           "dragon-flag",
+          "barbell-rollout",
           "ab-wheel-rollout",
-          "ghd-sit-up",
-          "captains-chair-raise",
-          "hanging-oblique-raise"
+          "ghd-sit-up"
         ],
         "plyo": [
           "plyo-explosive-vup",
           "plyo-medball-rotary-sit-toss",
           "plyo-mountain-sprint",
+          "plyo-half-kneeling-mb-pass",
           "plyo-medball-side-slam",
           "plyo-tuck-jump",
           "plyo-kneeling-jump-up",
-          "plyo-medball-slam",
-          "plyo-hurdle-hop",
-          "plyo-rotational-medball-throw"
+          "plyo-a-skip-drive",
+          "plyo-streamline-tuck-jump",
+          "plyo-medball-slam"
         ],
         "stab": [
+          "stab-swimmer-flutter-plank",
           "stab-dead-bug",
           "stab-suspension-fallout",
+          "stab-ball-plank-saw",
           "stab-stir-the-pot",
           "stab-bear-hover-tap",
           "stab-pallof-overhead-raise",
           "stab-mcgill-curlup",
-          "stab-pallof-press",
-          "stab-adductor-bridge-march",
-          "stab-ball-hamstring-curl",
-          "stab-plank-shoulder-tap"
+          "stab-banded-runner-march",
+          "stab-pallof-press"
         ],
         "iso": [
           "iso-hollow-body-hold",
           "iso-rkc-plank",
+          "iso-cyclist-aero-plank",
           "iso-lsit-hold",
+          "iso-hip-flexor-strap-pull",
           "iso-banded-hip-flexor-hold",
           "iso-adductor-ball-squeeze",
           "iso-pallof-static-hold",
@@ -1599,8 +1635,8 @@
           "mob-reverse-nordic-reach",
           "mob-active-couch-stretch",
           "mob-supine-iron-cross",
-          "mob-jefferson-curl",
-          "mob-90-90-trail-lift"
+          "mob-kneeling-psoas-reach",
+          "mob-jefferson-curl"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/lower-abs"
@@ -1622,17 +1658,18 @@
         "strength": [
           "cable-woodchopper",
           "half-kneeling-cable-chop",
+          "hanging-windshield-wiper",
           "hanging-oblique-raise",
           "torso-rotation-machine",
           "cable-rotation",
           "suitcase-deadlift",
           "side-bend-45",
           "half-kneeling-cable-lift",
-          "side-plank",
-          "low-high-woodchop"
+          "side-plank"
         ],
         "plyo": [
           "plyo-rotational-medball-throw",
+          "plyo-half-kneeling-mb-pass",
           "plyo-medball-side-slam",
           "plyo-landmine-punch-throw",
           "plyo-medball-rotary-sit-toss",
@@ -1647,16 +1684,17 @@
           "stab-renegade-row",
           "stab-suitcase-carry",
           "stab-windmill-kb",
+          "stab-kb-rack-march",
           "stab-plank-shoulder-tap",
           "stab-bear-hover-tap",
           "stab-stir-the-pot",
           "stab-side-plank-star",
-          "stab-half-turkish-getup",
-          "stab-pallof-overhead-raise"
+          "stab-half-turkish-getup"
         ],
         "iso": [
           "iso-side-plank-hold",
           "iso-pallof-static-hold",
+          "iso-cyclist-aero-plank",
           "iso-copenhagen-hold",
           "iso-rkc-plank",
           "iso-banded-hip-flexor-hold",
@@ -1670,11 +1708,11 @@
           "mob-kneeling-wall-windmill",
           "mob-thoracic-open-book",
           "mob-prone-scorpion-opener",
+          "mob-kneeling-psoas-reach",
           "mob-deep-squat-sky-reach",
           "mob-kb-arm-bar",
           "mob-worlds-greatest-stretch",
-          "mob-thread-the-needle",
-          "mob-90-90-trail-lift"
+          "mob-thread-the-needle"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/obliques"
@@ -1697,14 +1735,14 @@
         "strength": [
           "push-up-plus",
           "cable-serratus-punch",
+          "supine-db-serratus-punch",
           "landmine-press",
           "handstand-push-up",
           "scapular-dip",
+          "kneeling-landmine-chest-press",
           "overhead-barbell-shrug",
           "standing-barbell-ohp",
-          "seated-db-ohp",
-          "standing-db-press",
-          "z-press"
+          "seated-db-ohp"
         ],
         "plyo": [
           "plyo-serratus-wall-rebound",
@@ -1712,47 +1750,47 @@
           "plyo-landmine-punch-throw",
           "plyo-supine-medball-throw",
           "plyo-incline-pushup",
+          "plyo-band-swim-catch",
           "plyo-clap-pushup",
           "plyo-cuff-wall-dribble",
-          "plyo-medball-overhead-throw",
-          "plyo-mountain-sprint",
-          "plyo-medball-rotary-sit-toss"
+          "plyo-cable-lat-snap",
+          "plyo-half-kneeling-mb-pass"
         ],
         "stab": [
           "stab-pushup-plus-control",
+          "stab-band-serratus-wall-walk",
           "stab-scap-wall-slide",
           "stab-half-kneeling-landmine",
           "stab-half-turkish-getup",
           "stab-suspension-pushup",
           "stab-suspension-dip-support",
+          "stab-ball-plank-saw",
           "stab-plank-shoulder-tap",
-          "stab-stir-the-pot",
-          "stab-suspension-fallout",
-          "stab-waiters-walk"
+          "stab-stir-the-pot"
         ],
         "iso": [
           "iso-serratus-protract-hold",
           "iso-wall-serratus-push",
+          "iso-cyclist-aero-plank",
           "iso-pushup-bottom-hold",
+          "iso-straight-arm-lat-hold",
           "iso-overhead-pin-press",
           "iso-rkc-plank",
           "iso-scapular-depression-hold",
           "iso-lsit-hold",
-          "iso-ohp-mid-hold",
-          "iso-dip-mid-hold",
-          "iso-pin-bench-press"
+          "iso-ohp-mid-hold"
         ],
         "mobility": [
           "mob-overhead-wall-slide",
+          "mob-streamline-wall-reach",
           "mob-scapular-cars",
           "mob-segmental-cat-camel",
           "mob-wall-angel-glide",
           "mob-db-pullover-opener",
           "mob-lateral-side-bend-reach",
           "mob-kb-arm-bar",
-          "mob-shoulder-cars",
-          "mob-bench-lat-opener",
-          "mob-banded-shoulder-distraction"
+          "mob-sleeper-er-liftoff",
+          "mob-shoulder-cars"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/serratus"
@@ -1773,16 +1811,17 @@
           "cable-knee-drive",
           "kb-psoas-march",
           "hanging-leg-raise",
+          "weighted-hanging-knee-raise",
           "seated-hip-flexor-lift",
           "l-sit",
           "ghd-sit-up",
           "captains-chair-raise",
           "hanging-oblique-raise",
-          "lying-leg-raise",
-          "v-up"
+          "lying-leg-raise"
         ],
         "plyo": [
           "plyo-tuck-jump",
+          "plyo-a-skip-drive",
           "plyo-mountain-sprint",
           "plyo-kneeling-jump-up",
           "plyo-hurdle-hop",
@@ -1790,11 +1829,13 @@
           "plyo-sl-box-jump",
           "plyo-explosive-vup",
           "plyo-sprint-bound",
-          "plyo-box-jump",
-          "plyo-split-squat-jump"
+          "plyo-box-jump"
         ],
         "stab": [
           "stab-kneeling-hip-flexor-march",
+          "stab-banded-runner-march",
+          "stab-swimmer-flutter-plank",
+          "stab-kb-rack-march",
           "stab-farmers-balance-march",
           "stab-dead-bug",
           "stab-reverse-nordic-control",
@@ -1804,12 +1845,15 @@
         "iso": [
           "iso-lsit-hold",
           "iso-banded-hip-flexor-hold",
+          "iso-hip-flexor-strap-pull",
           "iso-hollow-body-hold",
           "iso-rkc-plank",
+          "iso-cyclist-aero-plank",
           "iso-copenhagen-hold"
         ],
         "mobility": [
           "mob-active-couch-stretch",
+          "mob-kneeling-psoas-reach",
           "mob-worlds-greatest-stretch",
           "mob-seated-pike-liftoff",
           "mob-hip-cars-standing",
@@ -1817,8 +1861,7 @@
           "mob-prone-scorpion-opener",
           "mob-90-90-trail-lift",
           "mob-supine-active-leg-lower",
-          "mob-reverse-nordic-reach",
-          "mob-banded-hip-distraction"
+          "mob-reverse-nordic-reach"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/hip-flexors"
@@ -1847,9 +1890,9 @@
           "step-up",
           "single-leg-hip-thrust",
           "skater-squat",
+          "landmine-single-leg-rdl",
           "db-lunge",
-          "single-leg-back-extension",
-          "glute-back-extension"
+          "single-leg-back-extension"
         ],
         "plyo": [
           "plyo-broad-jump",
@@ -1857,11 +1900,11 @@
           "plyo-single-leg-broad-jump",
           "plyo-trap-bar-jump",
           "plyo-medball-back-throw",
+          "plyo-staggered-broad-jump",
           "plyo-sl-box-jump",
+          "plyo-switch-lunge-box",
           "plyo-kneeling-jump-up",
-          "plyo-kb-snatch-power",
-          "plyo-db-jump-squat",
-          "plyo-countermovement-jump"
+          "plyo-kb-snatch-power"
         ],
         "stab": [
           "stab-single-leg-bridge-march",
@@ -1873,22 +1916,23 @@
           "stab-ball-hamstring-curl",
           "stab-half-turkish-getup",
           "stab-windmill-kb",
-          "stab-bird-dog"
+          "stab-runner-hip-hike"
         ],
         "iso": [
           "iso-glute-bridge-hold",
           "iso-split-squat-hold",
           "iso-pin-back-squat",
           "iso-knee-height-deadlift-hold",
+          "iso-sumo-squat-adductor-hold",
+          "iso-swimmer-streamline-hold",
+          "iso-single-leg-wall-sit",
+          "iso-split-squat-soleus-hold",
           "iso-heel-dig-hamstring",
-          "iso-imtp-shrug-hold",
-          "iso-sorensen-back-hold",
-          "iso-hamstring-bridge-hold",
-          "iso-achilles-wall-push",
-          "iso-glute-med-wall-push"
+          "iso-imtp-shrug-hold"
         ],
         "mobility": [
           "mob-active-pigeon-liftoff",
+          "mob-seated-piriformis-rock",
           "mob-shin-box-hip-extension",
           "mob-banded-hip-distraction",
           "mob-90-90-hip-switches",
@@ -1896,8 +1940,7 @@
           "mob-worlds-greatest-stretch",
           "mob-crab-thoracic-reach",
           "mob-supine-iron-cross",
-          "mob-active-couch-stretch",
-          "mob-hip-cars-standing"
+          "mob-active-couch-stretch"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/glute-max"
@@ -1922,12 +1965,12 @@
           "cable-hip-abduction",
           "side-plank-leg-raise",
           "side-lying-hip-abduction",
+          "seated-band-hip-abduction",
+          "eccentric-step-down",
           "banded-side-walk",
           "skater-squat",
-          "side-plank",
-          "single-leg-rdl",
-          "pistol-squat",
-          "curtsy-lunge"
+          "landmine-single-leg-rdl",
+          "side-plank"
         ],
         "plyo": [
           "plyo-skater-bound",
@@ -1937,44 +1980,45 @@
           "plyo-single-leg-broad-jump",
           "plyo-sl-box-jump",
           "plyo-split-squat-jump",
+          "plyo-switch-lunge-box",
           "plyo-single-leg-hop",
-          "plyo-landmine-punch-throw",
-          "plyo-sl-bridge-hop"
+          "plyo-half-kneeling-mb-pass"
         ],
         "stab": [
+          "stab-runner-hip-hike",
           "stab-side-plank-star",
           "stab-single-leg-rdl",
           "stab-banded-monster-walk",
+          "stab-kb-rack-march",
           "stab-star-reach",
           "stab-windmill-kb",
           "stab-offset-rack-split-squat",
           "stab-farmers-balance-march",
-          "stab-sl-cable-row",
-          "stab-single-leg-bridge-march",
-          "stab-adductor-bridge-march"
+          "stab-sl-cable-row"
         ],
         "iso": [
           "iso-glute-med-wall-push",
           "iso-glute-bridge-hold",
           "iso-banded-hip-flexor-hold",
+          "iso-single-leg-wall-sit",
           "iso-split-squat-hold",
+          "iso-hip-flexor-strap-pull",
           "iso-side-plank-hold",
           "iso-copenhagen-hold",
           "iso-pallof-static-hold",
-          "iso-adductor-ball-squeeze",
-          "iso-single-bent-calf-hold"
+          "iso-adductor-ball-squeeze"
         ],
         "mobility": [
           "mob-90-90-trail-lift",
           "mob-hip-airplane",
           "mob-hip-cars-standing",
           "mob-90-90-hip-switches",
+          "mob-seated-piriformis-rock",
           "mob-active-pigeon-liftoff",
           "mob-shin-box-hip-extension",
           "mob-banded-hip-distraction",
           "mob-supine-iron-cross",
-          "mob-cossack-shift",
-          "mob-deep-squat-pry"
+          "mob-cossack-shift"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/glute-med"
@@ -2010,13 +2054,13 @@
           "plyo-countermovement-jump",
           "plyo-depth-jump",
           "plyo-db-jump-squat",
+          "plyo-switch-lunge-box",
+          "plyo-streamline-tuck-jump",
           "plyo-trap-bar-jump",
           "plyo-box-jump",
           "plyo-hurdle-hop",
           "plyo-sl-box-jump",
-          "plyo-split-squat-jump",
-          "plyo-sl-altitude-drop",
-          "plyo-lateral-box-pushoff"
+          "plyo-staggered-broad-jump"
         ],
         "stab": [
           "stab-bulgarian-tempo",
@@ -2024,18 +2068,21 @@
           "stab-star-reach",
           "stab-reverse-nordic-control",
           "stab-cossack-control",
+          "stab-runner-hip-hike",
           "stab-bear-hover-tap",
           "stab-banded-monster-walk"
         ],
         "iso": [
+          "iso-single-leg-wall-sit",
           "iso-spanish-squat",
           "iso-pin-back-squat",
           "iso-split-squat-hold",
           "iso-leg-ext-60-hold",
+          "iso-split-squat-soleus-hold",
+          "iso-sumo-squat-adductor-hold",
           "iso-imtp-shrug-hold",
           "iso-knee-height-deadlift-hold",
-          "iso-achilles-wall-push",
-          "iso-single-bent-calf-hold"
+          "iso-achilles-wall-push"
         ],
         "mobility": [
           "mob-reverse-nordic-reach",
@@ -2070,6 +2117,7 @@
       "rankingsByModality": {
         "strength": [
           "leg-extension",
+          "seated-cable-leg-extension",
           "reverse-nordic",
           "sissy-squat-machine",
           "ghd-sit-up",
@@ -2077,24 +2125,25 @@
           "reverse-sled-drag",
           "atg-split-squat",
           "kb-psoas-march",
-          "l-sit",
-          "poliquin-step-up"
+          "eccentric-step-down"
         ],
         "plyo": [
           "plyo-tuck-jump",
           "plyo-kneeling-jump-up",
           "plyo-sl-altitude-drop",
           "plyo-hurdle-hop",
+          "plyo-streamline-tuck-jump",
           "plyo-sprint-bound",
           "plyo-sl-box-jump",
-          "plyo-split-squat-jump",
-          "plyo-medball-rotary-sit-toss",
-          "plyo-db-jump-squat",
-          "plyo-depth-jump"
+          "plyo-a-skip-drive",
+          "plyo-switch-lunge-box",
+          "plyo-split-squat-jump"
         ],
         "stab": [
           "stab-reverse-nordic-control",
           "stab-offset-rack-split-squat",
+          "stab-banded-runner-march",
+          "stab-swimmer-flutter-plank",
           "stab-star-reach",
           "stab-bulgarian-tempo",
           "stab-bear-hover-tap",
@@ -2103,9 +2152,12 @@
         "iso": [
           "iso-leg-ext-60-hold",
           "iso-lsit-hold",
+          "iso-single-leg-wall-sit",
+          "iso-hip-flexor-strap-pull",
           "iso-banded-hip-flexor-hold",
           "iso-spanish-squat",
           "iso-pin-back-squat",
+          "iso-split-squat-soleus-hold",
           "iso-split-squat-hold",
           "iso-hollow-body-hold"
         ],
@@ -2114,12 +2166,12 @@
           "mob-half-kneeling-quad-pull",
           "mob-active-couch-stretch",
           "mob-seated-pike-liftoff",
+          "mob-kneeling-psoas-reach",
           "mob-supine-active-leg-lower",
           "mob-big-toe-kneeling-rock",
           "mob-hamstring-pails-rails",
           "mob-prone-scorpion-opener",
-          "mob-loaded-pancake",
-          "mob-kneeling-tibialis-rock"
+          "mob-loaded-pancake"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/quads-center"
@@ -2152,15 +2204,15 @@
         ],
         "plyo": [
           "plyo-sl-altitude-drop",
+          "plyo-streamline-tuck-jump",
+          "plyo-switch-lunge-box",
           "plyo-db-jump-squat",
           "plyo-trap-bar-jump",
           "plyo-sl-box-jump",
           "plyo-depth-jump",
           "plyo-split-squat-jump",
           "plyo-countermovement-jump",
-          "plyo-box-jump",
-          "plyo-lateral-box-pushoff",
-          "plyo-hurdle-hop"
+          "plyo-box-jump"
         ],
         "stab": [
           "stab-star-reach",
@@ -2174,8 +2226,11 @@
         "iso": [
           "iso-spanish-squat",
           "iso-pin-back-squat",
+          "iso-single-leg-wall-sit",
           "iso-leg-ext-60-hold",
+          "iso-sumo-squat-adductor-hold",
           "iso-split-squat-hold",
+          "iso-split-squat-soleus-hold",
           "iso-imtp-shrug-hold",
           "iso-single-bent-calf-hold",
           "iso-adductor-ball-squeeze"
@@ -2232,21 +2287,24 @@
           "plyo-sl-altitude-drop",
           "plyo-trap-bar-jump",
           "plyo-sl-box-jump",
-          "plyo-sprint-bound"
+          "plyo-switch-lunge-box"
         ],
         "stab": [
           "stab-copenhagen-march",
           "stab-cossack-control",
           "stab-adductor-bridge-march",
           "stab-bulgarian-tempo",
+          "stab-runner-hip-hike",
           "stab-offset-rack-split-squat",
           "stab-star-reach"
         ],
         "iso": [
           "iso-copenhagen-hold",
           "iso-adductor-ball-squeeze",
+          "iso-sumo-squat-adductor-hold",
           "iso-pin-back-squat",
           "iso-split-squat-hold",
+          "iso-single-leg-wall-sit",
           "iso-spanish-squat"
         ],
         "mobility": [
@@ -2283,13 +2341,13 @@
           "seated-leg-curl",
           "barbell-rdl",
           "stiff-leg-deadlift",
+          "single-leg-lying-leg-curl",
           "lying-leg-curl",
           "single-leg-back-extension",
+          "landmine-single-leg-rdl",
           "b-stance-rdl",
           "glute-ham-raise",
-          "nordic-curl",
-          "barbell-good-morning",
-          "single-leg-rdl"
+          "nordic-curl"
         ],
         "plyo": [
           "plyo-sl-bridge-hop",
@@ -2297,11 +2355,11 @@
           "plyo-broad-jump",
           "plyo-single-leg-broad-jump",
           "plyo-medball-back-throw",
+          "plyo-staggered-broad-jump",
           "plyo-kb-snatch-power",
           "plyo-kb-swing-speed",
           "plyo-medball-scoop-toss",
-          "plyo-kneeling-jump-up",
-          "plyo-trap-bar-jump"
+          "plyo-kneeling-jump-up"
         ],
         "stab": [
           "stab-ball-hamstring-curl",
@@ -2320,11 +2378,13 @@
           "iso-nordic-catch-hold",
           "iso-knee-height-deadlift-hold",
           "iso-sorensen-back-hold",
+          "iso-swimmer-streamline-hold",
           "iso-imtp-shrug-hold",
           "iso-glute-bridge-hold"
         ],
         "mobility": [
           "mob-hamstring-pails-rails",
+          "mob-banded-hamstring-floss",
           "mob-supine-active-leg-lower",
           "mob-elephant-walk",
           "mob-jefferson-curl",
@@ -2332,8 +2392,7 @@
           "mob-hip-airplane",
           "mob-loaded-pancake",
           "mob-straddle-good-morning",
-          "mob-slant-gastroc-rock",
-          "mob-supine-iron-cross"
+          "mob-calf-down-dog-pedal"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/hamstrings-outer"
@@ -2356,14 +2415,14 @@
         "strength": [
           "seated-leg-curl",
           "nordic-curl",
+          "single-leg-lying-leg-curl",
           "lying-leg-curl",
           "glute-ham-raise",
           "barbell-rdl",
           "stiff-leg-deadlift",
           "single-leg-back-extension",
           "b-stance-rdl",
-          "barbell-good-morning",
-          "single-leg-rdl"
+          "landmine-single-leg-rdl"
         ],
         "plyo": [
           "plyo-sl-bridge-hop",
@@ -2372,10 +2431,10 @@
           "plyo-single-leg-broad-jump",
           "plyo-medball-back-throw",
           "plyo-kb-snatch-power",
+          "plyo-staggered-broad-jump",
           "plyo-kb-swing-speed",
           "plyo-kneeling-jump-up",
-          "plyo-depth-jump",
-          "plyo-back-ext-throw"
+          "plyo-depth-jump"
         ],
         "stab": [
           "stab-slider-hamstring-control",
@@ -2394,20 +2453,21 @@
           "iso-heel-dig-hamstring",
           "iso-knee-height-deadlift-hold",
           "iso-sorensen-back-hold",
+          "iso-sumo-squat-adductor-hold",
           "iso-imtp-shrug-hold",
           "iso-glute-bridge-hold"
         ],
         "mobility": [
           "mob-loaded-pancake",
           "mob-hamstring-pails-rails",
+          "mob-banded-hamstring-floss",
           "mob-supine-active-leg-lower",
           "mob-elephant-walk",
           "mob-straddle-good-morning",
           "mob-jefferson-curl",
           "mob-seated-pike-liftoff",
           "mob-cossack-shift",
-          "mob-kneeling-adductor-rock",
-          "mob-hip-airplane"
+          "mob-kneeling-adductor-rock"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/hamstrings-inner"
@@ -2430,25 +2490,25 @@
           "standing-calf-raise",
           "donkey-calf-raise",
           "smith-calf-raise",
+          "single-leg-leg-press-calf",
           "leg-press-calf-raise",
           "standing-barbell-calf-raise",
           "single-leg-calf-raise",
           "standing-db-calf-raise",
           "bodyweight-calf-raise",
-          "sled-push",
-          "hang-power-clean"
+          "sled-push"
         ],
         "plyo": [
           "plyo-depth-jump",
+          "plyo-ankle-drop-rebound",
           "plyo-pogo-hop",
           "plyo-hurdle-hop",
+          "plyo-a-skip-drive",
           "plyo-single-leg-hop",
-          "plyo-lateral-zigzag-hop",
-          "plyo-db-jump-squat",
-          "plyo-sl-box-jump",
-          "plyo-single-leg-broad-jump",
-          "plyo-trap-bar-jump",
-          "plyo-countermovement-jump"
+          "plyo-staggered-broad-jump",
+          "plyo-streamline-tuck-jump",
+          "plyo-switch-lunge-box",
+          "plyo-lateral-zigzag-hop"
         ],
         "stab": [
           "stab-single-calf-balance",
@@ -2463,6 +2523,7 @@
           "iso-achilles-standing-hold",
           "iso-achilles-wall-push",
           "iso-deficit-calf-stretch-hold",
+          "iso-split-squat-soleus-hold",
           "iso-single-bent-calf-hold",
           "iso-hamstring-bridge-hold",
           "iso-nordic-catch-hold",
@@ -2472,14 +2533,14 @@
         "mobility": [
           "mob-gastroc-active-pulse",
           "mob-slant-gastroc-rock",
+          "mob-calf-down-dog-pedal",
+          "mob-banded-hamstring-floss",
           "mob-elephant-walk",
           "mob-ankle-pails-rails",
           "mob-ankle-cars",
           "mob-hamstring-pails-rails",
           "mob-banded-ankle-glide",
-          "mob-soleus-wall-drive",
-          "mob-big-toe-kneeling-rock",
-          "mob-jefferson-curl"
+          "mob-soleus-wall-drive"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/calves-gastroc"
@@ -2502,25 +2563,25 @@
           "seated-calf-raise",
           "single-leg-seated-calf-raise",
           "standing-calf-raise",
+          "bent-knee-standing-calf-raise",
           "bent-knee-calf-raise",
           "smith-calf-raise",
           "seated-db-calf-raise",
           "standing-barbell-calf-raise",
           "leg-press-calf-raise",
-          "donkey-calf-raise",
-          "single-leg-calf-raise"
+          "single-leg-leg-press-calf"
         ],
         "plyo": [
           "plyo-single-leg-hop",
+          "plyo-ankle-drop-rebound",
           "plyo-pogo-hop",
           "plyo-depth-jump",
           "plyo-hurdle-hop",
           "plyo-lateral-zigzag-hop",
+          "plyo-a-skip-drive",
           "plyo-sl-altitude-drop",
-          "plyo-lateral-box-pushoff",
-          "plyo-single-leg-broad-jump",
-          "plyo-db-jump-squat",
-          "plyo-countermovement-jump"
+          "plyo-streamline-tuck-jump",
+          "plyo-lateral-box-pushoff"
         ],
         "stab": [
           "stab-seated-soleus-balance",
@@ -2528,18 +2589,21 @@
           "stab-tiptoe-balance-reach",
           "stab-farmers-balance-march",
           "stab-star-reach",
+          "stab-banded-runner-march",
           "stab-sl-cable-row",
           "stab-single-leg-rdl",
-          "stab-tibialis-balance-rock",
-          "stab-offset-rack-split-squat",
-          "stab-bulgarian-tempo"
+          "stab-runner-hip-hike",
+          "stab-tibialis-balance-rock"
         ],
         "iso": [
           "iso-soleus-seated-hold",
           "iso-single-bent-calf-hold",
+          "iso-split-squat-soleus-hold",
           "iso-deficit-calf-stretch-hold",
           "iso-achilles-standing-hold",
           "iso-achilles-wall-push",
+          "iso-single-leg-wall-sit",
+          "iso-hip-flexor-strap-pull",
           "iso-split-squat-hold",
           "iso-pin-back-squat"
         ],
@@ -2548,12 +2612,12 @@
           "mob-banded-ankle-glide",
           "mob-soleus-wall-drive",
           "mob-big-toe-kneeling-rock",
+          "mob-calf-down-dog-pedal",
           "mob-ankle-cars",
           "mob-goblet-squat-pry",
           "mob-gastroc-active-pulse",
           "mob-slant-gastroc-rock",
-          "mob-deep-squat-pry",
-          "mob-kneeling-adductor-rock"
+          "mob-deep-squat-pry"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/calves-soleus"
@@ -2576,6 +2640,7 @@
           "seated-db-tibialis-raise",
           "kettlebell-shin-raise",
           "band-dorsiflexion",
+          "weighted-heel-walk",
           "standing-tib-raise",
           "reverse-sled-drag",
           "seated-shin-raise"
@@ -2583,6 +2648,8 @@
         "plyo": [
           "plyo-shin-snap-hop",
           "plyo-pogo-hop",
+          "plyo-a-skip-drive",
+          "plyo-ankle-drop-rebound",
           "plyo-sl-altitude-drop",
           "plyo-single-leg-hop",
           "plyo-lateral-zigzag-hop",
@@ -2595,6 +2662,7 @@
           "stab-tiptoe-balance-reach",
           "stab-star-reach",
           "stab-single-calf-balance",
+          "stab-banded-runner-march",
           "stab-single-leg-rdl",
           "stab-cossack-control",
           "stab-seated-soleus-balance"
@@ -2602,6 +2670,7 @@
         "iso": [
           "iso-tibialis-dorsiflex-hold",
           "iso-cable-tibialis-hold",
+          "iso-split-squat-soleus-hold",
           "iso-deficit-calf-stretch-hold",
           "iso-single-bent-calf-hold",
           "iso-achilles-standing-hold",
@@ -2616,10 +2685,10 @@
           "mob-banded-ankle-glide",
           "mob-soleus-wall-drive",
           "mob-big-toe-kneeling-rock",
+          "mob-banded-hamstring-floss",
           "mob-deep-squat-pry",
           "mob-gastroc-active-pulse",
-          "mob-goblet-squat-pry",
-          "mob-slant-gastroc-rock"
+          "mob-goblet-squat-pry"
         ]
       },
       "url": "https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/tibialis"
@@ -2640,11 +2709,13 @@
       "rankingsByModality": {
         "strength": [
           "neck-extension",
+          "cable-neck-extension",
           "neck-curl",
           "neck-harness",
           "band-neck-extension",
           "neck-side-machine",
-          "band-lateral-neck"
+          "band-lateral-neck",
+          "band-neck-flexion"
         ],
         "plyo": [
           "plyo-neck-reactive-catch",
@@ -2652,19 +2723,23 @@
           "plyo-prone-y-snap"
         ],
         "stab": [
+          "stab-quadruped-neck-nod",
           "stab-neck-chin-tuck",
           "stab-band-neck-control",
           "stab-mcgill-curlup"
         ],
         "iso": [
           "iso-neck-extension-hold",
+          "iso-lateral-neck-wall-push",
           "iso-neck-flexion-hold",
+          "iso-swimmer-streamline-hold",
           "iso-imtp-shrug-hold"
         ],
         "mobility": [
           "mob-neck-cars",
           "mob-cervical-chin-glide",
           "mob-levator-scap-opener",
+          "mob-upper-trap-nerve-glide",
           "mob-jefferson-curl",
           "mob-segmental-cat-camel",
           "mob-scapular-cars"

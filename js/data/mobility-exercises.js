@@ -938,4 +938,112 @@ export default (M) => {
     'Rocking gently backward onto tucked toes restores essential 60° big-toe extension for strong push-off mechanics in running, lunges, and split squats.',
     ['feet|Tuck all five toes evenly underneath you—especially keeping the big-toe joint grounded.', 'hips|Glide hips smoothly back onto your heels only to a comfortable stretch and pause 3 s.', 'core|Stay tall through your spine and rock forward smoothly to unload between reps.'],
     ['Rolling ankles outward so weight escapes the big toe.', 'Forcing full bodyweight immediately onto stiff, painful toes.']);
+
+  // =========================================================================
+  // SWIMMING, RUNNING, CYCLING & TRIATHLON MOBILITY (+8 -> 76)
+  // =========================================================================
+
+  M('mobility', 'Push', 'mob-streamline-wall-reach', 'Wall Streamline Overhead Reach', 'Bodyweight', 'mobShoulderCar', { kind: 'streamlineWall' },
+    'lats:94 serratus:92 lower-traps:90 mid-lower-chest:82 triceps-long:82 front-delts:78 upper-abs:72 rotator-cuff:76',
+    '3 × 8–10', '45 s', 'control',
+    {
+      joint: 'Overhead shoulder · Streamline ROM',
+      focus: 'Rib-pinned wall streamline reach',
+      breath: 'Long exhale gliding thumbs to wall',
+      active: ['serratus', 'lower-traps', 'upper-abs', 'rotator-cuff'],
+    },
+    'Pinning pelvis, ribs, and head against a wall while raising interlocked streamline hands isolates pure overhead shoulder flexion for swimmers.',
+    ['lowerback|Keep ribs knitted down and low back gently flat against the wall throughout.', 'hands|Stack one hand over the other with straight elbows and glide overhead cleanly.', 'shoulders|Pause 2 s at top end-range without letting shoulders shrug into your ears.'],
+    ['Arching the lower back off the wall to touch overhead.', 'Bending elbows wide apart as hands pass eye height.']);
+
+  M('mobility', 'Pull', 'mob-sleeper-er-liftoff', 'Side-Lying Shoulder ER Sweep', 'Bodyweight', 'mobShoulderCar', { kind: 'swimRecovery' },
+    'rotator-cuff:95 rear-delts:90 side-delts:86 lower-traps:86 serratus:80 mid-traps:78 upper-chest:70',
+    '3 × 8 / side', '45 s', 'control',
+    {
+      joint: 'Glenohumeral IR-to-ER · Swim recovery',
+      focus: 'Active high-elbow overhead sweep',
+      breath: 'Slow nasal · Zero trunk roll',
+      active: ['rotator-cuff', 'rear-delts', 'lower-traps', 'serratus', 'mid-traps'],
+    },
+    'Sweeping the top arm from hip-pocket internal rotation smoothly into overhead external rotation restores active freestyle recovery mechanics.',
+    ['hips|Keep stacked knees quiet on the floor so your ribcage stays still.', 'elbows|Lead cleanly with a high elbow before rotating the forearm overhead.', 'shoulders|Control every centimeter of the arc without rolling backward onto your spine.'],
+    ['Rolling the chest open toward the ceiling to fake shoulder range.', 'Rushing rapidly through the tight mid-arc transition.']);
+
+  M('mobility', 'Pull', 'mob-prayer-thoracic-opener', 'Kneeling Prayer Lat & T-Spine Opener', 'Bench', 'mobThoracic', { kind: 'prayerBench' },
+    'lats:95 triceps-long:90 mid-traps:84 lower-traps:82 upper-chest:78 mid-lower-chest:76 serratus:72 upper-abs:66',
+    '3 × 30–45 s', '45 s', 'control',
+    {
+      joint: 'Thoracic ext + Overhead lat/triceps',
+      focus: 'Bench-anchored dowel prayer sink',
+      breath: 'Long exhale melting sternum down',
+      active: ['mid-traps', 'lower-traps', 'serratus', 'upper-abs'],
+    },
+    'Anchoring elbows on a bench with hands folded behind the neck opens rounded cyclist thoracic posture and tight overhead lats in one calm drill.',
+    ['elbows|Set elbows close to shoulder width on the bench edge and fold hands behind neck.', 'core|Keep ribs gently tucked so the upper back extends without dumping into the lower back.', 'chest|Exhale slowly as sternum sinks softly between your shoulders, then reset smoothly.'],
+    ['Swaying the lower back into painful lumbar arch.', 'Sliding elbows far apart off the bench edges.']);
+
+  M('mobility', 'Legs', 'mob-kneeling-psoas-reach', 'Half-Kneeling Hip-Flexor Overhead Reach', 'Bodyweight', 'mobHipFlexor', { kind: 'psoasReach' },
+    'hip-flexors:96 quads-center:88 obliques:86 lats:80 glute-max:78 lower-abs:68 glute-med:64',
+    '3 × 8 / side', '45 s', 'control',
+    {
+      joint: 'Hip extension + Lateral trunk line',
+      focus: 'Glute-tucked lunge + overhead reach',
+      breath: 'Exhale reaching up & across',
+      active: ['glute-max', 'lower-abs', 'glute-med'],
+    },
+    'Pairing a posterior-pelvic-tilt lunge with a same-side overhead reach unlocks the entire shortened psoas-to-lat fascial line after hours on the bike.',
+    ['hips|Squeeze the down-knee glute hard to tuck tailbone before gliding barely forward.', 'hands|Reach the down-knee arm tall overhead and bend subtly toward the front leg.', 'core|Keep ribs stacked—never let the lower back arch backward to chase reach.'],
+    ['Lunging wildly forward with an arched lower back.', 'Forgetting to engage the rear glute before reaching.']);
+
+  M('mobility', 'Legs', 'mob-seated-piriformis-rock', 'Seated Figure-4 Hip Opener', 'Bench', 'mobHip9090', { kind: 'figure4Bench' },
+    'glute-max:94 glute-med:92 lower-back:76 adductors:76 hamstrings-outer:64 hip-flexors:64',
+    '3 × 30–45 s / side', '45 s', 'control',
+    {
+      joint: 'Hip external rotation · Deep glute',
+      focus: 'Tall flat-spine figure-4 hinge',
+      breath: 'Slow exhales hinging chest forward',
+      active: ['lower-back', 'hip-flexors'],
+    },
+    'Crossing one ankle over the opposite knee on a bench and hinging with a tall spine targets deep piriformis and outer-glute tightness from cycling and running.',
+    ['feet|Pull the crossed ankle’s toes gently back to protect the knee joint.', 'lowerback|Lift sternum tall and hinge cleanly from the hip crease—never slump.', 'knees|Let the elevated knee relax smoothly downward without forcing it painfully.'],
+    ['Rounding the upper back into a hunch instead of hinging at the hips.', 'Letting the crossed ankle twist limply sideways.']);
+
+  M('mobility', 'Legs', 'mob-banded-hamstring-floss', 'Supine Banded Leg-Raise Floss', 'Band', 'mobHingeMob', { kind: 'bandHamFloss' },
+    'hamstrings-outer:95 hamstrings-inner:93 calves-gastroc:88 tibialis:80 quads-center:74 hip-flexors:68',
+    '3 × 10–12 / side', '45 s', 'control',
+    {
+      joint: 'Posterior chain · Active knee/ankle floss',
+      focus: 'Supported end-range quad-ankle pump',
+      breath: 'Calm nasal · Smooth 2 s pumps',
+      active: ['tibialis', 'quads-center', 'hip-flexors'],
+    },
+    'Supporting a raised leg in a band while actively extending the knee and pumping the ankle restores dynamic hamstring and neural glide for runners.',
+    ['hips|Keep the bottom leg long on the mat and your tailbone quietly grounded.', 'knees|Hold gentle strap tension, then actively contract your quad to straighten the knee.', 'ankles|Smoothly pull toes down and point away without jerking into sharp nerve zings.'],
+    ['Yanking the strap aggressively so the lower back rounds off the floor.', 'Forcing through intense tingling behind the knee instead of backing off slightly.']);
+
+  M('mobility', 'Legs', 'mob-calf-down-dog-pedal', 'Alternating Down-Dog Calf Pedal', 'Bodyweight', 'mobAnkleMob', { kind: 'downDogPedal' },
+    'calves-gastroc:94 calves-soleus:90 hamstrings-outer:86 hamstrings-inner:82 lats:78 serratus:78 tibialis:72',
+    '3 × 10 / side', '45 s', 'control',
+    {
+      joint: 'Ankle DF + Overhead posterior line',
+      focus: 'Alternating active heel pedal',
+      breath: 'Exhale pressing heel · Smooth tempo',
+      active: ['serratus', 'tibialis'],
+    },
+    'Pedaling alternating heels toward the floor from an inverted A-frame links straight-knee gastroc and bent-knee soleus length with overhead lat opening.',
+    ['hands|Spread fingers wide and press the floor away strongly to lengthen your spine.', 'ankles|Press one heel smoothly toward the mat while softly bending the opposite knee.', 'hips|Lift sit-bones tall toward the ceiling—prioritize a long back over forced heel contact.'],
+    ['Rounding the upper back and dumping weight into the wrists.', 'Bouncing heels rapidly instead of holding each 1–2 s press.']);
+
+  M('mobility', 'Core', 'mob-upper-trap-nerve-glide', 'Seated Upper-Trap & Scalene Opener', 'Bench', 'mobNeckCar', { kind: 'trapAnchor' },
+    'upper-traps:95 neck:94 forearm-extensors:72 forearms:68 lower-traps:68 mid-traps:64',
+    '3 × 30 s / side', '45 s', 'control',
+    {
+      joint: 'Cervical lateral flexion · Anchored trap',
+      focus: 'Bench-grip depression + gentle ear tilt',
+      breath: 'Long exhale releasing jaw & trap',
+      active: ['forearms', 'lower-traps', 'mid-traps'],
+    },
+    'Gripping the underside of a bench anchors the shoulder down while gentle contralateral ear tilt decompresses tight cyclist and swimmer upper traps.',
+    ['hands|Grip the bench edge firmly with straight arm so the shoulder stays anchored low.', 'head|Keep nose facing straight forward and tilt the opposite ear softly away.', 'core|Sit tall on sit-bones with jaw relaxed—never pull hard with your free hand.'],
+    ['Hiking the anchored shoulder upward as you tilt.', 'Twisting or straining aggressively into sharp neck pinch.']);
 };

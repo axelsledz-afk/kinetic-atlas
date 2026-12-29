@@ -7,7 +7,7 @@
  * - api/v1/exercises.json    (all exercises across all 5 modalities)
  * - api/v1/muscles.json      (all 35 muscles + anatomical & builder groups)
  * - api/v1/modalities.json   (all 5 training modalities)
- * - api/v1/presets.json      (all 5 Sport & Goal presets + templates + equipment filters)
+ * - api/v1/presets.json      (all Sport & Goal presets + templates + equipment filters)
  * - api/v1/progressions.json (full easier/harder biomechanical progression graph)
  * - api/v1/openapi.json      (OpenAPI 3.1.0 spec + deep-link contract)
  */
@@ -415,7 +415,7 @@ const openapiDoc = {
     '/api/v1/presets.json': {
       get: {
         operationId: 'listPresets',
-        summary: 'All 5 Sport & Goal presets, quick templates, durations, and equipment filters',
+        summary: `All ${SPORT_PRESETS.length} Sport & Goal presets, quick templates, durations, and equipment filters`,
         responses: {
           '200': {
             description: 'Presets and builder configuration',

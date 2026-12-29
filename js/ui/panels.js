@@ -1,5 +1,5 @@
 /** Everything in the side panel, as plain HTML strings. */
-import { EXERCISES, rankFor, TEMPLATES, similar } from '../data/exercises.js';
+import { EXERCISES, rankFor, rankAllFor, SIGNIFICANT_MIN, TEMPLATES, similar } from '../data/exercises.js';
 import { progressionOf } from '../data/progressions.js';
 import { MODALITIES, MODALITY_IDS, metaItems, modsTitle, muscleRoles, normMods } from '../data/modalities.js';
 import { MUSCLES, MUSCLE_IDS, GROUPS } from '../data/muscles.js';
@@ -90,19 +90,40 @@ export function combo(sel, wide, mods = ['strength']) {
     <a class="btn ghost wide" href="#/build/45/${[...new Set(sel.map(([m]) => groupOf(m)))].join('+')}${modQuery}">Build a workout with ${sel.length > 1 ? 'these' : 'this muscle'}</a>`;
 }
 
-export function muscle(id, wide, mods = ['strength']) {
+export function muscle(id, tier = 0, mods = ['strength']) {
   const m = MUSCLES[id], active = normMods(mods), multi = active.length > 1, md = MODALITIES[active[0]];
-  const list = rankFor(id, active), more = list.length > 3, sib = byGroup(m.group).filter((x) => x !== id);
+  const top10 = rankFor(id, active), allSig = rankAllFor(id, active, SIGNIFICANT_MIN);
+  const top10Set = new Set(top10), extraSig = allSig.filter((x) => !top10Set.has(x));
+  const hasAll = top10.length === 10 && extraSig.length > 0;
+  const fullList = hasAll ? [...top10, ...extraSig] : top10;
+  const st = hasAll ? Math.min(2, Math.max(0, +tier || 0)) : Math.min(1, Math.max(0, +tier || 0));
+  const shown = st === 2 ? fullList : st === 1 ? top10 : top10.slice(0, 3);
+  const more = top10.length > 3, sib = byGroup(m.group).filter((x) => x !== id);
   const heading = multi ? 'Best exercises' : active[0] === 'strength' ? 'Best exercises' : `Best ${md.label.toLowerCase()}`;
   const rightLbl = multi ? `<small>${esc(modsTitle(active, { short: true }))}</small>` : active[0] === 'strength' ? '' : `<small>${esc(md.scoreLabel)}</small>`;
   const infoHtml = multi
     ? `<p>Top exercises balanced across <b>${esc(modsTitle(active))}</b>, rated 0–100 within each modality.</p><p>The colored dot and bar show each exercise’s training modality.</p>`
     : active[0] === 'strength' ? SCORE_INFO_STR : md.scoreInfo;
+
+  let controls = '';
+  if (more) {
+    if (st === 0) {
+      const expandLbl = hasAll || top10.length === 10 ? 'Show top 10' : `Show all ${top10.length}`;
+      controls = `<button type="button" class="btn ghost wide" data-act="tier" data-to="1" aria-expanded="false">${expandLbl}</button>`;
+    } else if (st === 1 && hasAll) {
+      controls = `<div class="rank-acts"><button type="button" class="btn ghost" data-act="tier" data-to="0" aria-expanded="true" aria-controls="more">Show top 3</button><button type="button" class="btn ghost is-all" data-act="tier" data-to="2" aria-expanded="false" aria-controls="more">All exercises (${fullList.length})</button></div>`;
+    } else {
+      const cap = st === 2 ? `<p class="rank-cap">All ${fullList.length} exercises scoring ≥${SIGNIFICANT_MIN}${multi ? ` in ${esc(modsTitle(active, { short: true }))}` : ''}</p>` : '';
+      controls = `${cap}<button type="button" class="btn ghost wide" data-act="tier" data-to="0" aria-expanded="true" aria-controls="more">Show top 3</button>`;
+    }
+  }
+
   return `<a class="crumb" href="#/">${icon('back')}All muscles</a>
     <div class="head"><h1 tabindex="-1">${esc(m.name)}</h1><a class="chip" href="#/pick/${id}" aria-label="Combine with other muscles">${icon('plus')}Combine</a></div><p class="latin" lang="la">${esc(m.latin)}</p><p class="lead">${esc(m.role)}</p>
     <div class="sec"><h2>${esc(heading)}</h2>${ask('score', 'What does the score mean?')}${rightLbl}</div>${why('score', infoHtml)}
-    <ol class="ranks" id="ranks">${list.slice(0, 3).map((x, i) => rank(x, id, i, multi)).join('')}</ol>
-    ${more ? `<ol class="ranks more" id="more" start="4"${wide ? '' : ' hidden'}>${list.slice(3).map((x, i) => rank(x, id, i + 3, multi)).join('')}</ol><button type="button" class="btn ghost wide" data-act="more" aria-expanded="${wide}" aria-controls="more">${wide ? 'Show top 3' : `Show top ${list.length}`}</button>` : ''}
+    <ol class="ranks" id="ranks">${shown.slice(0, 3).map((x, i) => rank(x, id, i, multi)).join('')}</ol>
+    ${shown.length > 3 ? `<ol class="ranks more" id="more" start="4">${shown.slice(3).map((x, i) => rank(x, id, i + 3, multi)).join('')}</ol>` : ''}
+    ${controls}
     <div class="folds">${fold('What matters', `<p>${esc(m.tip)}</p>`)}${m.src.length ? fold('Research', `<ul class="src">${m.src.map((s) => { const [a, t, u] = SOURCES[s]; return `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>${esc(a)}</small></li>`; }).join('')}</ul>`) : ''}</div>
     ${sib.length ? `<section class="grp"><h2>More in ${esc(m.group)}</h2><div class="chips">${sib.map((x) => `<a class="chip" href="#/muscle/${x}" data-m="${x}">${esc(MUSCLES[x].name)}</a>`).join('')}</div></section>` : ''}`;
 }

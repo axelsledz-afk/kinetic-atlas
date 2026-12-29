@@ -413,4 +413,38 @@ export default (X) => {
     'Gripping vertical towels demands massive crushing-grip and forearm strength alongside full vertical lat pulling.',
     ['hands|Crush both towels firmly with wrists neutral and thumbs wrapped high.', 'elbows|Drive your elbows down towards your ribs and pull your chest up between your hands.', 'shoulders|Lower slowly to a controlled hang without letting your grip slip.'],
     ['Swinging your legs to beat grip fatigue.', 'Gripping so high that your fingers hook over the bar itself.']);
+
+  // --- expanded pull (v16) ---
+  X('cable-swim-pull', 'Dryland Cable Freestyle Swim Pull', 'Cables', 'swimPull', {}, 'lats:90 triceps-long:78 rear-delts:68 serratus:66 mid-traps:62 lower-traps:60 obliques:52 upper-abs:44 forearms:44', '3–4 × 10–15 / side', '75 s',
+    'Mirrors the freestyle catch and push-through under constant cable load to build swimming propulsion and lat-triceps endurance.',
+    ['hips|Hinge forward to about 50° with a flat back and stable athletic stance.', 'elbows|Start with a high-elbow catch in front, then sweep firmly back past your hip.', 'core|Keep your trunk braced against rotation as your arms alternate smoothly.'],
+    ['Dropping your elbow straight down instead of holding a high catch.', 'Standing upright and turning it into a short pushdown.']);
+  X('barbell-rear-delt-row', 'Wide-Grip Barbell Rear Delt Row', 'Barbell', 'rearDeltBarRow', {}, 'rear-delts:88 mid-traps:88 lower-traps:68 lats:56 lower-back:66 forearms:52 brachialis:48 upper-traps:56', '3–4 × 8–12', '2 min',
+    'A wide grip pulled high to the upper chest shifts a classic bent-over barbell row squarely onto the rear delts and upper back.',
+    ['hands|Take a wide overhand grip outside shoulder width.', 'hips|Hinge forward with a flat braced back until your torso is nearly level.', 'elbows|Pull your elbows wide towards shoulder height, bringing the bar to your upper chest.'],
+    ['Tucking your elbows close to your ribs so the lats take over.', 'Heaving your torso upright to finish each rep.']);
+  X('prone-w-raise', 'Prone Bench W-Raise', 'Dumbbells', 'proneWRaise', {}, 'lower-traps:90 rotator-cuff:88 rear-delts:74 mid-traps:82 side-delts:40', '3 × 12–15', '60 s',
+    'Squeezing into a bent-arm W on an incline bench trains lower traps and external rotators together for resilient overhead shoulders.',
+    ['chest|Keep your chest flat against a 35° incline bench.', 'elbows|Pull your elbows back at 45° from your sides while turning your thumbs upward.', 'upperback|Draw your shoulder blades down and together, pausing cleanly at the top.'],
+    ['Using heavy dumbbells and shrugging into your neck.', 'Letting your wrists drop below elbow height.']);
+  X('prone-90-90-db-er', 'Prone 90/90 Dumbbell External Rotation', 'Dumbbells', 'proneCuff90', {}, 'rotator-cuff:92 rear-delts:64 lower-traps:68 mid-traps:56 side-delts:44', '3 × 12–15', '60 s',
+    'Face-down 90/90 rotation puts peak gravity load on the posterior rotator cuff right at horizontal external rotation.',
+    ['elbows|Hold both upper arms straight out to the sides with elbows bent to 90°.', 'hands|Rotate your light dumbbells smoothly up until your forearms reach level or slightly higher.', 'shoulders|Keep your shoulder blades set down and away from your ears.'],
+    ['Using more than a few kilos and jerking the weights up.', 'Letting your elbows drift backward towards your hips.']);
+  X('snatch-grip-high-pull', 'Snatch-Grip Barbell High Pull', 'Barbell', 'snatchHighPull', {}, 'upper-traps:93 mid-traps:78 rear-delts:74 side-delts:70 glute-max:78 hamstrings-outer:66 hamstrings-inner:64 lower-back:74 forearms:76 calves-gastroc:48', '4 × 4–6', '2–3 min',
+    'Wide-grip hip drive into a high elbow pull builds dense upper traps, rear delts and posterior-chain power in one lift.',
+    ['hands|Take a wide snatch grip and keep the bar close against your thighs.', 'hips|Hinge to mid-thigh, then drive your hips powerfully upright.', 'elbows|Shrug hard and pull your elbows high and wide as the bar rises to lower chest height.'],
+    ['Bending your arms early before your hips finish driving.', 'Letting the bar swing away from your torso.']);
+  X('single-arm-db-shrug', 'Single-Arm Dumbbell Shrug', 'Dumbbell', 'oneArmShrug', {}, 'upper-traps:91 mid-traps:56 forearms:66 obliques:44 neck:44', '3 × 10–15 / side', '60–75 s',
+    'Shrugging one heavy dumbbell lets your working shoulder drop further for a deeper stretch while evening out trap asymmetries.',
+    ['shoulders|Let your weighted shoulder stretch all the way down, then lift straight towards your ear.', 'elbows|Keep your arm long and relaxed without curling the weight.', 'core|Stand tall and stop your torso from bending away from the dumbbell.'],
+    ['Rolling your shoulder in circles instead of lifting straight up.', 'Tilting your head sideways towards the working shoulder.']);
+  X('single-arm-straight-arm-pulldown', 'Single-Arm Straight-Arm Pulldown', 'Cable', 'arc', { s: [0.08, 0.50, 0.86], e: [0.10, -1, 0.05], axis: [[0, 1, 0], [0, 0, 1]], flex: [12, 10], bendTo: -1, load: 'cable', one: true, pulley: [0.16, 2.02, 1.05], lean: 20 }, 'lats:88 triceps-long:56 serratus:58 obliques:48 rear-delts:40 upper-abs:38 lower-traps:44', '3 × 10–15 / side', '60 s',
+    'Isolates each lat through a long overhead catch-to-hip sweep while your obliques resist twisting towards the stack.',
+    ['elbows|Hold a soft, fixed bend in your working arm from top to bottom.', 'shoulders|Reach long towards the high pulley, then sweep the handle smoothly past your hip.', 'core|Lean slightly forward and keep both shoulders square to the stack.'],
+    ['Bending your elbow and pressing down with your triceps.', 'Twisting your chest open at the bottom of the sweep.']);
+  X('db-radial-deviation', 'Seated Dumbbell Radial Deviation', 'Dumbbell', 'radialDev', {}, 'forearm-extensors:90 forearms:52 brachialis:54', '3 × 12–20 / side', '60 s',
+    'Levering a thumb-up dumbbell strengthens the radial wrist extensors and brachioradialis for elbow comfort and gripping sports.',
+    ['elbows|Rest your forearm squarely along your thigh with your thumb pointing up.', 'wrists|Lower the weighted end smoothly down, then lever your thumb cleanly upward.', 'hands|Grip near the rear end of the handle so only your wrist moves.'],
+    ['Lifting your forearm off your thigh to help.', 'Using a weight so heavy that your wrist twists sideways.']);
 };

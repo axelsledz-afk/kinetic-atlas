@@ -28,8 +28,11 @@ export const PLAN_MODS = {
 
 /** Sport & goal presets: one tap fills modalities and target muscles (freely tweakable). */
 export const SPORT_PRESETS = [
+  { id: 'swimmer', label: 'Swimmer', hint: 'Catch power, shoulder & core', mods: ['mobility', 'stab', 'strength'], keys: ['back', 'rotator-cuff', 'serratus', 'triceps', 'abs'] },
+  { id: 'running', label: 'Runner', hint: 'Stride stiffness & tendon load', mods: ['iso', 'stab', 'strength'], keys: ['glutes', 'hamstrings', 'calves', 'quads', 'tibialis'] },
+  { id: 'cyclist', label: 'Cyclist', hint: 'Pedal drive, hips & posture', mods: ['mobility', 'strength', 'stab'], keys: ['quads', 'glutes', 'hamstrings', 'hip-flexors', 'lower-back'] },
+  { id: 'triathlete', label: 'Triathlete', hint: 'Swim, bike & run resilience', mods: ['mobility', 'iso', 'stab', 'strength'], keys: ['glutes', 'quads', 'calves', 'back', 'rotator-cuff', 'abs'] },
   { id: 'field-court', label: 'Field & Court', hint: 'Football, padel, basketball', mods: ['plyo', 'stab', 'strength'], keys: ['quads', 'hamstrings', 'glutes', 'calves', 'abs'] },
-  { id: 'running', label: 'Running & Endurance', hint: 'Stride & tissue resilience', mods: ['iso', 'stab', 'strength'], keys: ['glutes', 'hamstrings', 'calves', 'quads', 'tibialis'] },
   { id: 'tendon-joint', label: 'Tendon & Joint Health', hint: 'Stiffness & joint control', mods: ['iso', 'stab'], keys: ['quads', 'calves', 'shoulders', 'rotator-cuff', 'glutes'] },
   { id: 'desk-reset', label: 'Desk / Posture Reset', hint: 'Hips, thoracic & posture', mods: ['mobility', 'stab'], keys: ['back', 'shoulders', 'hip-flexors', 'abs', 'chest'] },
   { id: 'hypertrophy', label: 'Classic Hypertrophy', hint: 'Strength & muscle growth', mods: ['strength'], keys: null },
@@ -76,7 +79,8 @@ const STAPLE = new Set(('barbell-bench-press flat-db-bench-press machine-chest-p
   + 'barbell-hip-thrust single-leg-hip-thrust glute-machine cable-glute-kickback machine-hip-abduction cable-hip-abduction side-lying-hip-abduction glute-bridge back-extension-45 machine-hip-adduction cable-hip-adduction standing-calf-raise seated-calf-raise leg-press-calf-raise smith-calf-raise single-leg-calf-raise bodyweight-calf-raise '
   + 'standing-tib-raise cable-dorsiflexion band-dorsiflexion tib-bar-raise cable-external-rotation side-lying-external-rotation push-up-plus cable-knee-drive neck-curl neck-extension band-neck-extension '
   + 'incline-cable-fly katana-cable-ext cable-y-raise cable-pullover zottman-curl cable-reverse-wrist-curl standing-db-calf-raise half-kneeling-cable-chop garhammer-raise '
-  + 'barbell-floor-press single-arm-incline-db-press half-kneeling-db-ohp band-external-rotation weighted-chin-up machine-pullover single-arm-cable-rear-delt seated-db-tibialis-raise double-kb-front-squat standing-barbell-calf-raise single-leg-seated-calf-raise half-kneeling-cable-lift band-lateral-neck').split(' '));
+  + 'barbell-floor-press single-arm-incline-db-press half-kneeling-db-ohp band-external-rotation weighted-chin-up machine-pullover single-arm-cable-rear-delt seated-db-tibialis-raise double-kb-front-squat standing-barbell-calf-raise single-leg-seated-calf-raise half-kneeling-cable-lift band-lateral-neck '
+  + 'cross-cable-lateral-raise band-internal-rotation prone-w-raise single-arm-straight-arm-pulldown seated-cable-leg-extension seated-band-hip-abduction eccentric-step-down single-leg-leg-press-calf bent-knee-standing-calf-raise single-leg-lying-leg-curl weighted-hanging-knee-raise cable-neck-extension band-neck-flexion weighted-plank barbell-rollout').split(' '));
 /** The classics of every group: these come first. */
 const CORE = new Set(('barbell-bench-press flat-db-bench-press incline-barbell-press incline-db-press machine-chest-press pec-deck seated-cable-fly pull-up chin-up neutral-lat-pulldown wide-lat-pulldown seated-cable-row seated-cable-row-wide barbell-row chest-supported-row machine-row cable-face-pull '
   + 'seated-db-ohp machine-shoulder-press standing-barbell-ohp cable-lateral-raise db-lateral-raise machine-lateral-raise reverse-pec-deck cable-rear-delt-fly ez-bar-curl barbell-curl db-curl incline-db-curl preacher-curl db-hammer-curl close-grip-bench cable-triceps-pushdown rope-pushdown overhead-cable-ext seated-db-overhead-ext '
@@ -87,7 +91,8 @@ const ODD = new Set(('handstand-push-up pike-push-up dragon-flag nordic-curl rev
   + 'landmine-rotation landmine-squat landmine-press seal-row meadows-row wrist-roller overhead-carry v-up hanging-oblique-raise pendulum-squat belt-squat reverse-hyper donkey-calf-raise sled-push neck-harness sissy-squat-machine reverse-grip-bench drag-curl behind-back-wrist-curl '
   + 'rack-pull pendlay-row leaning-lateral-raise behind-back-lateral-raise cross-cable-extension cable-triceps-kickback high-cable-curl slider-leg-curl standing-cable-crunch cable-rotation side-bend-45 chest-supported-t-bar b-stance-rdl barbell-good-morning kneeling-single-arm-pulldown wide-incline-db-row heel-elevated-squat dead-hang '
   + 'z-press standing-ab-wheel-rollout copenhagen-adduction-raise spanish-squat poliquin-step-up atg-split-squat seated-good-morning kb-psoas-march body-saw-plank kelso-shrug cuban-rotation '
-  + 'jm-press ring-dip scapular-dip powell-raise prone-trap-3-raise hang-power-clean overhead-barbell-shrug towel-pull-up reverse-sled-drag banded-tke barbell-overhead-squat skater-squat ghd-sit-up suitcase-deadlift plate-pinch-carry').split(' '));
+  + 'jm-press ring-dip scapular-dip powell-raise prone-trap-3-raise hang-power-clean overhead-barbell-shrug towel-pull-up reverse-sled-drag banded-tke barbell-overhead-squat skater-squat ghd-sit-up suitcase-deadlift plate-pinch-carry '
+  + 'ring-chest-fly pjr-pullover cable-swim-pull snatch-grip-high-pull db-radial-deviation landmine-single-leg-rdl weighted-heel-walk hanging-windshield-wiper').split(' '));
 
 // ---------------------------------------------------------------- time
 const range = (s) => { const [a, b = a] = s.match(/\d+(?:\.\d+)?/g).map(Number); return [a, b]; };

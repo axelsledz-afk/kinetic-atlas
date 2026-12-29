@@ -4,7 +4,7 @@
  * #/workout, #/import/…, #/build/…, #/plan/…) decides what is shown; the panel works on its own, also while the 3D view is loading or
  * when a browser cannot show it.
  */
-import { EXERCISES, rankFor } from './data/exercises.js';
+import { EXERCISES, rankFor, rankAllFor } from './data/exercises.js';
 import { MODALITIES, MODALITY_IDS, isModality, normMods } from './data/modalities.js';
 import { MUSCLES } from './data/muscles.js';
 import { Workout } from './workout.js';
@@ -26,7 +26,7 @@ const press = (b, on) => b.setAttribute('aria-pressed', on);
 const orderMods = (mods) => { const set = new Set(normMods(mods)); return MODALITY_IDS.filter((k) => set.has(k)); };
 const initMods = orderMods(store('ka_mods') || store('ka_mod') || 'strength');
 
-const S = { mode: '', mods: initMods, id: '', from: '', sel: [], combo: '', cfg: readPlan(), half: 0, plan: null, list: null, q: '', gear: 'All', wide: new Set(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null, heatFocus: null, heatHover: null, hide3d: false, equipOpen: false, guideMuscles: false };
+const S = { mode: '', mods: initMods, id: '', from: '', sel: [], combo: '', cfg: readPlan(), half: 0, plan: null, list: null, q: '', gear: 'All', wide: new Set(), tiers: new Map(), pos: {}, forces: store('ka_forces') !== '0', speed: 1, view: 0, hover: null, heatFocus: null, heatHover: null, hide3d: false, presetsOpen: false, pickedPreset: '', equipOpen: false, guideMuscles: false };
 const authState = { emailSent: '', freshToken: '', error: '', busy: false, email: '' };
 const cloudUI = { saveOpen: false, saveTitle: '', saveError: '', saving: false };
 let stage, body, player, curve, V3, stand, glow, ghostFor, ready = false;
@@ -184,11 +184,13 @@ function route(first) {
     if (location.hash.includes('mod=')) saveMods(r.cfg.mods);
     else S.cfg.mods = [...S.mods];
     S.half = Math.max(0, S.cfg.parts.findIndex((p) => !p.length));
+    S.presetsOpen = false;
+    S.pickedPreset = '';
   }
   if (r.mode === 'muscle') S.from = r.id;
   if (r.mode === 'exercise') {
     const e = EXERCISES[r.id];
-    if (!S.from) S.from = e.top.map(([m]) => m).find((m) => rankFor(m, S.mods).includes(r.id)) || e.top[0][0];
+    if (!S.from) S.from = e.top.map(([m]) => m).find((m) => rankFor(m, S.mods).includes(r.id) || rankAllFor(m, S.mods).includes(r.id)) || e.top[0][0];
   }
   app.dataset.mode = r.mode; app.classList.toggle('hide-3d', r.mode === 'workout' && S.hide3d && Workout.items.length > 0); syncModalityUI(first); if (TAB[r.mode] && r.mode !== 'build') setFull(false); render(); const back = (was.mode === 'exercise' && r.mode !== 'exercise' && !(was.mode === r.mode)); scroll.scrollTop = back ? S.pos[`${r.mode}/${r.id}`] || 0 : 0;
   $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (TAB[r.mode] || (S.list ? S.list.tab || 'workout' : 'atlas')); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -200,13 +202,19 @@ function route(first) {
 function trail() {
   const within = (list) => (list.includes(S.id) ? list : []); if (S.list) return { ...S.list, list: within(S.list.list || Workout.items.map((x) => x.id)) };
   const c = S.combo ? comboOf(readSel(S.combo), S.mods) : null; if (c) return { href: `#/combo/${c.key}`, name: c.sel.length > 1 ? `${c.sel.length} muscles` : MUSCLES[c.sel[0][0]].name, list: within(c.list.map((x) => x.id)), sel: c.sel };
-  return { href: `#/muscle/${S.from}`, name: MUSCLES[S.from].name, list: within(rankFor(S.from, S.mods)) };
+  const tier = S.tiers.get(S.from) || 0, base = rankFor(S.from, S.mods);
+  let list = base;
+  if (tier >= 2 || !base.includes(S.id)) {
+    const seen = new Set(base), full = [...base, ...rankAllFor(S.from, S.mods).filter((x) => !seen.has(x))];
+    if (tier >= 2 || full.includes(S.id)) list = full;
+  }
+  return { href: `#/muscle/${S.from}`, name: MUSCLES[S.from].name, list: within(list) };
 }
-const buildOpts = () => ({ equipOpen: S.equipOpen, guideMuscles: S.guideMuscles });
+const buildOpts = () => ({ presetsOpen: S.presetsOpen, pickedPreset: S.pickedPreset, equipOpen: S.equipOpen, guideMuscles: S.guideMuscles });
 const workoutOpts = () => ({ ...cloudUI, hide3d: S.hide3d, heatFocus: S.heatFocus });
 function render() {
   S.trail = S.mode === 'exercise' ? trail() : null; dock();
-  page.innerHTML = S.mode === 'atlas' ? ui.start(S.mods) : S.mode === 'pick' ? ui.pick(S.sel, S.mods) : S.mode === 'combo' ? ui.combo(S.sel, S.wide.has('combo'), S.mods) : S.mode === 'muscle' ? ui.muscle(S.id, S.wide.has(S.id), S.mods) : S.mode === 'exercise' ? ui.exercise(S.id, S.trail) : S.mode === 'library' ? ui.library(S.q, S.gear, S.mods) : S.mode === 'build' ? pl.build(S.cfg, S.half, buildOpts()) : S.mode === 'plan' ? pl.plan(S.plan, S.cfg, { heatFocus: S.heatFocus }) : ui.workout(workoutOpts());
+  page.innerHTML = S.mode === 'atlas' ? ui.start(S.mods) : S.mode === 'pick' ? ui.pick(S.sel, S.mods) : S.mode === 'combo' ? ui.combo(S.sel, S.wide.has('combo'), S.mods) : S.mode === 'muscle' ? ui.muscle(S.id, S.tiers.get(S.id) || 0, S.mods) : S.mode === 'exercise' ? ui.exercise(S.id, S.trail) : S.mode === 'library' ? ui.library(S.q, S.gear, S.mods) : S.mode === 'build' ? pl.build(S.cfg, S.half, buildOpts()) : S.mode === 'plan' ? pl.plan(S.plan, S.cfg, { heatFocus: S.heatFocus }) : ui.workout(workoutOpts());
   page.style.animation = 'none'; void page.offsetWidth; page.style.animation = ''; const b = $('#back-stage'), t = S.trail || { muscle: { href: '#/', name: 'All muscles' }, combo: { href: `#/pick/${S.id}`, name: 'Change muscles' }, build: { href: '#/workout', name: 'Your workout' }, plan: { href: change(), name: 'Change' } }[S.mode]; b.hidden = !t; app.classList.toggle('back', !!t); if (t) { b.href = t.href; $('span', b).textContent = t.name; }
 }
 const DOCK = { pick: () => ui.dock(S.sel), build: () => pl.buildDock(S.cfg, S.half, buildOpts()), plan: () => pl.planDock(), workout: () => (timer.state.active ? timer.renderHtml() : '') }, change = () => `#/build/${writePlan({ ...S.cfg, v: 0, swaps: {} })}`;
@@ -634,6 +642,7 @@ function buildClick(d) {
   if (d.preset) {
     const preset = SPORT_PRESETS.find((p) => p.id === d.preset);
     if (!preset) return true;
+    S.pickedPreset = preset.id;
     c.mods = orderMods([...preset.mods]);
     saveMods(c.mods);
     if (preset.keys) {
@@ -649,7 +658,8 @@ function buildClick(d) {
     if (preset.keys) { const sm = $('details', page); if (sm && $('[aria-pressed="true"]', sm)) sm.open = true; }
     else if (S.guideMuscles) $('#b-muscles', page)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest' });
   }
-  else if (d.grp) { if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); }
+  else if (d.act === 'presets-toggle') { S.presetsOpen = !S.presetsOpen; redraw(pl.build(S.cfg, S.half, buildOpts())); }
+  else if (d.grp) { S.pickedPreset = ''; if (!c.parts[S.half].includes(d.grp)) face(Object.keys(target(d.grp)[1])); toggle(d.grp); }
   else if (d.planmod) {
     const cur = orderMods(c.mods);
     if (cur.includes(d.planmod)) {
@@ -658,16 +668,17 @@ function buildClick(d) {
     } else {
       c.mods = orderMods([...cur, d.planmod]);
     }
+    S.pickedPreset = '';
     saveMods(c.mods);
     built();
   }
   else if (d.min) { c.min = +d.min; built(); }
-  else if (d.halves) halves(+d.halves);
+  else if (d.halves) { S.pickedPreset = ''; halves(+d.halves); }
   else if (d.half) { S.half = +d.half; built(); }
   else if (d.kit) { c.gear = d.kit; built(); }
   else if (d.act === 'equip-toggle') { S.equipOpen = !S.equipOpen; redraw(pl.build(S.cfg, S.half, buildOpts())); }
-  else if (d.act === 'none') { c.parts = c.parts.map(() => []); S.half = 0; S.guideMuscles = false; built(); }
-  else if (d.example) { c.parts = Object.assign({}, ...EXAMPLES)[d.example].map((k) => k.split('+')); S.half = 0; S.guideMuscles = false; built(); $('.btn', $('#dock'))?.focus({ preventScroll: true }); }
+  else if (d.act === 'none') { c.parts = c.parts.map(() => []); S.half = 0; S.guideMuscles = false; S.pickedPreset = ''; built(); }
+  else if (d.example) { c.parts = Object.assign({}, ...EXAMPLES)[d.example].map((k) => k.split('+')); S.half = 0; S.guideMuscles = false; S.pickedPreset = ''; built(); $('.btn', $('#dock'))?.focus({ preventScroll: true }); }
   else return false;
   return true;
 }
@@ -685,6 +696,15 @@ $('#panel').addEventListener('click', async (e) => {
   else if (d.weight) { const x = S.sel.find(([m]) => m === d.weight); x[1] = x[1] % 3 + 1; changed(); }
   else if (d.act === 'addall') { const ids = d.ids.split(' ').filter((x) => !Workout.has(x)); ids.forEach((x) => Workout.add(x)); toast(ids.length ? 'Added to your workout' : 'Already in your workout', ids.length ? () => ids.forEach((x) => Workout.remove(x)) : null); }
   else if (d.ask) { const w = $(`#why-${d.ask}`), on = w.hidden; w.hidden = !on; b.setAttribute('aria-expanded', on); }
+  else if (d.act === 'tier') {
+    const next = +d.to;
+    S.tiers.set(S.id, next);
+    redraw(ui.muscle(S.id, next, S.mods));
+    if (next === 0) {
+      const sec = $('.sec', page);
+      if (sec && scroll.scrollTop > sec.offsetTop) scroll.scrollTop = Math.max(0, sec.offsetTop - 16);
+    }
+  }
   else if (d.act === 'more') { const m = $('#more'), on = m.hidden; m.hidden = !on; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show top 3' : `Show top ${m.children.length + 3}`; S.wide[on ? 'add' : 'delete'](S.mode === 'combo' ? 'combo' : S.id); }
   else if (d.act === 'muss') { const m = $('#muss2'), on = m.hidden; m.hidden = !on; b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show fewer' : `Show all ${EXERCISES[S.id].top.length} muscles`; }
   else if (d.act === 'add') { Workout.toggle(S.id); const on = Workout.has(S.id); press(b, on); b.innerHTML = ui.addLabel(S.id); toast(on ? 'Added to your workout' : 'Removed from your workout'); }

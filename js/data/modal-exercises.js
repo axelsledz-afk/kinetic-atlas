@@ -464,6 +464,71 @@ export default (M) => {
     ['core|Lean back into a braced hollow position without collapsing your lower back.', 'hands|Whip torso forward and punch the ball out smoothly at chest height.', 'hips|Keep heels lightly hovered or grounded evenly for clean abdominal drive.'],
     ['Throwing purely with the arms while trunk stays frozen.', 'Slamming the lower back onto the floor during the catch.']);
 
+  // --- Endurance, Swimming, Running & Cycling athletic plyometrics (+8 -> 64) ---
+  M('plyo', 'Legs', 'plyo-a-skip-drive', 'Explosive A-Skip Drive', 'Bodyweight', 'plyoJump', { kind: 'aSkip' },
+    'hip-flexors:93 calves-gastroc:91 tibialis:88 calves-soleus:84 glute-max:80 quads-center:78 lower-abs:68 glute-med:66',
+    '4 × 10 / side', '90 s', 'phase',
+    { ssc: 'Fast SSC · < 180 ms', focus: 'Stiff ankle pop · Crisp knee punch', dose: '4 × 10 / side · 90 s rest', tendon: 'Achilles stiffness & sprint hip turnover' },
+    'Rhythmic single-leg forefoot rebounds paired with rapid hip-flexor knee punch sharpen running economy and ground-contact stiffness.',
+    ['ankles|Strike on the forefoot beneath your hip with toes dorsiflexed—never let the heel slam.', 'knees|Punch the free knee crisply to hip height while keeping your torso tall.', 'hips|Maintain tall running posture without leaning backward as knee height climbs.'],
+    ['Reaching the foot far ahead of your center of mass.', 'Collapsing lazily onto flat heels between skips.']);
+
+  M('plyo', 'Legs', 'plyo-ankle-drop-rebound', 'Drop-Step Ankle Rebound', 'Plyo box', 'plyoJump', { kind: 'ankleDrop' },
+    'calves-gastroc:95 calves-soleus:92 tibialis:86 quads-outer:64 quads-inner:60 glute-max:56',
+    '4 × 6', '2 min', 'phase',
+    { ssc: 'Fast SSC · < 160 ms', focus: 'Low-box drop · Immediate stiff bounce', dose: '4 × 6 · 2 min CNS rest', tendon: 'Achilles tendon elastic spring' },
+    'Stepping off a low 20 cm box directly into a stiff-ankle vertical rebound maximizes Achilles tendon energy storage for runners.',
+    ['feet|Step off smoothly with toes pulled up so forefeet kiss the floor simultaneously.', 'ankles|Rebound immediately off the balls of your feet with minimal knee bend.', 'knees|Stay springy and tall—avoid collapsing into a deep squat on contact.'],
+    ['Using a tall box that forces heel slam and slow ground contact.', 'Bending the knees deeply instead of isolating ankle stiffness.']);
+
+  M('plyo', 'Legs', 'plyo-switch-lunge-box', 'Alternating Box Step-Up Jump', 'Plyo box', 'plyoJump', { kind: 'boxStepJump' },
+    'quads-outer:94 glute-max:93 quads-inner:91 calves-gastroc:84 quads-center:78 glute-med:76 hamstrings-outer:70 adductors:64',
+    '4 × 5 / side', '2 min', 'phase',
+    { ssc: 'Slow SSC · Unilateral vertical', focus: 'Elevated-leg blast · Soft box catch', dose: '4 × 5 / side · 2 min CNS rest', tendon: 'Unilateral patellar & pedal-drive power' },
+    'Exploding vertically off one elevated foot isolates single-leg concentric power closely matching high-torque cycling climbs and hill sprints.',
+    ['feet|Plant the whole top foot squarely on the box and drive straight down through it.', 'hips|Blast hips and arms skyward until the box leg reaches full triple extension.', 'knees|Touch down softly on the box with knee aligned cleanly over mid-foot.'],
+    ['Pushing off the floor foot instead of driving through the box leg.', 'Letting the elevated knee cave inward during launch.']);
+
+  M('plyo', 'Legs', 'plyo-staggered-broad-jump', 'Swim Block Staggered Start Jump', 'Bodyweight', 'plyoJump', { kind: 'swimStart' },
+    'glute-max:94 quads-outer:92 hamstrings-outer:90 calves-gastroc:88 quads-inner:84 hamstrings-inner:80 lats:64 calves-soleus:68 lower-back:64',
+    '4 × 4 / side', '2–3 min', 'phase',
+    { ssc: 'Ballistic · Horizontal track start', focus: 'Split-stance launch · Full body line', dose: '4 × 4 / side · 2–3 min CNS rest', tendon: 'Horizontal hip & Achilles projection' },
+    'Launching horizontally from a crouched split stance mimics competitive swim block track starts and sprint acceleration first-step power.',
+    ['hips|Load both front and rear hips low with torso angled forward like a block start.', 'feet|Push explosively through both feet as arms sweep powerfully forward.', 'knees|Stick a balanced two-foot landing quietly with hips absorbing the momentum.'],
+    ['Popping straight up vertically instead of projecting forward at 45°.', 'Lifting the chest upright before the legs finish extending.']);
+
+  M('plyo', 'Legs', 'plyo-streamline-tuck-jump', 'Streamline Wall-Push Jump', 'Bodyweight', 'plyoJump', { kind: 'streamlineJump' },
+    'quads-outer:94 quads-inner:92 glute-max:90 calves-gastroc:88 quads-center:82 upper-abs:70 lower-abs:66 serratus:64 calves-soleus:72',
+    '4 × 5–6', '2 min', 'phase',
+    { ssc: 'Slow SSC · Overhead streamline', focus: 'Locked overhead arms · Pure leg impulse', dose: '4 × 5–6 · 2 min CNS rest', tendon: 'Patellar & Achilles turn push-off power' },
+    'Locking arms tightly in overhead streamline removes arm-swing momentum to train pure flip-turn wall push-off leg power and core rigidity.',
+    ['hands|Stack one hand over the other high overhead with biceps hugging behind ears.', 'core|Keep ribs knitted down so the lower back stays flat during crouch and launch.', 'knees|Explode straight upward from a deep crouch and land quietly with arms still locked.'],
+    ['Unlocking elbows or swinging arms downward to cheat jump height.', 'Flaring the ribs and over-arching the lower back in flight.']);
+
+  M('plyo', 'Pull', 'plyo-band-swim-catch', 'Explosive Band Swim-Catch Pull', 'Band', 'plyoUpper', { kind: 'swimCatch' },
+    'lats:95 triceps-long:91 rear-delts:84 mid-traps:82 serratus:80 lower-traps:76 upper-abs:70 forearms:68 lower-back:64',
+    '4 × 8', '90 s', 'phase',
+    { ssc: 'Ballistic · High-elbow pull', focus: 'Fast catch-to-hip finish · Quiet spine', dose: '4 × 8 · 90 s rest', tendon: 'Lat & triceps-long stroke acceleration' },
+    'Hinging into freestyle posture and accelerating elastic resistance from high-elbow catch through hip finish builds propulsive swimming power.',
+    ['hips|Hinge cleanly to a flat horizontal-ish torso with soft knees and braced abs.', 'elbows|Initiate with high elbows and fingertips pointing down, then snap hands past hips.', 'shoulders|Control the forward recovery smoothly without shrugging into your ears.'],
+    ['Dropping the elbows early so hands slip straight down without lat drive.', 'Bobbing the torso up and down to yank the band back.']);
+
+  M('plyo', 'Pull', 'plyo-cable-lat-snap', 'Speed Straight-Arm Cable Pull', 'Cables', 'plyoUpper', { kind: 'cableLatSnap' },
+    'lats:95 triceps-long:88 mid-traps:78 lower-traps:76 upper-abs:76 serratus:74 rear-delts:70 forearms:62',
+    '4 × 6–8', '90 s', 'phase',
+    { ssc: 'Ballistic · Straight-arm snap', focus: 'Rapid shoulder ext · Controlled return', dose: '4 × 6–8 · 90 s rest', tendon: 'Latissimus & long-head triceps RFD' },
+    'Accelerating light-to-moderate cable load through straight-arm shoulder extension recruits high-threshold lat fibers for swimming and pulling speed.',
+    ['elbows|Maintain a firm micro-bend in both elbows throughout the entire sweep.', 'shoulders|Depress shoulder blades and snap the handle briskly down to your thighs.', 'core|Brace abs tightly so the torso stays motionless at a slight athletic hinge.'],
+    ['Bending elbows into a triceps pushdown at high speed.', 'Using too much stack weight so velocity drops to a slow grind.']);
+
+  M('plyo', 'Core', 'plyo-half-kneeling-mb-pass', 'Half-Kneeling Rotational Med-Ball Pass', 'Medicine ball', 'plyoUpper', { kind: 'kneelRotPass' },
+    'obliques:95 upper-abs:86 lower-abs:80 upper-chest:74 front-delts:74 serratus:74 glute-med:72 mid-lower-chest:68',
+    '4 × 6 / side', '90 s', 'phase',
+    { ssc: 'Ballistic · Decoupled T-spine whip', focus: 'Locked pelvis · Fast ribcage release', dose: '4 × 6 / side · 90 s rest', tendon: 'Oblique & serratus rotational elasticity' },
+    'Anchoring the pelvis in half-kneeling isolates explosive thoracic-to-arm rotation while teaching hip-trunk separation for swimmers and runners.',
+    ['hips|Squeeze the down-knee glute and keep both hips pointed strictly forward.', 'core|Coil ribs back smoothly, then whip chest and hands explosively across to release.', 'knees|Keep the front knee stacked dead steady over the ankle—zero inward wobble.'],
+    ['Twisting the pelvis and letting the front knee flop sideways.', 'Pushing only with the arms while the ribcage stays frozen.']);
+
   // =========================================================================
   // STABILIZATION (60 exercises — joint alignment, co-contraction, anti-rotation)
   // =========================================================================
@@ -953,6 +1018,71 @@ export default (M) => {
     ['feet|Root a solid tripod foot on the standing leg with a slight athletic knee bend.', 'hips|Keep both hip bones level and pointed straight toward the pulley.', 'shoulders|Retract cleanly to mid-ribs without twisting your torso open.'],
     ['Rotating shoulders or hips open to pull heavier weight.', 'Letting the standing knee collapse inward.']);
 
+  // --- Endurance, Swimming, Running & Cycling stabilization (+8 -> 68) ---
+  M('stab', 'Legs', 'stab-runner-hip-hike', 'Single-Leg Runner Hip Hike', 'Step', 'stabMove', { kind: 'hipHike' },
+    'glute-med:95 obliques:82 adductors:74 glute-max:72 quads-outer:64 calves-soleus:62',
+    '3 × 12–15 / side', '60 s', 'control',
+    { plane: 'Frontal pelvic control · Stance phase', demand: 'Moderate · Step-edge drop & level', tempo: '2-2-2 · Zero knee bend' },
+    'Dropping and re-leveling the free hip off a step edge directly trains the glute medius reflex that prevents Trendelenburg hip drop while running.',
+    ['knees|Keep the standing leg straight (softly unlocked) so motion happens solely at the hip.', 'hips|Lower the free hip smoothly 4–5 cm, then hike it slightly above level and pause 2 s.', 'core|Keep shoulders completely level—never lean your torso sideways to fake hip lift.'],
+    ['Leaning your trunk away from the free leg to hike the hip.', 'Bending the standing knee instead of isolating lateral hip control.']);
+
+  M('stab', 'Core', 'stab-banded-runner-march', 'Banded Single-Leg Runner Drive', 'Band', 'stabMove', { kind: 'runnerMarch' },
+    'hip-flexors:94 glute-med:90 lower-abs:84 quads-center:82 calves-soleus:76 tibialis:74 obliques:72 glute-max:68',
+    '3 × 10 / side', '60 s', 'control',
+    { plane: 'Single-leg stance · Hip-flexor drive', demand: 'Moderate · Banded mid-foot tension', tempo: '2-2-2 · Tall running stack' },
+    'Looping a mini-band around both feet builds strong hip-flexor swing drive while challenging stance glute medius and ankle alignment.',
+    ['feet|Keep the stance tripod rooted and pull the driving foot’s toes up into dorsiflexion.', 'hips|Lock the stance glute tall so your pelvis stays level as the opposite knee rises to 90°.', 'core|Pause 2 quiet seconds at the top without leaning backward.'],
+    ['Leaning shoulders backward to hoist the knee higher.', 'Letting the stance hip kick out sideways.']);
+
+  M('stab', 'Core', 'stab-swimmer-flutter-plank', 'Streamline Flutter-Kick Hollow', 'Bodyweight', 'stabMove', { kind: 'streamlineKick' },
+    'lower-abs:94 upper-abs:90 hip-flexors:88 quads-center:82 serratus:78 obliques:72 lats:64',
+    '3 × 20–30 s', '75 s', 'control',
+    { plane: 'Anti-extension · Overhead streamline', demand: 'High · Long-lever supine kick', tempo: 'Crisp tight kicks · Flat lumbar' },
+    'Holding locked overhead streamline arms while executing small tight flutter kicks trains core-to-kick power transfer without lumbar arch.',
+    ['lowerback|Glue your lower back firmly into the mat—zero gap beneath the waist.', 'hands|Stack hands overhead with biceps framing ears and ribs knitted down.', 'feet|Kick smoothly from the hips with long legs and small crisp amplitude.'],
+    ['Arching the lower back off the mat as legs fatigue.', 'Bending the knees heavily like cycling instead of kicking from the hips.']);
+
+  M('stab', 'Pull', 'stab-prone-swimmer-stroke', 'Prone Dryland Freestyle Pull', 'Stability ball', 'stabMove', { kind: 'ballSwimPull' },
+    'lats:92 rear-delts:90 lower-traps:90 mid-traps:88 rotator-cuff:88 lower-back:84 glute-max:72 obliques:70',
+    '3 × 8 / side', '75 s', 'control',
+    { plane: 'Anti-rotation · Alternating swim stroke', demand: 'High · Prone stability-ball fulcrum', tempo: 'Slow 3 s stroke · Quiet hips' },
+    'Simulating alternating freestyle catch and high-elbow recovery while balanced on a Swiss ball links posterior-chain stability directly to stroke mechanics.',
+    ['core|Squeeze glutes and brace abs so hips stay rock-steady atop the ball.', 'shoulders|Sweep one arm back through a strong lat finish while the other glides cleanly forward.', 'head|Keep gaze down at the mat with neck long and neutral.'],
+    ['Rolling the torso wildly side-to-side off the ball.', 'Craning the head upward and compressing the neck.']);
+
+  M('stab', 'Core', 'stab-ball-plank-saw', 'Stability-Ball Forearm Rollout', 'Stability ball', 'stabMove', { kind: 'ballSaw' },
+    'upper-abs:94 lower-abs:93 serratus:90 lats:82 triceps-long:80 obliques:78 front-delts:70',
+    '3 × 8–10', '75 s', 'control',
+    { plane: 'Anti-extension · Aero-bar shoulder glide', demand: 'High · Rolling forearm support', tempo: '3-1-2 · Ribs & glutes locked' },
+    'Gliding forearms forward and back on a stability ball builds deep anti-extension core stiffness and aero-bar scapular endurance for cyclists and triathletes.',
+    ['hips|Tuck tailbone subtly under and squeeze glutes before gliding elbows forward.', 'shoulders|Push forearms firmly into the ball so shoulder blades stay protracted and solid.', 'core|Stop rolling out the instant your lower back wants to sag, then pull back smoothly.'],
+    ['Dropping the hips into lumbar hyperextension as arms reach forward.', 'Bending hips backward instead of moving as one rigid board.']);
+
+  M('stab', 'Core', 'stab-kb-rack-march', 'Front-Rack Kettlebell March', 'Kettlebell', 'stabMove', { kind: 'rackMarch' },
+    'obliques:94 glute-med:92 hip-flexors:88 upper-traps:84 upper-abs:84 mid-traps:78 biceps-short:74 forearms:76 lower-abs:76',
+    '3 × 8 / side', '75 s', 'control',
+    { plane: 'Anti-lateral flexion · Offset front rack', demand: 'High · Unilateral loaded high-knee', tempo: '2 s top balance · Zero lean' },
+    'Marching slowly with one kettlebell held in front rack forces obliques, glute medius, upper traps, and hip flexors to stabilize each single-leg stride.',
+    ['shoulders|Keep both shoulders dead level with the racked forearm vertical and wrist straight.', 'hips|Drive each knee cleanly to hip height and hold 2 quiet seconds without leaning away.', 'core|Keep ribs stacked directly over pelvis and breathe smoothly behind the brace.'],
+    ['Tipping sideways away from the racked kettlebell.', 'Letting the elbow flare outward or lower back hyperextend.']);
+
+  M('stab', 'Push', 'stab-band-serratus-wall-walk', 'Banded Wall Serratus Slide', 'Band', 'stabMove', { kind: 'bandWallWalk' },
+    'serratus:95 rotator-cuff:93 lower-traps:90 front-delts:76 mid-traps:72 forearm-extensors:72 side-delts:68',
+    '3 × 10–12', '60 s', 'control',
+    { plane: 'Scapular upward rotation · Constant ER', demand: 'Moderate · Banded overhead wall track', tempo: '3-1-3 · Push forearms outward' },
+    'Adding a light mini-band around the wrists pairs constant rotator-cuff external rotation with serratus upward rotation to shield swimmers’ shoulders.',
+    ['wrists|Press hands gently outward against the band keeping wrists stacked directly over elbows.', 'shoulders|Glide forearms smoothly up the wall without shrugging upper traps.', 'core|Keep ribs tucked down—zero lower-back arch at overhead height.'],
+    ['Letting elbows flare wider than wrists so external rotation disappears.', 'Arching the lower back to fake overhead reach.']);
+
+  M('stab', 'Core', 'stab-quadruped-neck-nod', 'Quadruped Cervical Retraction Control', 'Bodyweight', 'stabMove', { kind: 'quadNeckNod' },
+    'neck:95 upper-traps:78 lower-traps:74 serratus:74 mid-traps:68 upper-abs:60',
+    '3 × 10–12', '60 s', 'control',
+    { plane: 'Cervical anti-gravity · Aero posture', demand: 'Low · Deep neck extensor precision', tempo: '3-2-3 · Long back of neck' },
+    'Controlling gentle chin-tucked cervical nods against gravity builds deep neck-extensor endurance directly fighting aero-bar cycling and swimming fatigue.',
+    ['head|Retract the back of your skull gently toward the ceiling with chin subtly tucked.', 'shoulders|Press hands actively into the mat so shoulders stay wide and away from ears.', 'upperback|Move smoothly from the upper cervical spine without shrugging or dumping lumbar spine.'],
+    ['Jutting the chin straight forward into upper-neck compression.', 'Sagging between the shoulder blades while nodding.']);
+
   // =========================================================================
   // ISOMETRICS (60 exercises — static joint-angle tension & tendon loading)
   // =========================================================================
@@ -1441,4 +1571,69 @@ export default (M) => {
     'Digging heels downward and backward into the mat at 90° knee flexion is a zero-equipment clinical hamstring rehab and activation isometric.',
     ['feet|Plant heels firmly with toes lifted off the mat and pull heels back toward glutes.', 'hips|Keep pelvis resting neutrally on the floor—do not bridge up.', 'core|Ramp tension smoothly to 75% and hold steadily without cramping calves.'],
     ['Lifting hips off the floor into a glute bridge.', 'Pointing toes down so calves steal tension.']);
+
+  // --- Endurance, Swimming, Running & Cycling isometrics (+8 -> 68) ---
+  M('iso', 'Legs', 'iso-single-leg-wall-sit', 'Single-Leg Wall Sit (90°)', 'Bodyweight', 'isoModal', { kind: 'slWallSit' },
+    'quads-outer:96 quads-inner:95 quads-center:88 glute-max:84 glute-med:82 calves-soleus:64 adductors:64',
+    '5 × 30–45 s / side', '2 min', 'static',
+    { angle: '90° knee · Unilateral upright', hold: '5 × 35–45 s · 75–80% yielding', tissue: 'Patellar tendon & unilateral quad load' },
+    'Supporting full bodyweight on one vertical shin delivers clinical unilateral patellar-tendon analgesia and corrects side-to-side running/cycling asymmetries.',
+    ['knees|Stack knee squarely above mid-foot at 90° flexion—never let it dive inward.', 'hips|Keep both hip bones level against the wall as the free foot hovers forward.', 'feet|Drive whole stance foot firmly down and breathe steadily through the hold.'],
+    ['Letting the unsupported hip drop sideways.', 'Resting hands on your thigh to steal quad load.']);
+
+  M('iso', 'Core', 'iso-hip-flexor-strap-pull', 'Standing Hip-Flexor Strap Hold', 'Band', 'isoModal', { kind: 'hipFlexIso' },
+    'hip-flexors:95 quads-center:88 lower-abs:80 glute-med:76 upper-abs:64 calves-soleus:60',
+    '4 × 10–15 s / side', '90 s', 'static',
+    { angle: '90° hip flexion · Upright stance', hold: '4 × 10–15 s · 80–90% overcoming', tissue: 'Iliopsoas & rectus femoris tendon' },
+    'Pulling the thigh steadily upward at 90° against a taut floor-anchored strap builds sprint hip-flexor force and cycling upstroke endurance.',
+    ['hips|Lock the stance glute tall and hold pelvis completely square—no backward lean.', 'knees|Drive the working thigh straight up to 90° with foot dorsiflexed.', 'core|Brace abs calmly and ramp upward tension smoothly without jerking.'],
+    ['Leaning shoulders backward to lever against the band.', 'Hitching the standing hip out sideways.']);
+
+  M('iso', 'Pull', 'iso-swimmer-streamline-hold', 'Prone Superman Streamline Hold', 'Bodyweight', 'isoModal', { kind: 'streamlineHold' },
+    'lower-back:94 lower-traps:90 glute-max:86 rear-delts:84 lats:82 neck:82 mid-traps:78 hamstrings-outer:72',
+    '4 × 25–40 s', '75 s', 'static',
+    { angle: '180° streamline · Prone arch', hold: '4 × 30–40 s · 75% yielding', tissue: 'Thoracolumbar extensors & swim posture' },
+    'Holding a crisp overhead streamline prone arch builds the full-body thoracic, glute, and cervical endurance required for streamlined swimming.',
+    ['hands|Stack hands cleanly overhead with straight elbows hugging behind your ears.', 'hips|Squeeze glutes firmly to hover thighs slightly—avoid cramming the lower back.', 'head|Keep eyes looking straight down at the floor with neck long.'],
+    ['Craning the head upward and crunching the cervical spine.', 'Bending knees or elbows to drop streamline tension.']);
+
+  M('iso', 'Pull', 'iso-straight-arm-lat-hold', 'Straight-Arm Cable Catch Hold', 'Cables', 'isoModal', { kind: 'catchLatHold' },
+    'lats:95 triceps-long:90 serratus:82 upper-abs:78 mid-traps:76 lower-traps:74 rear-delts:68',
+    '4 × 20–35 s', '90 s', 'static',
+    { angle: '45° shoulder flex · Swim catch', hold: '4 × 25–30 s · 80% yielding', tissue: 'Latissimus & long-head triceps catch' },
+    'Holding a high cable steady at the exact 45° early-vertical catch angle builds high-output lat and triceps-long force for swimmers.',
+    ['elbows|Hold arms long with a slight fixed bend at a clean 45° diagonal angle.', 'shoulders|Depress shoulder blades down toward hips—feel lats lock tight beneath armpits.', 'core|Brace abs against the slight athletic hinge so your spine stays rock-still.'],
+    ['Shrugging upper traps toward your ears.', 'Letting the cable creep arms back up toward overhead.']);
+
+  M('iso', 'Legs', 'iso-split-squat-soleus-hold', 'Elevated-Heel Split-Squat Hold', 'Bodyweight', 'isoModal', { kind: 'heelHoverSplit' },
+    'calves-soleus:95 calves-gastroc:88 quads-outer:90 quads-inner:88 glute-max:84 tibialis:68 quads-center:74',
+    '4 × 30–45 s / side', '90 s', 'static',
+    { angle: '90° knee · 3 cm heel hover', hold: '4 × 35–45 s · 75% yielding', tissue: 'Bent-knee soleus, Achilles & patellar' },
+    'Hovering the front heel in a 90/90 split squat simultaneously loads the bent-knee soleus/Achilles complex and front-leg patellar tendon like running mid-stance.',
+    ['ankles|Lift the front heel ~3 cm off the floor and hold that height unwavering.', 'knees|Keep front shin steady and back knee hovering cleanly just off the mat.', 'hips|Stay tall through your torso with weight centered over the front forefoot.'],
+    ['Letting the front heel slowly sink down onto the floor.', 'Shifting weight backward onto the rear foot.']);
+
+  M('iso', 'Core', 'iso-cyclist-aero-plank', 'Long-Lever Aero Forearm Plank', 'Bodyweight', 'isoModal', { kind: 'aeroPlank' },
+    'upper-abs:94 lower-abs:94 obliques:88 serratus:90 front-delts:80 triceps-long:74 hip-flexors:68',
+    '4 × 30–45 s', '75 s', 'static',
+    { angle: 'Narrow elbows-forward · Aero tuck', hold: '4 × 35–45 s · 80% yielding', tissue: 'Anterior core & aero-bar shoulder lock' },
+    'Setting forearms narrow and slightly ahead of the shoulders mirrors time-trial aero-bar posture, building pain-free core and scapular endurance.',
+    ['elbows|Place forearms narrow and forward beneath chin height as if resting on aero pads.', 'shoulders|Press elbows down gently to protract shoulder blades smoothly around ribs.', 'hips|Tuck tailbone under slightly and squeeze glutes so the lumbar spine stays flat.'],
+    ['Dropping the chest between shoulder blades into passive slump.', 'Letting the hips sag toward the mat as abs fatigue.']);
+
+  M('iso', 'Legs', 'iso-sumo-squat-adductor-hold', 'Wide Sumo Squat Hold', 'Kettlebell', 'isoModal', { kind: 'sumoHold' },
+    'adductors:95 quads-inner:94 quads-outer:88 glute-max:88 lower-back:70 hamstrings-inner:68 forearms:64',
+    '4 × 30–45 s', '2 min', 'static',
+    { angle: '90° wide knee · Long-length groin', hold: '4 × 35–45 s · 75–80% yielding', tissue: 'Adductor magnus/longus & VMO tendon' },
+    'Holding a wide-stance kettlebell squat at 90° flexion delivers high long-length isometric load to the adductors and inner quadriceps.',
+    ['feet|Set feet wide with toes angled ~35° outward and whole feet rooted evenly.', 'knees|Drive knees actively open over outer toes—never let them cave inward.', 'chest|Hold torso tall with the kettlebell hanging vertically dead between knees.'],
+    ['Collapsing knees inward as inner thighs burn.', 'Rounding forward so the lower back steals the hold.']);
+
+  M('iso', 'Core', 'iso-lateral-neck-wall-push', 'Lateral Neck Isometric Press', 'Bodyweight', 'isoModal', { kind: 'neckWallSide' },
+    'neck:95 upper-traps:82 mid-traps:54 obliques:48',
+    '4 × 20–30 s / side', '60 s', 'static',
+    { angle: '0° neutral cervical · Lateral press', hold: '4 × 25 s / side · 50–65% overcoming', tissue: 'Lateral cervical stabilizers & upper trap' },
+    'Gently pressing the side of the head into a padded wall builds lateral cervical stiffness and posture endurance safely without neck movement.',
+    ['head|Align ear directly over shoulder with chin tucked—press smoothly sideways into the wall.', 'shoulders|Keep both shoulders relaxed down away from your jaw.', 'core|Ramp to steady moderate effort (50–65%) while breathing calmly through your nose.'],
+    ['Tilting your head sideways instead of pressing from neutral.', 'Pushing at 100% strain and holding your breath.']);
 };

@@ -262,4 +262,30 @@ export default (X) => {
     'Pinching smooth weight plates vertically targets thumb and open-hand grip strength completely missed by regular bar holds.',
     ['hands|Pinch the smooth plate rims firmly between your thumbs and flat fingers.', 'shoulders|Stand tall with your shoulders down and slightly back.', 'feet|Walk with short, quiet steps so the plates stay steady beside your thighs.'],
     ['Letting the plates rest against your thighs to take weight off your grip.', 'Hunching your shoulders forward as your hands tire.']);
+
+  // --- expanded core & neck (v16) ---
+  X('weighted-hanging-knee-raise', 'Weighted Hanging Knee Raise', 'Dumbbell', 'weightedKneeRaise', {}, 'lower-abs:93 hip-flexors:90 upper-abs:82 obliques:68 forearms:60 quads-center:38', '3 × 8–12', '90 s',
+    'Holding a light dumbbell between your feet lets you progressively load pelvic-tilt knee raises once bodyweight gets easy.',
+    ['feet|Pinch the dumbbell securely between your feet and keep your knees bent.', 'hips|Curl your pelvis upward at the top rather than only lifting your thighs.', 'shoulders|Hang with active shoulders and lower slowly without swinging.'],
+    ['Swinging your legs to heave the dumbbell up.', 'Stopping when your thighs reach level without curling your pelvis.']);
+  X('hanging-windshield-wiper', 'Hanging Windshield Wiper', 'Pull-up bar', 'hangWiper', {}, 'obliques:91 lower-abs:88 upper-abs:78 lats:56 forearms:66 hip-flexors:68', '3 × 6–12', '90 s',
+    'Sweeping inverted legs from side to side while hanging builds elite rotational core and grip strength.',
+    ['hands|Hang with active shoulders and press down lightly into the bar.', 'hips|Keep your hips lifted high with shins close to bar level.', 'core|Sweep both legs slowly from side to side using your obliques to brake each swing.'],
+    ['Dropping your legs into a wild uncontrolled swing.', 'Letting your hips sink low so it becomes a leg swing.']);
+  X('cable-neck-extension', 'Cable Neck Extension', 'Cable', 'cableNeckExt', {}, 'neck:92 upper-traps:50', '2–3 × 15–20', '60 s',
+    'A head strap on a cable tower gives smooth, micro-loadable resistance ideal for cyclists holding aero posture and contact athletes.',
+    ['head|Sit tall facing the head-height pulley with the strap secure around the back of your head.', 'shoulders|Keep your chest still and shoulders relaxed away from your ears.', 'core|Flex your chin down slowly, then extend smoothly back upright against the cable.'],
+    ['Rocking your torso backward to move the weight stack.', 'Using jerky speed instead of slow, controlled reps.']);
+  X('band-neck-flexion', 'Banded Anterior Neck Flexion', 'Band', 'bandNeckFlex', {}, 'neck:89 upper-traps:26', '2–3 × 15–20', '60 s',
+    'Strengthens the front of your neck upright against smooth band tension without balancing a plate on your forehead.',
+    ['head|Anchor the band behind you at head height and loop it cleanly across your forehead.', 'core|Sit tall with your upper back steady and motionless.', 'shoulders|Tuck your chin smoothly towards your chest, pause, and return under control.'],
+    ['Slouching your upper back forward to pull the band.', 'Starting with too much tension and jerking your head.']);
+  X('weighted-plank', 'Weighted Plank', 'Weight plate', 'weightedPlank', {}, 'upper-abs:85 lower-abs:83 obliques:68 serratus:60 quads-center:44 glute-max:40 front-delts:40', '3 × 20–45 s', '75 s',
+    'Placing a plate across your upper back restores true strength-range core loading once bodyweight planks become easy.',
+    ['upperback|Have a partner set the plate squarely across your mid-to-upper back.', 'elbows|Stack your elbows directly beneath your shoulders and push the floor away.', 'hips|Tuck your pelvis under and squeeze your glutes to hold one straight line.'],
+    ['Resting the plate low on your lower back.', 'Letting your hips sag under the extra load.']);
+  X('barbell-rollout', 'Barbell Ab Rollout', 'Barbell', 'barRollout', {}, 'upper-abs:91 lower-abs:90 lats:56 serratus:62 obliques:74 triceps-long:42 hip-flexors:44', '3 × 6–12', '90 s',
+    'Rolling out a loaded barbell works anywhere a rack sits, adding wider grip stability across the abs, lats and serratus.',
+    ['hands|Grip the bar slightly wider than shoulder width with straight arms.', 'core|Tuck your ribs and glutes tight before rolling forward smoothly.', 'lowerback|Stop before your lower back dips, then pull back cleanly through your abs and lats.'],
+    ['Arching your lower back at full extension.', 'Using small hex plates that catch instead of smooth round plates.']);
 };

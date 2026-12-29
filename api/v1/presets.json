@@ -1,9 +1,79 @@
 {
   "meta": {
     "version": "1.0.0",
-    "count": 5
+    "count": 8
   },
   "presets": [
+    {
+      "id": "swimmer",
+      "label": "Swimmer",
+      "hint": "Catch power, shoulder & core",
+      "mods": [
+        "mobility",
+        "stab",
+        "strength"
+      ],
+      "keys": [
+        "back",
+        "rotator-cuff",
+        "serratus",
+        "triceps",
+        "abs"
+      ]
+    },
+    {
+      "id": "running",
+      "label": "Runner",
+      "hint": "Stride stiffness & tendon load",
+      "mods": [
+        "iso",
+        "stab",
+        "strength"
+      ],
+      "keys": [
+        "glutes",
+        "hamstrings",
+        "calves",
+        "quads",
+        "tibialis"
+      ]
+    },
+    {
+      "id": "cyclist",
+      "label": "Cyclist",
+      "hint": "Pedal drive, hips & posture",
+      "mods": [
+        "mobility",
+        "strength",
+        "stab"
+      ],
+      "keys": [
+        "quads",
+        "glutes",
+        "hamstrings",
+        "hip-flexors",
+        "lower-back"
+      ]
+    },
+    {
+      "id": "triathlete",
+      "label": "Triathlete",
+      "hint": "Swim, bike & run resilience",
+      "mods": [
+        "mobility",
+        "iso",
+        "stab",
+        "strength"
+      ],
+      "keys": [
+        "glutes",
+        "quads",
+        "calves",
+        "back",
+        "rotator-cuff",
+        "abs"
+      ]
+    },
     {
       "id": "field-court",
       "label": "Field & Court",
@@ -19,23 +89,6 @@
         "glutes",
         "calves",
         "abs"
-      ]
-    },
-    {
-      "id": "running",
-      "label": "Running & Endurance",
-      "hint": "Stride & tissue resilience",
-      "mods": [
-        "iso",
-        "stab",
-        "strength"
-      ],
-      "keys": [
-        "glutes",
-        "hamstrings",
-        "calves",
-        "quads",
-        "tibialis"
       ]
     },
     {

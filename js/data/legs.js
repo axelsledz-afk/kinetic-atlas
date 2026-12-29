@@ -505,4 +505,38 @@ export default (X) => {
     'Trains the deep soleus one side at a time to fix left-right calf asymmetries crucial for running and jumping.',
     ['knees|Keep your working knee at 90° directly beneath the thigh pad.', 'ankles|Lower your heel slowly all the way down, then press smoothly to full height.', 'feet|Drive evenly through your big toe and keep your free foot relaxed on the floor.'],
     ['Bouncing the lever arm off the bottom.', 'Letting the working knee drift inward or outward.']);
+
+  // --- expanded legs (v16) ---
+  X('seated-cable-leg-extension', 'Seated Cable Leg Extension', 'Cable', 'cableLegExt', {}, 'quads-center:91 quads-inner:87 quads-outer:86', '3–4 × 10–15 / side', '60 s',
+    'Trains the rectus femoris directly with smooth cable resistance when a leg-extension machine is not available.',
+    ['ankles|Attach an ankle strap snugly above your foot with the low pulley behind the bench.', 'hips|Sit tall and keep your thigh planted flat on the bench throughout.', 'knees|Extend smoothly to a full straight-knee squeeze, then lower slowly.'],
+    ['Kicking rapidly with momentum instead of controlling the cable.', 'Lifting your hip off the bench as you straighten your leg.']);
+  X('seated-band-hip-abduction', 'Seated Banded Hip Abduction', 'Band', 'seatBandAbd', {}, 'glute-med:89 glute-max:54', '3 × 15–25', '45–60 s',
+    'Pushing your knees wide against a heavy loop band while seated isolates the upper and side glutes with smooth rising tension.',
+    ['knees|Loop a heavy band just above your knees and start with feet planted hip-width.', 'hips|Lean slightly forward at the hips with a flat back.', 'feet|Drive your knees wide against the band, pause briefly, and return slowly.'],
+    ['Rocking your torso back and forth to open your knees.', 'Letting the band snap your knees shut between reps.']);
+  X('eccentric-step-down', 'Controlled Lateral Step-Down', 'Step', 'stepDown', {}, 'quads-inner:88 quads-outer:85 glute-med:86 glute-max:80 quads-center:64 calves-soleus:48 adductors:52', '3 × 10–15 / side', '60–75 s',
+    'Slow unilateral lowering over a step builds quad braking strength and knee-tracking control prized by runners and cyclists.',
+    ['knees|Track your standing knee smoothly over your middle toes as you lower.', 'feet|Pull the toes of your free foot up and touch your heel lightly to the floor.', 'hips|Keep your pelvis level and drive straight back up through your standing foot.'],
+    ['Letting your standing knee collapse inward.', 'Pushing off the floor with your free foot to cheat back up.']);
+  X('landmine-single-leg-rdl', 'Landmine Single-Leg RDL', 'Landmine', 'landSlRdl', {}, 'hamstrings-outer:88 glute-max:88 glute-med:82 hamstrings-inner:84 lower-back:64 adductors:52 forearms:54 calves-soleus:44', '3 × 8–12 / side', '90 s',
+    'The hinged bar guides your balance so you can load single-leg hamstrings and glutes heavier than with free dumbbells.',
+    ['hands|Hold the end of the bar in the hand opposite your standing leg.', 'hips|Push your hips back with both hip bones square to the floor.', 'knees|Keep a soft, steady bend in your standing knee as your back leg reaches long.'],
+    ['Opening your pelvis sideways towards the free leg.', 'Rounding your lower back to reach the bar closer to the floor.']);
+  X('single-leg-leg-press-calf', 'Single-Leg Leg-Press Calf Raise', 'Machine', 'legPress', { calf: true, one: true, w: 0.11 }, 'calves-gastroc:93 calves-soleus:86', '3–4 × 10–15 / side', '60 s',
+    'Heavy straight-knee calf pressing one leg at a time builds unilateral Achilles and gastrocnemius capacity without loading your spine.',
+    ['feet|Place only the ball of your working foot low on the footplate.', 'knees|Keep your working knee straight but softly unlocked throughout.', 'ankles|Sink slowly into a deep stretch, pause briefly, then press all the way up.'],
+    ['Bending your knee to press the sled with your quad.', 'Bouncing rapidly out of the stretch.']);
+  X('bent-knee-standing-calf-raise', 'Bent-Knee Standing Calf Raise', 'Step', 'bentStandCalf', {}, 'calves-soleus:90 calves-gastroc:48 quads-outer:34 quads-inner:34', '3–4 × 12–20', '60 s',
+    'Holding a steady 35° knee bend while standing on a step isolates the deep soleus anywhere without a seated calf machine.',
+    ['knees|Bend both knees to about 35° and lock that exact angle in place.', 'ankles|Lower your heels deep below the step, then press high onto your big toes.', 'hands|Hold a rail lightly for balance without pulling yourself up.'],
+    ['Straightening your knees as you rise onto your toes.', 'Rushing short reps without hitting the bottom stretch.']);
+  X('single-leg-lying-leg-curl', 'Single-Leg Lying Leg Curl', 'Machine', 'slLyingCurl', {}, 'hamstrings-inner:91 hamstrings-outer:89 calves-gastroc:44 glute-max:26', '3–4 × 8–12 / side', '60 s',
+    'Trains each hamstring independently at an extended hip angle to correct side-to-side deficits linked to sprint strains.',
+    ['hips|Press both hips firmly into the bench pad from start to finish.', 'knees|Line your working knee just past the bench edge while the free leg rests straight.', 'ankles|Curl your heel smoothly towards your glute and lower under full control.'],
+    ['Lifting your hips off the pad to finish the top of the curl.', 'Dropping the roller quickly back to straight.']);
+  X('weighted-heel-walk', 'Dumbbell Heel Walk', 'Dumbbells', 'heelWalk', {}, 'tibialis:87 forearms:60 upper-traps:54 glute-med:46 calves-soleus:32', '3 × 20–30 m', '60 s',
+    'Walking strictly on your heels with loaded hands trains gait-specific anterior shin endurance to shield runners against shin splints.',
+    ['feet|Pull your toes high towards your shins so only your heels touch the floor.', 'shoulders|Stand tall with dumbbells at your sides and shoulders back.', 'ankles|Take short, steady steps without letting your forefoot slap down.'],
+    ['Letting your toes droop towards the floor halfway through the walk.', 'Leaning backward with an arched lower back.']);
 };

@@ -1,17 +1,17 @@
 /**
  * Mobility 3D movement patterns — slow, calm, biomechanically grounded active
  * ROM & end-range control drills across all major joint complexes:
- *   1. mobHip9090     ('switch' | 'lift' | 'pigeon' | 'hipCars' | 'shinBox' | 'airplane' | 'bandHip')
- *   2. mobThoracic    ('openBook' | 'threadNeedle' | 'catCamel' | 'scorpion' | 'wallWindmill' | 'benchExt')
+ *   1. mobHip9090     ('switch' | 'lift' | 'pigeon' | 'hipCars' | 'shinBox' | 'airplane' | 'bandHip' | 'figure4Bench')
+ *   2. mobThoracic    ('openBook' | 'threadNeedle' | 'catCamel' | 'scorpion' | 'wallWindmill' | 'benchExt' | 'prayerBench')
  *   3. mobShoulderCar ('cars' | 'scapCars' | 'wallSlide' | 'sleeper' | 'pecWall' | 'latBench' | 'reverseFlyOpen'
  *                      | 'dowelPass' | 'swimmer' | 'armBar' | 'butcherBlock' | 'wallAngel' | 'bandDistract'
- *                      | 'dbPullover' | 'erPails')
+ *                      | 'dbPullover' | 'erPails' | 'streamlineWall' | 'swimRecovery')
  *   4. mobSquatPry    ('pry' | 'cossack' | 'deepReach' | 'kneelAdductor' | 'gobletPry')
- *   5. mobHingeMob    ('jefferson' | 'pancake' | 'goodMorning' | 'activeLegLower' | 'elephantWalk' | 'pikeLiftoff' | 'hamPails')
- *   6. mobAnkleMob    ('pailsRails' | 'soleusWall' | 'gastrocDrive' | 'shinKneel' | 'ankleCars' | 'slantGastroc' | 'bandGlide' | 'toeRock')
- *   7. mobHipFlexor   ('couch' | 'wgs' | 'frogRock' | 'quadReach' | 'quadPull')
+ *   5. mobHingeMob    ('jefferson' | 'pancake' | 'goodMorning' | 'activeLegLower' | 'elephantWalk' | 'pikeLiftoff' | 'hamPails' | 'bandHamFloss')
+ *   6. mobAnkleMob    ('pailsRails' | 'soleusWall' | 'gastrocDrive' | 'shinKneel' | 'ankleCars' | 'slantGastroc' | 'bandGlide' | 'toeRock' | 'downDogPedal')
+ *   7. mobHipFlexor   ('couch' | 'wgs' | 'frogRock' | 'quadReach' | 'quadPull' | 'psoasReach')
  *   8. mobArmMob      ('bicepsOpen' | 'tricepsOverhead' | 'wristFlex' | 'wristExt' | 'wristCars' | 'dowelForearm' | 'wallBiceps' | 'revTable')
- *   9. mobNeckCar     ('cars' | 'chinGlide' | 'levator')
+ *   9. mobNeckCar     ('cars' | 'chinGlide' | 'levator' | 'trapAnchor')
  *  10. mobCoreMob     ('crabReach' | 'cobraPress' | 'sideBendReach' | 'ironCross')
  *
  * World conventions: metres, Y up, figure faces +Z, left side is +X.
@@ -21,7 +21,7 @@ import { Quaternion } from 'three';
 import {
   V, D, X, Y, Z, DOWN, Torso, lerp, mix, rot, clamp, smooth, solve1,
   stand, sit, hipFrom, holdBar, handLoad, midGrip, grips, place, trunk,
-  legTo, onToes, clearLegs, PEL, SHO, BACK, SEAT, T1, T2, ANK,
+  limb, legTo, onToes, clearLegs, PEL, SHO, BACK, SEAT, T1, T2, ANK,
 } from './moves.js';
 import { euler } from './rig.js';
 import { ballFromHeel, ankleFromBall, rollFoot, rolledAnkle } from './moves-legs.js';
@@ -404,6 +404,41 @@ export function mobHip9090(k, { kind = 'switch' } = {}) {
     };
   }
 
+  // ---- 1H. Seated Bench Figure-4 Piriformis & Glute Rock ----
+  if (kind === 'figure4Bench') {
+    const H = 0.46;
+    mobBench(k, { x: 0, z: -0.06, H, w: 0.62, d: 0.44 });
+    const pel = V(0, H + SEAT - SINK, -0.04);
+    // Left outer ankle rests cleanly atop distal right thigh just behind right knee (zero leg-through-leg clip)
+    const hipL = V(0.0913, pel.y, pel.z - 0.0006);
+    const ankL = V(-0.11, 0.562, 0.30);
+    const fig4L = limb(hipL, ankL, V(0.96, -0.14, 0.24));
+    const knL = hipL.clone().addScaledVector(fig4L.u, T1);
+
+    return {
+      stretch: 0, mobility: true, side: 0, joint: 'hip',
+      pose: (p) => {
+        // Tall flat-spine hinge forward over the crossed figure-4 shin
+        const t = new Torso(pel, lerp(12, 44, p));
+        return {
+          root: t.root,
+          spine: { f: -3 },
+          neck: { look: lerp(0, -14, p) },
+          arms: {
+            // Left hand rests lightly on inner distal thigh/knee; right hand steadies crossed left ankle
+            L: { g: hipL.clone().lerp(knL, 0.72).add(V(-0.01, 0.055, 0.01)), flat: [V(0.25, -0.35, 0.90).normalize(), DOWN], rad: 0, curl: 0.16, pole: V(0.85, -0.35, -0.4) },
+            R: { g: ankL.clone().add(V(-0.02, 0.048, 0.02)), flat: [V(0.55, -0.35, 0.76).normalize(), DOWN], rad: 0, curl: 0.18, pole: V(-0.75, -0.45, -0.4) },
+          },
+          legs: {
+            L: { u: fig4L.u, f: fig4L.f, pole: fig4L.pole, ank: -14 },
+            R: { p: V(-0.15, 0, 0.40), r: [0, -4, 0], pole: V(-0.08, 0.65, 0.75) },
+          },
+        };
+      },
+      load: (rig) => ({ at: rig.joint('thoracic'), dir: DOWN, ground: true }),
+    };
+  }
+
   // ---- 1C. Active Pigeon Hip Lift-Off / Fold ----
   mat(k, -0.05, 1.95, 1.05);
   return {
@@ -620,6 +655,44 @@ export function mobThoracic(k, { kind = 'openBook' } = {}) {
         arms: { L: 'head' },
         legs: { L: { p: V(0.18, MAT_T, 0.50), r: [0, 6, 0], pole: V(0.16, 1, 0.25) } },
       }),
+      load: (rig) => ({ at: rig.joint('thoracic'), dir: DOWN, ground: true }),
+    };
+  }
+
+  // ---- 2G. Kneeling Bench Prayer Thoracic & Lat Opener ----
+  if (kind === 'prayerBench') {
+    const H = 0.42, bz = 0.46;
+    mat(k, -0.24, 1.38, 0.90);
+    mobBench(k, { x: 0, z: bz, H, w: 0.72, d: 0.40 });
+    const stick = dowel(k, 0.78);
+    const ky = 0.070, kz = -0.26;
+    const elbowTarget = V(0.165, H + 0.042, bz - 0.12);
+
+    return {
+      stretch: 0, mobility: true, joint: 'spine',
+      pose: (p) => {
+        // Keep hips mostly stacked over knees so motion focuses on pure segmental mid-thoracic extension
+        const a = lerp(2, 18, p) * D;
+        const hip = V(0, ky + T1 * Math.cos(a), kz - T1 * Math.sin(a));
+        const t = new Torso(hip, lerp(68, 92, p));
+        const pose = {
+          root: t.root,
+          spine: { f: 0, w: [0, lerp(2, -9, p), lerp(2, -16, p), lerp(2, -15, p)] },
+          neck: { f: lerp(-6, -12, p) },
+        };
+        const sh = trunk(k, pose).at('thorax', 0.17, PEL + SHO, 0);
+        const u = elbowTarget.clone().sub(sh).normalize();
+        const fAng = lerp(94, 138, p) * D;
+        const f = V(-0.03, Math.sin(fAng), Math.cos(fAng)).normalize();
+        return {
+          ...pose,
+          arms: {
+            L: { u, f, a: V(1, 0, 0), pole: V(0.12, -1, 0.12), rad: 0.0145, gird: { up: lerp(14, 24, p), el: lerp(6, 14, p) } },
+          },
+          legs: { L: { u: V(-0.02, -Math.cos(a), Math.sin(a)), f: V(0, 0.02, -1), pole: Z, ank: 66 } },
+        };
+      },
+      sync: (rig) => holdBar(stick, rig),
       load: (rig) => ({ at: rig.joint('thoracic'), dir: DOWN, ground: true }),
     };
   }
@@ -1190,6 +1263,78 @@ export function mobShoulderCar(k, { kind = 'cars' } = {}) {
     };
   }
 
+  // ---- 3P. Swimmer Back-to-Wall Overhead Streamline Reach (wall at -Z, view(36, 9)) ----
+  if (kind === 'streamlineWall') {
+    const wallZ = -0.175;
+    wall(k, 0, wallZ - 0.03, { w: 1.38, h: 2.28, d: 0.06 });
+    const t = new Torso(V(0, PEL - 0.025, -0.02), -1);
+    return {
+      stretch: 0, mobility: true, joint: 'shoulder',
+      pose: (p) => {
+        // Straight arms sweep smoothly up sagittal plane into tight overhead swimmer streamline hugging ears
+        const ang = lerp(24, 175, p) * D;
+        const inX = lerp(-0.08, -0.115, smooth(0.25, 1, p));
+        const u = V(inX, -Math.cos(ang), Math.sin(ang)).normalize();
+        const f = V(inX * 0.88, -Math.cos(ang + 3 * D), Math.sin(ang + 3 * D)).normalize();
+        const pole = V(0.32, -Math.sin(ang), -Math.cos(ang)).normalize();
+        return {
+          root: t.root,
+          spine: { f: -2 },
+          neck: { look: 0 },
+          arms: {
+            L: {
+              u, f, pole,
+              pron: lerp(90, 74, p), curl: 0.04, thumb: 0.08,
+              gird: { up: lerp(2, 30, p), el: lerp(0, 16, p), pro: lerp(4, -6, p) },
+            },
+          },
+          legs: { L: { p: V(0.14, 0, 0.24), r: [0, 3, 0] } },
+        };
+      },
+      load: (rig) => ({ at: midGrip(rig), dir: DOWN }),
+    };
+  }
+
+  // ---- 3Q. Side-Lying Freestyle High-Elbow Shoulder ER Recovery Sweep (view(34, 18)) ----
+  if (kind === 'swimRecovery') {
+    mat(k, 0.04, 1.50, 1.95);
+    // Side-lying with head at -X, feet at +X, chest facing +Z toward camera (left working arm on top)
+    const basePose = { root: { p: V(0, 0.194, 0), r: [0, 0, -85] }, neck: { l: -6 } };
+    const lowerLeg = legTo(k, basePose, 1, V(0.76, 0.098, 0.16), Z, { ank: 12, yaw: -20 });
+    const topLeg = legTo(k, basePose, 0, V(0.74, 0.178, 0.20), Z, { ank: 12, yaw: -18 });
+
+    return {
+      stretch: 0, mobility: true, side: 0, joint: 'shoulder',
+      pose: (p) => {
+        // Sweep top left arm: hip pocket (+X) -> high-elbow ER apex (+Y/+Z) -> full overhead streamline entry (-X)
+        const ang = lerp(12, 168, p) * D;
+        const apex = Math.sin(p * Math.PI);
+        const uL = V(Math.cos(ang), Math.sin(ang) * 0.92 + 0.06, 0.22 + 0.16 * apex).normalize();
+        // High-elbow bend peaks cleanly at mid-recovery (~76°) while forearm/hand trail cleanly above ribs
+        const bendDeg = 76 * Math.pow(apex, 1.15);
+        const hinge = V(0, 0, -1);
+        const fL = rot(uL, hinge, -bendDeg).normalize();
+        // Pole strictly aligned opposite the elbow bend (consistent with cross(uL, fL) = +Z -> zero collinearity flip)
+        const poleL = rot(uL, hinge, 90).normalize();
+        return {
+          ...basePose,
+          spine: { f: 0, r: lerp(-4, 10, p) },
+          arms: {
+            L: {
+              u: uL, f: fL, pole: poleL,
+              pron: lerp(130, 52, p), curl: 0.06, thumb: 0.10,
+              gird: { up: lerp(0, 24, p), el: lerp(-2, 10, p), pro: lerp(4, -10, apex) },
+            },
+            // Bottom right arm extended overhead on mat supporting head
+            R: { u: V(-0.98, -0.02, 0.16).normalize(), f: V(-0.95, 0.03, 0.30).normalize(), pole: V(0, -1, 0), pron: 45, curl: 0.08 },
+          },
+          legs: { L: topLeg, R: lowerLeg },
+        };
+      },
+      load: (rig) => ({ at: grips(rig)[0].g.clone(), dir: DOWN }),
+    };
+  }
+
   // ---- 3G. Standing Active Horizontal Shoulder Opening / Band Chest Stretch ----
   const band = new Flex(k, 0.006);
   const s = stand({ w: 0.16, knee: 8 });
@@ -1610,6 +1755,63 @@ export function mobHingeMob(k, { kind = 'jefferson' } = {}) {
     };
   }
 
+  // ---- 5H. Supine Banded Hamstring & Nerve Floss (knee extension + ankle pump) ----
+  if (kind === 'bandHamFloss') {
+    mat(k, 0.06, 1.95, 0.92);
+    const t = new Torso(V(0, BACK + MAT_T, 0.06), -90);
+    const band = new Flex(k, 0.0075, 'rope');
+    const uR = V(-0.05, -0.025, 0.999).normalize();
+
+    return {
+      stretch: 0, mobility: true, side: 0, joint: 'knee',
+      pose: (p) => {
+        // Left thigh held steady near vertical (~80°); knee smoothly extends 54° -> 4° while ankle pumps PF -> DF
+        const thAng = lerp(78, 84, p) * D;
+        const bend = lerp(54, 4, p) * D;
+        const uL = V(0.03, Math.sin(thAng), Math.cos(thAng)).normalize();
+        const fL = V(0.03, Math.sin(thAng - bend), Math.cos(thAng - bend)).normalize();
+        // Hands anchor band ends steadily above chest with upper arms grounded quietly on mat
+        const hy = lerp(0.37, 0.42, p);
+        const hz = lerp(-0.14, -0.10, p);
+        return {
+          root: t.root,
+          spine: { f: 3 },
+          neck: { f: 4 },
+          arms: {
+            L: { g: V(0.20, hy, hz), a: V(-0.96, 0.05, 0.25).normalize(), pole: V(0.55, -0.82, -0.15), rad: 0.014 },
+            R: { g: V(-0.14, hy, hz), a: V(0.96, 0.05, 0.25).normalize(), pole: V(-0.55, -0.82, -0.15), rad: 0.014 },
+          },
+          legs: {
+            L: { u: uL, f: fL, pole: V(0, 0.2, -1), ank: lerp(26, -22, p) },
+            R: { u: uR, f: uR, pole: Y, ank: -8 },
+          },
+        };
+      },
+      sync: (rig) => {
+        const g = grips(rig, 0.014);
+        const ank = rig.joint('ankle', 0);
+        const toes = rig.joint('toes', 0);
+        const footMid = ank.clone().lerp(toes, 0.65);
+        const out = footMid.clone().add(V(0.042, -0.01, 0.01));
+        const inn = footMid.clone().add(V(-0.042, -0.01, 0.01));
+        band.set([
+          g[0].g.clone(),
+          g[0].g.clone().lerp(out, 0.5),
+          out,
+          footMid.clone().add(V(0, -0.02, 0.02)),
+          inn,
+          g[1].g.clone().lerp(inn, 0.5),
+          g[1].g.clone(),
+        ]);
+      },
+      load: (rig) => {
+        const foot = rig.joint('toes', 0);
+        const mid = midGrip(rig);
+        return { at: foot.clone(), dir: mid.clone().sub(foot).normalize() };
+      },
+    };
+  }
+
   // ---- 5D. Supine Active Straight-Leg Raise / Lower ----
   mat(k, 0.06, 1.95, 0.90);
   const t = new Torso(V(0, BACK + MAT_T, 0.06), -90);
@@ -1898,6 +2100,42 @@ export function mobAnkleMob(k, { kind = 'pailsRails' } = {}) {
     };
   }
 
+  // ---- 6I. Downward-Dog Alternating Calf Pedal (continuous smooth loop) ----
+  if (kind === 'downDogPedal') {
+    mat(k, 0.0, 1.95, 0.90);
+    const swVal = (p) => Math.sin(wrap01(p) * Math.PI * 2);
+
+    return {
+      stretch: 0, mobility: true, oneWay: true, continuous: true, linear: true, dur: 5.2, joint: 'ankle',
+      pose: (p) => {
+        const s = swVal(p); // +1: Left heel pressed flat (straight leg) + Right knee pedaling bent; -1: mirror
+        const lHeel = lerp(36, 0, 0.5 + 0.5 * s);
+        const rHeel = lerp(36, 0, 0.5 - 0.5 * s);
+        const worldRoll = 4.5 * s;
+        const qPel = new Quaternion().setFromAxisAngle(Z, worldRoll * D).multiply(euler([134, 0, 0]));
+        const pel = V(0.018 * s, 0.870, -0.24);
+        return {
+          root: { p: pel, q: qPel },
+          spine: { f: -4 },
+          neck: { f: 4 },
+          arms: {
+            L: { g: V(0.22, MAT_T, 0.47), flat: [V(0.06, 0, 1).normalize(), DOWN], rad: 0, spread: 4, pole: V(0.55, 0.25, -0.8) },
+            R: { g: V(-0.22, MAT_T, 0.47), flat: [V(-0.06, 0, 1).normalize(), DOWN], rad: 0, spread: 4, pole: V(-0.55, 0.25, -0.8) },
+          },
+          legs: {
+            L: rollFoot(V(0.14, MAT_T, -0.50), lHeel, 2, { pole: V(0.05, 0.25, 1) }),
+            R: rollFoot(V(-0.14, MAT_T, -0.50), rHeel, -2, { pole: V(-0.05, 0.25, 1) }),
+          },
+        };
+      },
+      load: (rig) => ({ at: rig.joint('pelvis'), dir: DOWN, ground: true }),
+      sideOf: (p) => {
+        const s = swVal(p);
+        return [0.55 + 0.45 * Math.max(0, s), 0.55 + 0.45 * Math.max(0, -s)];
+      },
+    };
+  }
+
   // ---- 6D. Kneeling Seated Tibialis / Ankle Plantarflexion Lean-Back Rock ----
   mat(k, -0.14, 1.65, 0.84);
   const ankPos = V(0.11, 0.064, -0.22);
@@ -2059,6 +2297,37 @@ export function mobHipFlexor(k, { kind = 'couch' } = {}) {
         };
       },
       load: (rig) => ({ at: rig.joint('ankle', 0), dir: DOWN }),
+    };
+  }
+
+  // ---- 7F. Half-Kneeling Posterior-Pelvic-Tilt Psoas Overhead Side-Reach ----
+  if (kind === 'psoasReach') {
+    mat(k, 0.04, 1.48, 0.90);
+    const ky = 0.070, kz = -0.22;
+    return {
+      stretch: 0, mobility: true, side: 0, joint: 'hip',
+      pose: (p) => {
+        // Left rear knee grounded; glute drives pelvis forward in PPT while same-side left arm reaches tall & side-bends right
+        const a = lerp(4, 24, p) * D;
+        const hip = V(0, ky + T1 * Math.cos(a), kz + T1 * Math.sin(a));
+        const t = new Torso(hip, lerp(4, -3, p), lerp(0, -6, p), 0);
+        const uL = mixDir(V(0.20, 0.42, 0.88), V(-0.44, 0.89, 0.10), p);
+        const fL = mixDir(V(0.12, 0.56, 0.82), V(-0.52, 0.85, 0.08), p);
+        return {
+          root: t.root,
+          spine: { f: -2, l: lerp(0, -22, p), r: lerp(0, -6, p) },
+          neck: { l: lerp(0, -8, p), look: 2 },
+          arms: {
+            L: { u: uL, f: fL, pole: V(0.35, 0.1, -0.92), pron: lerp(85, 62, p), curl: 0.06, thumb: 0.1, gird: { up: lerp(12, 26, p), el: lerp(4, 12, p) } },
+            R: 'hip',
+          },
+          legs: {
+            L: { u: V(0.02, -Math.cos(a), -Math.sin(a)), f: V(0, 0.02, -1), pole: Z, ank: 66 },
+            R: { p: V(-0.15, MAT_T, 0.44), r: [0, -2, 0], pole: V(-0.04, 0.25, 1) },
+          },
+        };
+      },
+      load: (rig) => ({ at: grips(rig)[0].g.clone(), dir: DOWN, ground: true }),
     };
   }
 
@@ -2391,6 +2660,29 @@ export function mobNeckCar(k, { kind = 'cars' } = {}) {
           legs: s.legs,
         };
       },
+      load: (rig) => ({ at: rig.joint('head'), dir: DOWN }),
+    };
+  }
+
+  // ---- 9D. Seated Bench-Anchored Upper-Trap & Nerve Glide ----
+  if (kind === 'trapAnchor') {
+    const H = 0.46;
+    mobBench(k, { x: 0, z: -0.06, H, w: 0.54, d: 0.42 });
+    const t = new Torso(V(0, H + SEAT - SINK, -0.04), -1);
+    return {
+      stretch: 0, mobility: true, side: 1, joint: 'neck',
+      pose: (p) => ({
+        root: t.root,
+        spine: { f: -2, l: lerp(0, 4, p) },
+        // Gently tilt left ear toward left shoulder (+l) away from bench-anchored right shoulder
+        neck: { l: lerp(0, 32, p), f: lerp(0, 8, p), r: lerp(0, -10, p) },
+        arms: {
+          L: 'thigh',
+          // Right hand grips right bench edge firmly to depress & anchor right shoulder blade
+          R: { g: V(-0.275, H - 0.015, -0.04), a: Z, pole: V(-0.45, 0.1, -0.88), rad: 0.02, curl: 0.72, gird: { el: lerp(-6, -18, p), pro: -6 } },
+        },
+        legs: { L: { p: V(0.18, 0, 0.38), r: [0, 5, 0] } },
+      }),
       load: (rig) => ({ at: rig.joint('head'), dir: DOWN }),
     };
   }

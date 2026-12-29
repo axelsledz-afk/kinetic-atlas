@@ -19,10 +19,20 @@ export function build(cfg, half, opts = {}) {
   const two = cfg.parts.length > 1, each = cfg.min / cfg.parts.length, chip = (k) => { const at = cfg.parts.findIndex((p) => p.includes(k)); return `<button type="button" class="chip${at >= 0 && at !== half ? ' other' : ''}" data-grp="${k}" aria-pressed="${at === half}"${at >= 0 && at !== half ? ` aria-label="${esc(target(k)[0])}, in the ${PARTS[1][at].toLowerCase()}"` : ''}>${esc(target(k)[0])}${at >= 0 && at !== half ? `<sup>${at + 1}</sup>` : ''}</button>`; };
   const extra = cfg.parts.flat().filter((k) => !TRAIN[k]), more = [...REST, ...extra], open = more.some((k) => cfg.parts.flat().includes(k)), times = TIMES.includes(cfg.min) ? TIMES : [...TIMES, cfg.min].sort((a, b) => a - b);
   const mods = normMods(cfg.mods);
+  const presetsOpen = !!opts.presetsOpen;
   const equipOpen = !!opts.equipOpen;
   const guided = !!opts.guideMuscles && !cfg.parts.flat().length;
+  const activePreset = SPORT_PRESETS.find((p) => presetActive(p, cfg, mods) && (p.keys || opts.pickedPreset === p.id));
   return `<h1 tabindex="-1">Build a workout</h1>
-    <section class="grp"><div class="head"><h2 id="b-preset">Sport &amp; goal</h2><span class="fine">Presets</span></div><div class="chips" role="group" aria-labelledby="b-preset">${SPORT_PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p.id}" title="${esc(p.hint)}" aria-pressed="${presetActive(p, cfg, mods)}">${esc(p.label)}</button>`).join('')}</div></section>
+    <section class="preset-box${presetsOpen ? ' is-open' : ''}">
+      <button type="button" class="preset-toggle" data-act="presets-toggle" aria-expanded="${presetsOpen}" aria-controls="b-presets">
+        <span class="preset-lbl">Sport &amp; goal presets</span>
+        <span class="preset-r">${activePreset ? `<span class="preset-cur">${esc(activePreset.label)}</span>` : ''}${icon('down')}</span>
+      </button>
+      <div class="preset-tray" id="b-presets" role="group" aria-label="Sport and goal presets"${presetsOpen ? '' : ' hidden'}>
+        <div class="chips">${SPORT_PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p.id}" title="${esc(p.hint)}" aria-pressed="${presetActive(p, cfg, mods)}">${esc(p.label)}</button>`).join('')}</div>
+      </div>
+    </section>
     <section class="grp"><div class="head"><h2 id="b-focus">Training focus</h2><span class="fine">Select one or more</span></div><div class="chips" role="group" aria-labelledby="b-focus">${Object.entries(PLAN_MODS).map(([k, n]) => `<button type="button" class="chip focus-chip" data-planmod="${k}" data-tm="${k}" aria-pressed="${mods.includes(k)}"><i class="mdot"></i>${esc(n)}</button>`).join('')}</div></section>
     <section class="grp"><div class="head"><h2 id="b-time">Minutes</h2><button type="button" class="chip equip-pill${cfg.gear !== 'all' ? ' is-filtered' : ''}" data-act="equip-toggle" aria-expanded="${equipOpen}" aria-controls="b-equip"><span class="eq-k">Equipment:</span><b>${esc(KIT[cfg.gear][0])}</b>${icon('down')}</button></div><div class="times" role="group" aria-labelledby="b-time">${times.map((m) => `<button type="button" data-min="${m}" aria-pressed="${m === cfg.min}" aria-label="${m} minutes">${m}</button>`).join('')}</div><div class="equip-tray" id="b-equip" role="group" aria-label="Equipment"${equipOpen ? '' : ' hidden'}><div class="chips">${Object.entries(KIT).map(([k, [n]]) => `<button type="button" class="chip" data-kit="${k}" aria-pressed="${k === cfg.gear}">${n}</button>`).join('')}</div></div></section>
     <section class="grp${guided ? ' is-guided' : ''}" id="b-muscles"><div class="head"><h2>Muscles</h2><div class="seg" role="group" aria-label="One workout or two halves"><button type="button" data-halves="1" aria-pressed="${!two}">All together</button><button type="button" data-halves="2" aria-pressed="${two}">Two halves</button></div></div>

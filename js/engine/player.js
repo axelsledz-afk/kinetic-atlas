@@ -247,11 +247,17 @@ export class Player {
     const mod = this.mod || MODALITIES.strength;
     let dist = (depth - mid) * mod.camMult;
     t.addScaledVector(f, mid);
-    // Automatic focus mode for Isometrics: gently pull camera target toward the statically tensed target muscle & tendon
+    // Gentle focus mode for Isometrics: subtly bias toward target muscle without EVER cropping head, hands, or feet
     if (this.ex?.mod === 'iso' && this.main) {
+      const fitDist = Math.max(dist, depth - mid);
       const loc = this.body.locate(this.main, this.near);
-      if (loc) t.lerp(loc.c, 0.40);
-      dist = clamp(dist, 1.45, 3.8);
+      if (loc) {
+        const shift = loc.c.clone().sub(t);
+        t.addScaledVector(shift, 0.08);
+        dist = Math.max(fitDist * 1.12, fitDist + shift.length() * 0.25);
+      } else {
+        dist = fitDist * 1.10;
+      }
     }
     const target = { yaw, pitch, dist: Math.min(8.8, dist), t };
     this.view = [yaw, pitch];

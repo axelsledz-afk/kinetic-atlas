@@ -407,4 +407,34 @@ export default (X) => {
     'Accessible, joint-friendly resistance that peaks at the end of external rotation to strengthen the posterior rotator cuff anywhere.',
     ['elbows|Pin your elbow comfortably against your side at a 90° angle.', 'hands|Rotate your forearm smoothly outward against the band, then return slowly.', 'shoulders|Keep your shoulder back and down away from your ear.'],
     ['Letting your elbow lift away from your ribs.', 'Twisting your torso to pull the band further.']);
+
+  // --- expanded push (v16) ---
+  X('supine-db-serratus-punch', 'Supine Dumbbell Serratus Punch', 'Dumbbells', 'supineSerratus', {}, 'serratus:92 front-delts:44 mid-lower-chest:36 upper-chest:32', '3 × 12–20', '60 s',
+    'Punching dumbbells straight towards the ceiling on a flat bench aligns gravity directly against scapular protraction.',
+    ['elbows|Lock your elbows straight with both dumbbells stacked over your shoulders.', 'shoulders|Let your shoulder blades settle into the bench, then reach straight up towards the ceiling.', 'head|Keep your head and upper back quiet as only your shoulder blades glide.'],
+    ['Bending your elbows into a partial press.', 'Lifting your head or chest off the bench to reach higher.']);
+  X('ring-chest-fly', 'Gymnastic Ring Chest Fly', 'Suspension rings', 'ringFly', {}, 'mid-lower-chest:88 upper-chest:62 serratus:72 front-delts:52 upper-abs:54 biceps-short:32', '3 × 8–15', '90 s',
+    'Opening your arms wide on rings loads the chest through a deep bodyweight stretch while demanding full-body core bracing.',
+    ['core|Hold one rigid plank line from head to heels before opening out.', 'elbows|Keep a slight, fixed bend in your elbows as the rings glide wide.', 'chest|Squeeze your hands smoothly back together beneath your chest.'],
+    ['Dropping your hips into an arch at the bottom stretch.', 'Setting the straps too low before you have the strength to control the bottom.']);
+  X('kneeling-landmine-chest-press', 'Half-Kneeling Landmine Chest Press', 'Landmine', 'kneelLandPress', {}, 'upper-chest:88 mid-lower-chest:66 front-delts:72 serratus:82 triceps-lateral:52 upper-abs:38', '3–4 × 8–15', '90 s',
+    'Pressing the landmine upward with both hands targets the upper chest and serratus along a joint-friendly arc.',
+    ['hands|Cup the end of the bar firmly in front of your breastbone.', 'shoulders|Press up and forward along the arc and reach through your shoulder blades at the top.', 'core|Squeeze your glutes and keep your ribs down so you do not lean back.'],
+    ['Flaring your elbows wide and turning it into a shrug.', 'Arching your lower back to push heavier weight.']);
+  X('incline-side-lying-lateral-raise', 'Side-Lying Incline Lateral Raise', 'Dumbbell', 'sideInclineRaise', {}, 'side-delts:92 upper-traps:42 front-delts:34 rear-delts:32 rotator-cuff:44', '3 × 10–15 / side', '60 s',
+    'Lying sideways on a 30° bench puts peak gravity tension on the side delt right at the bottom stretched range.',
+    ['shoulders|Lie squarely on your side on a 30° bench with your shoulder pulled down.', 'elbows|Keep a soft, steady bend and lift your arm slightly forward of your hip.', 'hands|Stop just below vertical where tension drops off, then lower slowly.'],
+    ['Swinging the dumbbell past vertical to rest at the top.', 'Rolling backward onto your upper back to heave the weight up.']);
+  X('cross-cable-lateral-raise', 'Dual Cross-Cable Lateral Raise', 'Cables', 'arc', { s: [0.06, -0.96, 0.28], e: [0.98, 0.06, 0.20], axis: [[0, 0, 1], [-0.12, 0.35, 1]], gird1: { el: 4 }, load: 'cable', pulley: [-0.95, 0.44, 0.34] }, 'side-delts:94 upper-traps:46 front-delts:38 rear-delts:30 serratus:36', '3–4 × 12–20', '60 s',
+    'Crossed low cables align tension right from the start of the arc, training both side delts at once without drop-off.',
+    ['hands|Hold the opposite low cable in each hand in front of your thighs.', 'elbows|Sweep wide and slightly forward to shoulder height with soft elbows.', 'shoulders|Keep your shoulders depressed and torso motionless.'],
+    ['Shrugging your upper traps to pull higher than shoulder level.', 'Rocking backward to start each rep.']);
+  X('pjr-pullover', 'Dumbbell PJR Pullover', 'Dumbbell', 'pjrPullover', {}, 'triceps-long:93 triceps-lateral:82 lats:64 mid-lower-chest:50 serratus:48 forearms:26', '3–4 × 8–12', '90 s',
+    'Combines a pullover arc with deep elbow bend behind your head to overload the long head of the triceps in maximal stretch.',
+    ['hands|Cup the inner face of one heavy dumbbell tightly with both hands.', 'elbows|Let the dumbbell travel back behind your head while bending your elbows deeply.', 'shoulders|Drive your elbows forward and straighten your arms cleanly above your chest.'],
+    ['Keeping your arms straight so it becomes a regular lat pullover.', 'Arching your lower back heavily off the bench at full stretch.']);
+  X('band-internal-rotation', 'Banded Internal Rotation', 'Band', 'bandCuffIr', {}, 'rotator-cuff:86 mid-lower-chest:36 lats:30 front-delts:24', '3 × 15–20 / side', '45–60 s',
+    'Smooth band tension trains the subscapularis at home or poolside to balance external-rotation shoulder health work.',
+    ['elbows|Keep your elbow tucked against your ribs bent to 90°.', 'hands|Pull your forearm smoothly across your belly against the band.', 'core|Stand tall without twisting your ribcage along.'],
+    ['Pulling with your chest and letting your elbow drift forward.', 'Letting the band snap your hand back uncontrolled.']);
 };

@@ -3,7 +3,7 @@
   "info": {
     "title": "Kinetic Atlas Public Static JSON API",
     "version": "1.0.0",
-    "summary": "Read-only static JSON API for Kinetic Atlas’s 622-exercise, 35-muscle, 5-modality biomechanics library and workout deep-link contract.",
+    "summary": "Read-only static JSON API for Kinetic Atlas’s 683-exercise, 35-muscle, 5-modality biomechanics library and workout deep-link contract.",
     "description": "Static GitHub Pages JSON API serving Kinetic Atlas’s exercise catalog, muscle atlas, modalities, Sport & Goal presets, and biomechanical progressions.\n\n### Interactive Web App Deep Links\n- **Exercise 3D View**: `https://axelsledz-afk.github.io/kinetic-atlas/#/exercise/{id}`\n- **Muscle Ranking View**: `https://axelsledz-afk.github.io/kinetic-atlas/#/muscle/{muscleId}`\n- **Multi-Muscle Combo**: `https://axelsledz-afk.github.io/kinetic-atlas/#/combo/{muscle1}+{muscle2}:{weight}`\n- **Generated Workout Plan**: `https://axelsledz-afk.github.io/kinetic-atlas/#/plan/{minutes}/{part1}[/{part2}][?mod=strength+mobility&gear=all&v=0]`\n- **Custom Workout 1-Click Import**: `https://axelsledz-afk.github.io/kinetic-atlas/#/import/{item1},{item2},...[?title={encodedTitle}]`\n  - Each item: `{id}:{sets}`, `{id}:{sets}:{rest}`, or `{id}:{sets}:{rest}:{encodedPart}` (`sets` 1–12, `rest` 0 or 30–600 s, `part` max 80 chars, max 40 items)."
   },
   "servers": [
@@ -58,7 +58,7 @@
       "get": {
         "operationId": "getAtlas",
         "summary": "Complete Kinetic Atlas catalog bundle",
-        "description": "Returns metadata, deep-link spec, modalities, groups, muscles, builder groups, equipment filters, presets, templates, sources, progressions, and all 622 exercises.",
+        "description": "Returns metadata, deep-link spec, modalities, groups, muscles, builder groups, equipment filters, presets, templates, sources, progressions, and all 683 exercises.",
         "responses": {
           "200": {
             "description": "Complete catalog JSON bundle",
@@ -76,7 +76,7 @@
     "/api/v1/exercises.json": {
       "get": {
         "operationId": "listExercises",
-        "summary": "All 622 exercises across all 5 modalities",
+        "summary": "All 683 exercises across all 5 modalities",
         "responses": {
           "200": {
             "description": "Exercise catalog",
@@ -196,7 +196,7 @@
     "/api/v1/presets.json": {
       "get": {
         "operationId": "listPresets",
-        "summary": "All 5 Sport & Goal presets, quick templates, durations, and equipment filters",
+        "summary": "All 8 Sport & Goal presets, quick templates, durations, and equipment filters",
         "responses": {
           "200": {
             "description": "Presets and builder configuration",
@@ -251,7 +251,7 @@
     "/api/v1/progressions.json": {
       "get": {
         "operationId": "listProgressions",
-        "summary": "Easier/harder biomechanical progression map for all 622 exercises",
+        "summary": "Easier/harder biomechanical progression map for all 683 exercises",
         "responses": {
           "200": {
             "description": "Progression graph",
